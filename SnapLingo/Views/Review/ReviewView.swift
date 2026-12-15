@@ -29,13 +29,7 @@ struct ReviewView: View {
                 let side: CGFloat = proxy.size.width < 380 ? 20 : 24
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        if words.isEmpty {
-                            emptyState
-                                .padding(.horizontal, side)
-                                .padding(.top, 60)
-                        } else {
-                            content(scale: scale, side: side)
-                        }
+                        content(scale: scale, side: side)
                     }
                     .padding(.bottom, 30)
                     .background(alignment: .top) { ThemeWash() }
@@ -179,7 +173,9 @@ struct ReviewView: View {
             onStart: { coordinator.startStudy() },
             onMore: { coordinator.startStudy(.today(extraNew: 5)) },
             onEditGoal: { editingGoal = true },
-            onOpenSource: { path.append($0) }
+            onOpenSource: { path.append($0) },
+            isLibraryEmpty: words.isEmpty,
+            onScan: { coordinator.startScan() }
         )
         .padding(.horizontal, side)
         .padding(.top, 16)
@@ -218,29 +214,6 @@ struct ReviewView: View {
             .overlay(alignment: .topTrailing) {
                 JournalStickerView(kind: .tapePlain).offset(x: 6, y: 14)
             }
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: 14) {
-            Text("还没有要复习的词")
-                .font(.system(size: 22, weight: .heavy))
-            Text("拍一个英文场景，挑几个词，之后每天在这里按计划复习。")
-                .font(.subheadline)
-                .foregroundStyle(Theme.homeMuted)
-                .multilineTextAlignment(.center)
-            Button { coordinator.startScan() } label: {
-                Label("去拍一个", systemImage: "camera")
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(Theme.cream)
-                    .padding(.horizontal, 24)
-                    .frame(height: 50)
-                    .background(Theme.homeInk, in: .capsule)
-            }
-            .buttonStyle(.pressable)
-            .padding(.top, 6)
-        }
-        .foregroundStyle(Theme.homeInk)
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: - 动作
