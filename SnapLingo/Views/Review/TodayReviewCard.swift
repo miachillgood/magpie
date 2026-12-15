@@ -25,13 +25,17 @@ struct TodayReviewCard: View {
     var onEditGoal: () -> Void
     /// 点「来自…」那张卡片：打开词最多的那张照片
     var onOpenSource: (Scan) -> Void = { _ in }
+    var isLibraryEmpty = false
+    var onScan: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if plan.hasWork {
+            if isLibraryEmpty {
+                emptyLibrary
+            } else if plan.hasWork {
                 todo
             } else {
                 done
@@ -47,6 +51,50 @@ struct TodayReviewCard: View {
     }
 
     // MARK: - 有任务
+
+    /// Keep the dashboard visible before the first capture, without implying a completed goal.
+    private var emptyLibrary: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("今日目标")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.homeMuted)
+                markedLine(String(localized: "**\(plan.remaining)** 个词", comment: "Big number with a highlighter mark, then the unit (Review tab: 'To study today: 12 words')"))
+            }
+
+            progressRows
+                .padding(.top, 10)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    emptyHint
+                    Spacer(minLength: 8)
+                    scanButton
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    emptyHint
+                    scanButton
+                }
+            }
+            .padding(.top, 12)
+        }
+    }
+
+    private var emptyHint: some View {
+        Text("还没有要复习的词")
+            .font(.subheadline)
+            .foregroundStyle(Theme.homeMuted)
+    }
+
+    private var scanButton: some View {
+        Button(action: onScan) {
+            Label("去拍一个", systemImage: "camera")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.homeInk)
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.pressable)
+    }
 
     private var todo: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -92,7 +140,7 @@ struct TodayReviewCard: View {
                     title: String(localized: "新词", comment: "Today goal row: new words"),
                     done: plan.newDone,
                     target: plan.newTarget,
-                    progress: plan.newProgress,
+                    progress: isLibraryEmpty ? 0 : plan.newProgress,
                     tint: Theme.newWords,
                     note: plan.newTarget == 0
                         ? String(localized: "没有待学的新词", comment: "Today goal: no saved new words left to learn")
@@ -106,12 +154,12 @@ struct TodayReviewCard: View {
             .buttonStyle(.pressable)
             .accessibilityHint(Text("调整每天学几个新词"))
 
-            if plan.reviewTarget > 0 {
+            if plan.reviewTarget > 0 || isLibraryEmpty {
                 ProgressRow(
                     title: String(localized: "复习", comment: "Today goal row: reviews"),
                     done: plan.reviewsDone,
                     target: plan.reviewTarget,
-                    progress: plan.reviewProgress,
+                    progress: isLibraryEmpty ? 0 : plan.reviewProgress,
                     tint: Theme.reviews,
                     note: nil,
                     editable: false,
