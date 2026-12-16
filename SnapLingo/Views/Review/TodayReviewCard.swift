@@ -27,6 +27,7 @@ struct TodayReviewCard: View {
     var onOpenSource: (Scan) -> Void = { _ in }
     var isLibraryEmpty = false
     var onScan: () -> Void = {}
+    var onSample: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
@@ -52,38 +53,15 @@ struct TodayReviewCard: View {
 
     // MARK: - 有任务
 
-    /// Keep the dashboard visible before the first capture, without implying a completed goal.
     private var emptyLibrary: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("今日目标")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.homeMuted)
-                markedLine(String(localized: "**\(plan.remaining)** 个词", comment: "Big number with a highlighter mark, then the unit (Review tab: 'To study today: 12 words')"))
-            }
-
-            progressRows
-                .padding(.top, 10)
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    emptyHint
-                    Spacer(minLength: 8)
-                    scanButton
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    emptyHint
-                    scanButton
-                }
-            }
-            .padding(.top, 12)
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("从一张照片开始").font(.title2.bold())
+            Text("从面包店的照片里挑几个词，保存后就能开始复习。")
+                .font(.body).foregroundStyle(Theme.homeMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            PrimaryButton(title: "试试第一次复习", trailingSymbol: "arrow.right", action: onSample)
+            scanButton.frame(maxWidth: .infinity)
         }
-    }
-
-    private var emptyHint: some View {
-        Text("还没有要复习的词")
-            .font(.subheadline)
-            .foregroundStyle(Theme.homeMuted)
     }
 
     private var scanButton: some View {

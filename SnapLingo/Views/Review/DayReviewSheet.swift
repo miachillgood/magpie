@@ -22,15 +22,21 @@ struct DayReviewSheet: View {
 
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query private var library: [VocabWord]
+    @Query private var records: [LearningRecord]
     @Query(sort: \Scan.createdAt) private var allScans: [Scan]
 
     private var scans: [Scan] {
         allScans.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: day) && !$0.isSamplePhoto }
     }
 
+    private var dayRecords: [LearningRecord] {
+        records.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: day) }
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
     private var captured: [VocabWord] {
         var seen = Set<UUID>()
-        return scans.flatMap(\.words)
+        return (scans.flatMap(\.words) + dayRecords.flatMap(\.words))
             .sorted { $0.addedAt < $1.addedAt }
             .filter { seen.insert($0.id).inserted }
     }
@@ -70,6 +76,10 @@ struct DayReviewSheet: View {
                     }
                 }
 
+                ForEach(dayRecords) { record in
+                    Label(record.title, systemImage: record.symbol)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Theme.homeInk)
+                }
                 if !words.isEmpty || !missing.isEmpty {
                     Text(history.isEmpty ? "那天遇见的词" : "那天练习的词")
                         .font(.footnote.weight(.semibold))
@@ -134,10 +144,10 @@ struct DayReviewSheet: View {
                 .foregroundStyle(Theme.homeMuted)
             Spacer(minLength: 8)
             Group {
-                if scans.isEmpty {
+                if scans.isEmpty && dayRecords.isEmpty {
                     Text("\(wordCount) 个词")
                 } else {
-                    Text("\(scans.count) 个场景 · \(wordCount) 个词")
+                    Text("\(scans.count + dayRecords.count) 条记录 · \(wordCount) 个词")
                 }
             }
             .font(.footnote)

@@ -58,7 +58,7 @@ struct RecentDaysStrip: View {
             HStack(spacing: 16) {
                 HStack(spacing: 5) {
                     Circle().fill(Theme.dayDot).frame(width: 7, height: 7)
-                    Text("场景")
+                    Text("记录")
                 }
                 HStack(spacing: 5) {
                     Circle()
@@ -175,7 +175,7 @@ private struct DayRing: View {
 
     private var accessibilityText: String {
         var parts = [isToday ? String(localized: "今天") : HomeDates.dateText(for: day.date)]
-        if day.hasCaptures { parts.append(String(localized: "拍了 \(day.scanCount) 个场景，\(day.wordCount) 个词")) }
+        if day.hasCaptures { parts.append(String(localized: "\(day.scanCount) 条记录，\(day.wordCount) 个词")) }
         if day.reviewed {
             parts.append(String(localized: "练习了 \(day.reviewCount) 次"))
             if progress >= 1 { parts.append(String(localized: "完成目标", comment: "Accessibility: reached the daily review goal")) }

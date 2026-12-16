@@ -327,6 +327,7 @@ struct DataCard: View {
 
     @Environment(\.modelContext) private var context
     @State private var confirmingWipe = false
+    @State private var wipeFailed = false
     @State private var showingConsent = false
     @AppStorage(AIConsent.storageKey) private var consentRaw = AIConsent.State.undecided.rawValue
 
@@ -374,8 +375,15 @@ struct DataCard: View {
         .sheet(isPresented: $showingConsent) {
             AIConsentSheet()
         }
+        .alert("未能清空学习数据，请重试。", isPresented: $wipeFailed) { Button("好") {} }
         .confirmationDialog("清空所有场景、单词和学习记录？", isPresented: $confirmingWipe, titleVisibility: .visible) {
-            Button("清空", role: .destructive) { WordLibrary.wipeAll(context) }
+            Button("清空", role: .destructive) {
+                do {
+                    try WordLibrary.wipeAll(context)
+                    SpotlightIndexer.reindex([])
+                    StudyReminder.refresh(context: context)
+                } catch { wipeFailed = true }
+            }
             Button("取消", role: .cancel) {}
         } message: {
             Text("清空后不能恢复。头像、昵称和设置会保留。")

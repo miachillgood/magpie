@@ -3,7 +3,7 @@
 //  SnapLingo
 //
 //  仅 DEBUG：示例场景、单词和学习记录，方便截图和调试。
-//  启动参数：-seedDemoData  -skipOnboarding  -showOnboarding  -resetData
+//  启动参数：-demoPreview  -emptyPreview  -seedDemoData  -skipOnboarding  -showOnboarding
 //
 
 #if DEBUG
@@ -12,21 +12,15 @@ import UIKit
 
 enum DemoData {
 
-    static func applyLaunchArguments(to context: ModelContext) {
+    static func applyLaunchArguments(to context: ModelContext, isPreview: Bool) {
+        guard isPreview else { return }
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-resetData") {
-            wipe(context)
-            UserDefaults.standard.removeObject(forKey: MistakeBackfill.doneKey)
-        }
-        if arguments.contains("-skipOnboarding") {
+        if !arguments.contains("-showOnboarding") {
             let settings = UserSettings.current(in: context)
             settings.onboardingCompleted = true
             settings.assessmentCompleted = true
-            // 跳过引导也就跳过了 AI 说明页，当作已经同意（截图、调试用）
-            if AIConsent.state == .undecided { AIConsent.state = .granted }
             try? context.save()
-        }
-        if arguments.contains("-showOnboarding") {
+        } else {
             UserSettings.current(in: context).onboardingCompleted = false
             try? context.save()
         }
@@ -36,24 +30,20 @@ enum DemoData {
             settings.newWordsPerDay = count
             try? context.save()
         }
+        if let code = demoLanguage, let language = NativeLanguage(rawValue: code) {
+            UserSettings.current(in: context).nativeLanguage = language
+            try? context.save()
+        }
+        if !arguments.contains("-emptyPreview") {
+            let count = (try? context.fetchCount(FetchDescriptor<Scan>())) ?? 0
+            if count == 0 { seed(into: context) }
+        }
         // -demoFolder：建一个“搬家”文件夹，放进几个词，看文件夹的界面
         if arguments.contains("-demoFolder"), ((try? context.fetchCount(FetchDescriptor<WordFolder>())) ?? 0) == 0 {
             let words = ((try? context.fetch(FetchDescriptor<VocabWord>())) ?? []).filter { ["detergent", "fabric softener", "rinse"].contains($0.normalizedForm) }
             let folder = WordLibrary.createFolder(name: String(localized: "搬家"), iconName: "icon-box", context: context)
             WordLibrary.add(words, to: folder, context: context)
         }
-        if let code = demoLanguage, let language = NativeLanguage(rawValue: code) {
-            UserSettings.current(in: context).nativeLanguage = language
-            try? context.save()
-        }
-        if arguments.contains("-seedDemoData") {
-            let count = (try? context.fetchCount(FetchDescriptor<Scan>())) ?? 0
-            if count == 0 { seed(into: context) }
-        }
-    }
-
-    static func wipe(_ context: ModelContext) {
-        WordLibrary.wipeAll(context)
     }
 
     // MARK: - 示例内容

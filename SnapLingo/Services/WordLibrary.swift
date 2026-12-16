@@ -132,7 +132,7 @@ enum WordLibrary {
 
     /// 在词库里查到的词：不属于任何场景，直接加进复习。已经有了就返回原来那个
     @discardableResult
-    static func addStandalone(_ candidate: WordCandidate, explanation: WordExplanation?, context: ModelContext) -> VocabWord {
+    static func addStandalone(_ candidate: WordCandidate, explanation: WordExplanation?, context: ModelContext, source: LearningRecord? = nil) -> VocabWord {
         let key = candidate.key
         let existing = (try? context.fetch(FetchDescriptor<VocabWord>(predicate: #Predicate { $0.normalizedForm == key }))) ?? []
         if let word = existing.first { return word }
@@ -145,13 +145,18 @@ enum WordLibrary {
         )
         if let explanation { word.applyExplanation(explanation) }
         context.insert(word)
+        if let source {
+            if source.modelContext == nil { context.insert(source) }
+            source.words.append(word)
+            source.newCount += 1
+        }
         try? context.save()
         return word
     }
 
     /// 「怎么说」里挑中的一句话：整句当一张卡复习，背面是母语翻译和用法提示
     @discardableResult
-    static func addPhrase(_ phrasing: Phrasing, situation: String, context: ModelContext) -> VocabWord {
+    static func addPhrase(_ phrasing: Phrasing, situation: String, context: ModelContext, source: LearningRecord? = nil) -> VocabWord {
         let candidate = WordCandidate(word: phrasing.text, lemma: "", partOfSpeech: "phr.", cefrRaw: 0, gloss: phrasing.translation)
         let explanation = WordExplanation(
             lemma: phrasing.text,
@@ -164,7 +169,8 @@ enum WordLibrary {
             exampleTranslation: "",
             sceneNote: situation.isEmpty ? "" : String(localized: "想说「\(situation)」时用", comment: "Study card tip for a saved sentence: when you want to say <situation>")
         )
-        return addStandalone(candidate, explanation: explanation, context: context)
+        let origin = source ?? LearningRecord(kind: "expression", title: situation.isEmpty ? phrasing.text : situation, input: situation, source: "speech")
+        return addStandalone(candidate, explanation: explanation, context: context, source: origin)
     }
 
     /// 语境：优先找包含原文写法的那一行
@@ -179,12 +185,18 @@ enum WordLibrary {
 
     // MARK: - 删除
 
-    /// 删除场景；只属于这个场景的词一起删除
-    static func delete(_ scan: Scan, context: ModelContext) {
-        let orphaned = scan.words.filter { $0.scans.count <= 1 }
-        orphaned.forEach { context.delete($0) }
-        context.delete(scan)
-        try? context.save()
+    /// 删除一条来源记录，保留单词、词夹和排期。
+    static func delete(_ scan: Scan, context: ModelContext) throws {
+        try context.save()
+        let writer = ModelContext(context.container)
+        let id = scan.id
+        guard let target = try writer.fetch(FetchDescriptor<Scan>(predicate: #Predicate { $0.id == id })).first else { return }
+        for word in target.words where word.scans.count == 1 && word.automaticCategoryRaw.isEmpty {
+            word.automaticCategoryRaw = target.scene.rawValue
+        }
+        writer.delete(target)
+        try writer.save()
+        ImageCache.shared.removeAll()
     }
 
     static func delete(_ word: VocabWord, context: ModelContext) {
@@ -194,18 +206,22 @@ enum WordLibrary {
 
     /// 清空所有场景、单词和学习记录（设置和个人资料保留）。
     /// 逐条删除：多对多关系下批量删除会静默失败
-    static func wipeAll(_ context: ModelContext) {
-        func deleteAll<T: PersistentModel>(_ type: T.Type) {
-            for item in (try? context.fetch(FetchDescriptor<T>())) ?? [] {
-                context.delete(item)
+    static func wipeAll(_ context: ModelContext) throws {
+        try context.save()
+        let writer = ModelContext(context.container)
+        writer.autosaveEnabled = false
+        func deleteAll<T: PersistentModel>(_ type: T.Type) throws {
+            for item in try writer.fetch(FetchDescriptor<T>()) {
+                writer.delete(item)
             }
         }
-        deleteAll(VocabWord.self)
-        deleteAll(Scan.self)
-        deleteAll(ReviewLog.self)
-        deleteAll(WordFamiliarity.self)
-        deleteAll(WordFolder.self)
-        try? context.save()
+        try deleteAll(LearningRecord.self)
+        try deleteAll(Scan.self)
+        try deleteAll(WordFolder.self)
+        try deleteAll(VocabWord.self)
+        try deleteAll(ReviewLog.self)
+        try deleteAll(WordFamiliarity.self)
+        try writer.save()
         ImageCache.shared.removeAll()
     }
 
@@ -331,6 +347,7 @@ final class ExplanationQueue {
     private var rerunRequested = false
 
     func run(context: ModelContext) {
+        guard !SnapLingoApp.isDemoPreview else { return }
         guard !isRunning else {
             rerunRequested = true
             return

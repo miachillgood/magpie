@@ -282,7 +282,7 @@ struct ThreeButtonSessionTests {
         }
         try context.save()
 
-        SpacedRepetitionMigration.run(context: context)
+        try SpacedRepetitionMigration.run(context: context)
 
         #expect(reviewed.stability > 0)
         #expect(reviewed.lastReviewedAt == date(5))
@@ -294,7 +294,7 @@ struct ThreeButtonSessionTests {
 
         // 再跑一次不会重算
         let due = reviewed.dueDate
-        SpacedRepetitionMigration.run(context: context)
+        try SpacedRepetitionMigration.run(context: context)
         #expect(reviewed.dueDate == due)
     }
 }

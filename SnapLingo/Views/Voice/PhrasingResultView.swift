@@ -16,6 +16,7 @@ struct PhrasingResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     /// 已经加进复习的说法
+    @State private var origin: LearningRecord?
     @State private var added: Set<String> = []
 
     var body: some View {
@@ -60,7 +61,9 @@ struct PhrasingResultView: View {
     }
 
     private func add(_ phrasing: Phrasing) {
-        WordLibrary.addPhrase(phrasing, situation: result.situation, context: context)
+        let record = origin ?? LearningRecord(kind: "expression", title: String(transcript.prefix(80)), input: transcript, source: "speech")
+        WordLibrary.addPhrase(phrasing, situation: result.situation, context: context, source: record)
+        origin = record
         StudyReminder.refresh(context: context)
         withAnimation(.snappy) { _ = added.insert(phrasing.id) }
     }

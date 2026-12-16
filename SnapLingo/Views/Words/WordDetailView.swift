@@ -16,7 +16,7 @@ struct WordDetailView: View {
 
     private var logs: [ReviewLog] { allLogs.filter { $0.wordID == word.id } }
     private var scans: [Scan] { word.scans.sorted { $0.createdAt > $1.createdAt } }
-    private var scene: SceneType { word.latestScan?.scene ?? .general }
+    private var scene: SceneType { SceneType.of(word) }
 
     var body: some View {
         ScrollView {
@@ -29,6 +29,15 @@ struct WordDetailView: View {
                 }
                 if !scans.isEmpty {
                     seenIn
+                }
+                if !word.records.isEmpty {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Text("当时怎么记下的").font(.headline)
+                        ForEach(word.records.sorted { $0.createdAt > $1.createdAt }) { record in
+                            NavigationLink { RecordDetailView(record: record) } label: { RecordCard(record: record) }
+                                .buttonStyle(.pressable)
+                        }
+                    }
                 }
                 WordFoldersRow(word: word)
                     .card(padding: Spacing.md)
@@ -261,7 +270,7 @@ struct ExplanationCard: View {
                 switch word.explanationStatus {
                 case .ready:
                     block(title: "释义", emoji: "📖") {
-                        Text(word.explanation)
+                        Text(word.meaning)
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(Theme.ink)
                     }

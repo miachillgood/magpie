@@ -13,15 +13,16 @@ import SwiftData
 struct AIConsentView: View {
     var onAgree: () -> Void
     var onDecline: () -> Void
+    var forExpressions = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("让 AI 帮你挑词、写释义")
+                Text(forExpressions ? "这个怎么说？" : "让 AI 帮你挑词、写释义")
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
                     .foregroundStyle(Theme.homeInk)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Magpie 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。")
+                Text(forExpressions ? "生成时会将输入或修订后的文字发送给 Anthropic Claude。" : "Magpie 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -29,11 +30,11 @@ struct AIConsentView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 item(symbol: "arrow.up", color: Pastel.sky, title: "会发送",
-                     detail: "照片里识别出的英文文字、挑出的单词，以及你的英语水平和母语")
+                     detail: forExpressions ? "你确认的文字、语气和母语" : "照片里识别出的英文文字、挑出的单词，以及你的英语水平和母语")
                 item(symbol: "lock", color: Pastel.mint, title: "不会发送",
-                     detail: "照片本身、昵称、头像和 Apple 账号")
+                     detail: forExpressions ? "录音、昵称、头像和 Apple 账号" : "照片本身、昵称、头像和 Apple 账号")
                 item(symbol: "exclamationmark", color: Pastel.butter, title: "请留意",
-                     detail: "拍到的文字里如果有姓名、地址这类个人信息，也会一起发送")
+                     detail: forExpressions ? "请先删掉文字中的姓名、地址等个人信息。" : "拍到的文字里如果有姓名、地址这类个人信息，也会一起发送")
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)

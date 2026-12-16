@@ -36,6 +36,7 @@ enum StudyStore {
 /// 复习、加词、改目标之后都会调用这里，所以手表上的计划也跟着更新
 enum StudyReminder {
     static func refresh(context: ModelContext) {
+        guard !SnapLingoApp.isDemoPreview else { return }
         let settings = UserSettings.current(in: context)
         let startOfToday = Calendar.current.startOfDay(for: Date())
         let words = StudyStore.words(context)

@@ -35,7 +35,7 @@ struct RootTabView: View {
                 if tab == .snap { coordinator.startScan() } else { coordinator.selectedTab = tab }
             }
         )) {
-            Tab("场景", systemImage: "photo.on.rectangle.angled", value: AppTab.home) {
+            Tab("记录", systemImage: "photo.on.rectangle.angled", value: AppTab.home) {
                 HomeView().hidingSystemTabBar()
                     .tint(Theme.brand)
             }
@@ -93,7 +93,7 @@ struct RootTabView: View {
             coordinator.openWordID = id
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            guard phase == .active else { return }
+            guard phase == .active, !SnapLingoApp.isDemoPreview else { return }
             SpotlightIndexer.reindex(words)
             let settings = UserSettings.current(in: context)
             SpeechService.shared.accent = settings.accent

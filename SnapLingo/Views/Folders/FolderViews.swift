@@ -26,7 +26,8 @@ extension SceneType {
     /// 某个词算哪一类：用户手动改过的优先，否则看它最近一次出现的那张照片
     static func of(_ word: VocabWord) -> SceneType {
         if !word.categoryOverrideRaw.isEmpty { return SceneType(key: word.categoryOverrideRaw) }
-        return word.latestScan?.scene ?? .general
+        if let scan = word.latestScan { return scan.scene }
+        return SceneType(rawValue: word.automaticCategoryRaw) ?? .general
     }
 }
 

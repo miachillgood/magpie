@@ -16,6 +16,7 @@ private struct SceneContextMenu: ViewModifier {
     @State private var renaming = false
     @State private var titleDraft = ""
     @State private var confirmingDelete = false
+    @State private var deleteFailed = false
 
     func body(content: Content) -> some View {
         content
@@ -36,6 +37,7 @@ private struct SceneContextMenu: ViewModifier {
             } preview: {
                 ScenePreview(scan: scan)
             }
+            .alert("删除失败，请重试。", isPresented: $deleteFailed) { Button("好") {} }
             .alert("重命名场景", isPresented: $renaming) {
                 TextField("场景名称", text: $titleDraft)
                 Button("取消", role: .cancel) {}
@@ -46,10 +48,10 @@ private struct SceneContextMenu: ViewModifier {
             }
             .confirmationDialog("删除这个场景？", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("删除场景", role: .destructive) {
-                    withAnimation { WordLibrary.delete(scan, context: context) }
+                    do { try WordLibrary.delete(scan, context: context) } catch { deleteFailed = true }
                 }
             } message: {
-                Text("照片会被删除；只在这个场景里出现过的词也会一起删除，其他场景里也有的词会保留。")
+                Text(scan.isVoice ? "只删除这次记录，单词与学习进度会保留。" : "只删除这次记录和照片，单词与学习进度会保留。")
             }
     }
 }

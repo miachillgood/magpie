@@ -11,6 +11,7 @@ import SwiftData
 
 struct ReviewView: View {
     @Environment(AppCoordinator.self) private var coordinator
+    @Query private var records: [LearningRecord]
     @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
     private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
     @Query private var words: [VocabWord]
@@ -134,14 +135,15 @@ struct ReviewView: View {
         ReviewDays.recent(
             count: 7,
             progress: ReviewDays.progressByDay(logs: logs, todayPlan: plan),
-            captures: scans.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) },
+            captures: scans.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) }
+                + records.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) },
             reviewDates: logs.map(\.reviewedAt)
         )
     }
 
     /// 有词的分类，按分类的固定顺序
     private var categoryCounts: [(scene: SceneType, count: Int)] {
-        let counts = Dictionary(grouping: words, by: SceneType.of).mapValues(\.count)
+        let counts = Dictionary(grouping: words, by: { SceneType.of($0) }).mapValues(\.count)
         return SceneType.allCases.compactMap { scene in counts[scene].map { (scene, $0) } }
     }
 
@@ -177,7 +179,8 @@ struct ReviewView: View {
             onEditGoal: { editingGoal = true },
             onOpenSource: { path.append($0) },
             isLibraryEmpty: words.isEmpty,
-            onScan: { coordinator.startScan() }
+            onScan: { coordinator.startScan() },
+            onSample: { coordinator.sampleScene = .bakery }
         )
         .padding(.horizontal, side)
         .padding(.top, 16)

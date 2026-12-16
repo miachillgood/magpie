@@ -277,7 +277,7 @@ struct WordLookupSheet: View {
             cefrRaw: explanation?.cefr?.rawValue ?? 0,
             gloss: explanation?.gloss ?? ""
         )
-        WordLibrary.addStandalone(candidate, explanation: explanation, context: context)
+        WordLibrary.addStandalone(candidate, explanation: explanation, context: context, source: LearningRecord(kind: "lookup", title: word, input: query))
         if explanation == nil { ExplanationQueue.shared.run(context: context) }
         StudyReminder.refresh(context: context)
         withAnimation(.snappy) { added = true }

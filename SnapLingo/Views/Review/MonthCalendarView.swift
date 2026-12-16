@@ -13,6 +13,7 @@ struct MonthCalendarView: View {
     @State var month: Date
     var onPick: (Date) -> Void
 
+    @Query private var records: [LearningRecord]
     @Query(sort: \Scan.createdAt) private var allScans: [Scan]
     private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
@@ -22,7 +23,8 @@ struct MonthCalendarView: View {
     private var days: [ReviewDay] {
         ReviewDays.month(
             containing: month,
-            captures: scans.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) },
+            captures: scans.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) }
+                + records.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) },
             reviewDates: logs.map(\.reviewedAt)
         )
     }
@@ -125,16 +127,18 @@ struct MonthCalendarView: View {
             }
             .buttonStyle(.pressable)
             .frame(maxWidth: .infinity)
-            .accessibilityLabel("\(HomeDates.dateText(for: day.date))，拍了 \(day.scanCount) 个场景，\(day.wordCount) 个词")
+            .accessibilityLabel("\(HomeDates.dateText(for: day.date))，\(day.scanCount) 条记录，\(day.wordCount) 个词")
         } else if day.canOpen {
             Button { onPick(day.date) } label: {
                 VStack(spacing: 3) {
                     Text("\(number)").font(.subheadline.bold())
-                    Image(systemName: "checkmark.circle").font(.caption)
+                    Image(systemName: day.hasCaptures ? "text.bubble" : "checkmark.circle").font(.caption)
                 }.frame(width: 42, height: 42)
                     .background(CollectionStyle.selected, in: .rect(cornerRadius: 12))
             }.buttonStyle(.plain).frame(maxWidth: .infinity)
-                .accessibilityLabel("\(HomeDates.dateText(for: day.date))，复习过")
+                .accessibilityLabel(day.hasCaptures
+                    ? String(localized: "\(HomeDates.dateText(for: day.date))，\(day.wordCount) 个词")
+                    : String(localized: "\(HomeDates.dateText(for: day.date))，复习过"))
         } else {
             VStack(spacing: 4) {
                 Text("\(number)")
@@ -157,7 +161,7 @@ struct MonthCalendarView: View {
 
     private func stats(_ days: [ReviewDay]) -> some View {
         HStack(spacing: 10) {
-            stat(days.filter(\.hasCaptures).count, "天拍了东西")
+            stat(days.filter(\.hasCaptures).count, "天有记录")
             stat(days.reduce(0) { $0 + $1.wordCount }, "个新词")
             stat(days.filter(\.reviewed).count, "天复习过")
         }

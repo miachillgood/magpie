@@ -186,27 +186,28 @@ enum SpacedRepetition {
 enum MistakeBackfill {
     static let doneKey = "mistakeBackfillDone"
 
-    static func run(context: ModelContext, defaults: UserDefaults = .standard) {
+    static func run(context: ModelContext, defaults: UserDefaults = .standard) throws {
         guard !defaults.bool(forKey: doneKey) else { return }
-        let logs = (try? context.fetch(FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.reviewedAt)]))) ?? []
+        let logs = try context.fetch(FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.reviewedAt)]))
         var latest: [UUID: ReviewLog] = [:]
         for log in logs { latest[log.wordID] = log }
-        let words = (try? context.fetch(FetchDescriptor<VocabWord>())) ?? []
+        let words = try context.fetch(FetchDescriptor<VocabWord>())
         for word in words where word.mistakeAt == nil {
             if let log = latest[word.id], !log.rating.isSuccess { word.mistakeAt = log.reviewedAt }
         }
-        try? context.save()
+        try context.save()
         defaults.set(true, forKey: doneKey)
     }
 }
 
 enum SpacedRepetitionMigration {
     /// 每次启动都可以调用：只处理还没有 FSRS 状态的词（包括调试用的示例数据）
-    static func run(context: ModelContext) {
+    static func run(context: ModelContext) throws {
         let descriptor = FetchDescriptor<VocabWord>(predicate: #Predicate { $0.stability <= 0 && $0.stateRaw != "new" })
-        guard let words = try? context.fetch(descriptor), !words.isEmpty else { return }
+        let words = try context.fetch(descriptor)
+        guard !words.isEmpty else { return }
 
-        let logs = (try? context.fetch(FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.reviewedAt)]))) ?? []
+        let logs = try context.fetch(FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.reviewedAt)]))
         let logsByWord = Dictionary(grouping: logs, by: \.wordID)
 
         for word in words {
@@ -225,6 +226,6 @@ enum SpacedRepetitionMigration {
             if word.excludedFromReview { state.state = .mastered }
             word.srs = state
         }
-        try? context.save()
+        try context.save()
     }
 }

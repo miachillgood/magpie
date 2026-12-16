@@ -13,6 +13,7 @@ enum SpotlightIndexer {
 
     /// 整体重建：词量不大（几百上千个），每次回到前台重建一次最简单可靠
     static func reindex(_ words: [VocabWord]) {
+        guard !SnapLingoApp.isDemoPreview else { return }
         let items = words.map { word in
             let attributes = CSSearchableItemAttributeSet(contentType: .text)
             attributes.title = word.word

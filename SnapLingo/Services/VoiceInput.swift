@@ -80,16 +80,17 @@ final class VoiceRecorder {
         }
     }
 
-    func start(native language: NativeLanguage) async throws {
+    func start(native language: NativeLanguage, only localeID: String? = nil) async throws {
         guard phase == .idle else { return }
         english = ""
         native = ""
         guard await AVAudioApplication.requestRecordPermission() else { throw VoiceInputError.microphoneDenied }
 
+        try Task.checkCancellation()
         phase = .preparing
         do {
-            var locales: [(Locale, Bool)] = [(Locale(identifier: "en-US"), true)]
-            if let locale = Self.speechLocale(for: language) { locales.append((locale, false)) }
+            var locales: [(Locale, Bool)] = [(Locale(identifier: localeID ?? "en-US"), true)]
+            if localeID == nil, let locale = Self.speechLocale(for: language) { locales.append((locale, false)) }
             var built: [Lane] = []
             for (locale, isEnglish) in locales {
                 guard let module = await Self.module(for: locale) else { continue }
@@ -102,6 +103,7 @@ final class VoiceRecorder {
                   let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: built.map(\.module))
             else { throw VoiceInputError.unavailable }
 
+            try Task.checkCancellation()
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
@@ -111,6 +113,7 @@ final class VoiceRecorder {
                 lane.task = Task { await self.collect(lane) }
             }
             lanes = built
+            try Task.checkCancellation()
 
             let input = engine.inputNode
             let inputFormat = input.outputFormat(forBus: 0)

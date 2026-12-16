@@ -12,10 +12,11 @@ import SwiftUI
 struct DayGroup: Identifiable {
     var day: Date
     var scans: [Scan]
+    var records: [LearningRecord] = []
     var id: Date { day }
 
     var wordCount: Int {
-        Set(scans.flatMap { $0.words.map(\.id) }).count
+        Set((scans.flatMap(\.words) + records.flatMap(\.words)).map(\.id)).count
     }
 }
 
@@ -38,16 +39,18 @@ struct DayGroupSection: View {
             header
                 .padding(.horizontal, sidePadding)
 
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 18) {
-                    ForEach(group.scans) { scan in
-                        sceneColumn(scan)
+            if !group.scans.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 18) {
+                        ForEach(group.scans) { scan in
+                            sceneColumn(scan)
+                        }
                     }
                 }
+                .contentMargins(.horizontal, sidePadding, for: .scrollContent)
+                .scrollIndicators(.hidden)
+                .overlay(alignment: .topLeading) { filler }
             }
-            .contentMargins(.horizontal, sidePadding, for: .scrollContent)
-            .scrollIndicators(.hidden)
-            .overlay(alignment: .topLeading) { filler }
         }
     }
 
@@ -72,7 +75,7 @@ struct DayGroupSection: View {
                 .foregroundStyle(Theme.homeInk)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Text("\(group.scans.count) 个场景 · \(group.wordCount) 个词")
+            Text("\(group.scans.count + group.records.count) 条记录 · \(group.wordCount) 个词")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.homeMuted)
         }

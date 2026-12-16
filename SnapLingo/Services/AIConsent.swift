@@ -18,7 +18,7 @@ nonisolated enum AIConsent {
         case declined
     }
 
-    static let storageKey = "aiDataConsent"
+    static var storageKey: String { SnapLingoApp.isDemoPreview ? "demoAIDataConsent" : "aiDataConsent" }
     static let privacyPolicyURL = URL(string: "https://www.anthropic.com/legal/privacy")!
 
     static var state: State {

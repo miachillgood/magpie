@@ -65,15 +65,15 @@
       </BuildableProductRunnable>
       <CommandLineArguments>
          <CommandLineArgument
-            argument = "-seedDemoData"
+            argument = "-demoPreview"
             isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "-skipOnboarding"
+            argument = "-showOnboarding"
             isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "-resetData"
+            argument = "-emptyPreview"
             isEnabled = "NO">
          </CommandLineArgument>
       </CommandLineArguments>

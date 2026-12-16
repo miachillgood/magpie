@@ -25,7 +25,7 @@ struct AppTabBar: View {
     }
 
     /// symbol 为空时用自己画的线条图标（系统的 photo 图标里山是实心的）
-    private let home = Item(tab: .home, symbol: "", title: "场景")  // Tab bar: scenes / photo wall
+    private let home = Item(tab: .home, symbol: "", title: "记录")
     private let review = Item(tab: .review, symbol: "rectangle.on.rectangle.angled", title: "复习")
 
     private static let barHeight: CGFloat = 64

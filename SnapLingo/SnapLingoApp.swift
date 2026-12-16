@@ -11,7 +11,7 @@ import UserNotifications
 
 @main
 struct SnapLingoApp: App {
-    let container: ModelContainer
+    @State private var container: ModelContainer?
     @State private var coordinator: AppCoordinator
 
     init() {
@@ -20,23 +20,29 @@ struct SnapLingoApp: App {
         // 点每日提醒直接打开复习页
         NotificationRouter.shared.coordinator = coordinator
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
-        container = Self.makeContainer()
         Typography.configureNavigationBar()
-        #if DEBUG
-        DemoData.applyLaunchArguments(to: container.mainContext)
-        #endif
-        SpacedRepetitionMigration.run(context: container.mainContext)
-        MistakeBackfill.run(context: container.mainContext)
-        // 手表复习：收发今天的卡片和手表上的评分
-        WatchBridge.shared.start(container: container)
+        _container = State(initialValue: try? Self.makeContainer())
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .tint(Theme.brand)
-                .modelContainer(container)
-                .environment(coordinator)
+            Group {
+                if let container {
+                    RootView()
+                        .modelContainer(container)
+                        .environment(coordinator)
+                } else {
+                    ContentUnavailableView {
+                        Label("暂时无法打开词库", systemImage: "externaldrive.badge.exclamationmark")
+                    } description: {
+                        Text("已保留原来的数据。请检查设备存储空间，稍后重试。")
+                    } actions: {
+                        Button("重试") { container = try? Self.makeContainer() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .tint(Theme.brand)
         }
     }
 
@@ -46,34 +52,47 @@ struct SnapLingoApp: App {
         ReviewLog.self,
         UserSettings.self,
         WordFamiliarity.self,
-        WordFolder.self
+        WordFolder.self,
+        LearningRecord.self
     ])
 
-    /// 新版数据库使用独立文件，旧版（重新设计前）的数据库直接移除
-    private static func makeContainer() -> ModelContainer {
-        let directory = URL.applicationSupportDirectory
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        removeStore(at: directory.appending(path: "default.store"))
-
-        let url = directory.appending(path: "SnapLingo-v2.store")
-        let configuration = ModelConfiguration("SnapLingo-v2", schema: schema, url: url)
-        do {
-            return try ModelContainer(for: schema, configurations: configuration)
-        } catch {
-            // 结构不兼容时删库重建一次（开发阶段数据可清空）
-            print("ModelContainer 打开失败，重建数据库：\(error)")
-            removeStore(at: url)
-            do {
-                return try ModelContainer(for: schema, configurations: configuration)
-            } catch {
-                fatalError("ModelContainer 无法创建：\(error)")
-            }
-        }
+    nonisolated static var isDemoPreview: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        let arguments = ProcessInfo.processInfo.arguments
+        return ["-demoPreview", "-seedDemoData", "-emptyPreview", "-demoFolder", "-demoLanguage"]
+            .contains(where: arguments.contains)
+        #else
+        false
+        #endif
     }
 
-    private static func removeStore(at url: URL) {
-        for suffix in ["", "-shm", "-wal"] {
-            try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + suffix))
-        }
+    /// 只打开已有词库或首次创建。打开失败不能作为清除数据的依据。
+    static func openLibrary(in directory: URL) throws -> ModelContainer {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "SnapLingo-v2.store")
+        let configuration = ModelConfiguration("SnapLingo-v2", schema: schema, url: url)
+        return try ModelContainer(for: schema, configurations: configuration)
+    }
+
+    #if DEBUG
+    static func previewLibrary() throws -> ModelContainer {
+        let config = ModelConfiguration("MagpieDemo", schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: config)
+        DemoData.applyLaunchArguments(to: container.mainContext, isPreview: true)
+        return container
+    }
+    #endif
+
+    private static func makeContainer() throws -> ModelContainer {
+        #if DEBUG
+        if isDemoPreview { return try previewLibrary() }
+        #endif
+        let container = try openLibrary(in: .applicationSupportDirectory)
+        let migration = ModelContext(container)
+        migration.autosaveEnabled = false
+        try SpacedRepetitionMigration.run(context: migration)
+        try MistakeBackfill.run(context: migration)
+        WatchBridge.shared.start(container: container)
+        return container
     }
 }

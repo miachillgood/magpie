@@ -226,10 +226,12 @@ final class StudySession {
             let descriptor = FetchDescriptor<Scan>(predicate: #Predicate { $0.createdAt >= start && $0.createdAt < end })
             // 场景和单词是多对多，同一个词可能出现在这天的好几个场景里
             var seen = Set<UUID>()
-            var dayWords = ((try? context.fetch(descriptor)) ?? [])
+            let recordDescriptor = FetchDescriptor<LearningRecord>(predicate: #Predicate { $0.createdAt >= start && $0.createdAt < end })
+            let captured = ((try? context.fetch(descriptor)) ?? [])
                 .filter { !$0.isSamplePhoto }
                 .flatMap(\.words)
-                .filter { seen.insert($0.id).inserted }
+            let saved = ((try? context.fetch(recordDescriptor)) ?? []).flatMap(\.words)
+            var dayWords = (captured + saved).filter { seen.insert($0.id).inserted }
             if dayWords.isEmpty {
                 let logs = StudyStore.logs(since: start, context)
                 let ids = Set(ReviewDays.logs(on: day, in: logs).map(\.wordID))

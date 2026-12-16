@@ -13,10 +13,15 @@ struct HomeView: View {
     @Environment(AppCoordinator.self) private var coordinator
     @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
     private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
+    @Query(sort: \LearningRecord.createdAt, order: .reverse) private var records: [LearningRecord]
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]
     @State private var path = NavigationPath()
+    #if DEBUG
+    @State private var showingExpressionDemo = false
+    @State private var openedExpressionDemo = false
+    #endif
     @State private var showingMe = false
     @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
     @Namespace private var zoom
@@ -29,14 +34,32 @@ struct HomeView: View {
                 ScrollViewReader { reader in
                     ScrollView {
                         VStack(spacing: 0) {
-                            HomeHero(
-                                content: content,
-                                background: theme.base,
-                                minHeight: metrics.heroMinHeight,
-                                metrics: metrics,
-                                onAction: { perform($0, scroll: reader) }
-                            )
-                            .id(content.mood)
+                            if latestDayScans.isEmpty, let recent = records.first(where: { !$0.words.isEmpty }) {
+                                VStack(alignment: .leading, spacing: Spacing.md) {
+                                    Text("最近收下的词").font(.title2.bold())
+                                    FlowLayout(spacing: Spacing.xs) {
+                                        ForEach(recent.words.prefix(5)) { word in
+                                            NavigationLink { WordDetailView(word: word) } label: {
+                                                Text(verbatim: word.word).font(.headline)
+                                                    .padding(12).background(Theme.card, in: .capsule)
+                                            }
+                                        }
+                                    }
+                                    PrimaryButton(title: "拍张照片", symbol: "camera") { coordinator.startScan() }
+                                }
+                                .foregroundStyle(Theme.homeInk)
+                                .padding(Spacing.lg).frame(maxWidth: .infinity, alignment: .leading)
+                                .background(theme.base)
+                            } else {
+                                HomeHero(
+                                    content: content,
+                                    background: theme.base,
+                                    minHeight: metrics.heroMinHeight,
+                                    metrics: metrics,
+                                    onAction: { perform($0, scroll: reader) }
+                                )
+                                .id(content.mood)
+                            }
 
                             timeline(metrics: metrics)
                                 .id(Self.timelineID)
@@ -78,11 +101,16 @@ struct HomeView: View {
                 MeView()
             }
             #if DEBUG
+            .navigationDestination(isPresented: $showingExpressionDemo) { SayItView() }
             .task {
                 // 截图用：-screen me 直接打开「我的」
                 let arguments = ProcessInfo.processInfo.arguments
                 if let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count, arguments[index + 1] == "me" {
                     showingMe = true
+                }
+                if !openedExpressionDemo, SnapLingoApp.isDemoPreview, arguments.contains("-expressionFixture") {
+                    openedExpressionDemo = true
+                    showingExpressionDemo = true
                 }
             }
             #endif
@@ -336,20 +364,33 @@ struct HomeView: View {
     // MARK: - 下方的照片时间线
 
     private func timeline(metrics: HomeMetrics) -> some View {
-        let groups = HomeDates.groupByDay(scans) { $0.createdAt }.map { DayGroup(day: $0.day, scans: $0.items) }
+        let entries = TimelineEntry.merged(scans: scans, records: records)
+        let groups = HomeDates.groupByDay(entries) { $0.date }
         return LazyVStack(alignment: .leading, spacing: 0) {
-            if groups.isEmpty {
-                Text("拍过的照片会按天出现在这里")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.homeMuted)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 20)
-            }
-            ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+            ExpressionEntry()
+                .padding(.horizontal, metrics.sidePadding)
+                .padding(.bottom, Spacing.lg)
+            ForEach(Array(groups.enumerated()), id: \.element.day) { index, group in
                 if index > 0 {
                     DayDivider(index: index - 1, sidePadding: metrics.sidePadding)
                 }
-                DayGroupSection(group: group, index: index, width: metrics.width, scale: metrics.width / 390, sidePadding: metrics.sidePadding, zoom: zoom)
+                let dayScans = group.items.compactMap { item -> Scan? in
+                    if case .photo(let scan) = item { return scan }
+                    return nil
+                }
+                let dayRecords = group.items.compactMap { item -> LearningRecord? in
+                    if case .text(let record) = item { return record }
+                    return nil
+                }
+                DayGroupSection(group: DayGroup(day: group.day, scans: dayScans, records: dayRecords),
+                                index: index, width: metrics.width, scale: metrics.width / 390,
+                                sidePadding: metrics.sidePadding, zoom: zoom)
+                ForEach(dayRecords) { record in
+                    NavigationLink { RecordDetailView(record: record) } label: { RecordCard(record: record) }
+                        .buttonStyle(.pressable)
+                        .padding(.horizontal, metrics.sidePadding)
+                        .padding(.top, 12)
+                }
             }
         }
         .padding(.top, 26)

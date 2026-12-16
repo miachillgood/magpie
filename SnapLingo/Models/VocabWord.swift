@@ -89,6 +89,9 @@ final class VocabWord {
     var addedAt: Date = Date()
 
     var scans: [Scan] = []
+    var records: [LearningRecord] = []
+    /// 表达的分类，或最后一条场景被删除时保留的分类。
+    var automaticCategoryRaw: String = ""
     /// 用户自己建的文件夹（多对多，见 WordFolder.words）
     var folders: [WordFolder] = []
     /// 用户手动改过的分类（SceneType 的 raw value）；空表示跟着照片走

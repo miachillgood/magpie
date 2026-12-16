@@ -16,6 +16,7 @@ struct SceneDetailView: View {
     @State private var renaming = false
     @State private var titleDraft = ""
     @State private var confirmingDelete = false
+    @State private var deleteFailed = false
     @State private var showingOCRText = false
     @State private var showsStickers = true
     @State private var selectedWordID: UUID?
@@ -80,6 +81,7 @@ struct SceneDetailView: View {
                 WordPickerView(existingScan: scan)
             }
         }
+        .alert("删除失败，请重试。", isPresented: $deleteFailed) { Button("好") {} }
         .alert("重命名场景", isPresented: $renaming) {
             TextField("场景名称", text: $titleDraft)
             Button("取消", role: .cancel) {}
@@ -90,19 +92,16 @@ struct SceneDetailView: View {
         }
         .confirmationDialog("删除这个场景？", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("删除场景", role: .destructive) {
-                // 先返回再删除，避免页面在退场动画中读到已删除的数据
-                let target = scan
-                dismiss()
-                Task {
-                    try? await Task.sleep(for: .milliseconds(450))
-                    WordLibrary.delete(target, context: context)
-                }
+                do {
+                    try WordLibrary.delete(scan, context: context)
+                    dismiss()
+                } catch { deleteFailed = true }
             }
         } message: {
             if scan.isVoice {
-                Text("只在这个场景里出现过的词会一起删除，其他场景里也有的词会保留。")
+                Text("只删除这次记录，单词与学习进度会保留。")
             } else {
-                Text("照片会被删除；只在这个场景里出现过的词也会一起删除，其他场景里也有的词会保留。")
+                Text("只删除这次记录和照片，单词与学习进度会保留。")
             }
         }
     }
