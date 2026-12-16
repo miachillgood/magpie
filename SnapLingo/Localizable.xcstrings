@@ -1,6 +1,570 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+      "同步内容": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同步内容"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sync content"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同步內容"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同期する内容"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "동기화할 내용"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Contenido para sincronizar"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Conteúdo para sincronizar"
+            }
+          }
+        }
+      },
+      "今日计划": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日计划"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Today’s plan"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日計畫"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日のプラン"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘의 계획"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Plan de hoy"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Plano de hoje"
+            }
+          }
+        }
+      },
+      "词夹已删除": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "词夹已删除"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Folder deleted"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "詞夾已刪除"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "フォルダが削除されました"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "폴더가 삭제됨"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Carpeta eliminada"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pasta excluída"
+            }
+          }
+        }
+      },
+      "词夹最多同步 50 个词，优先到期词和新词。今天已复习或已移出复习的词会跳过。": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "词夹最多同步 50 个词，优先到期词和新词。今天已复习或已移出复习的词会跳过。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sync up to 50 words per folder, starting with due and new words. Words reviewed today or removed from review are skipped."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "詞夾最多同步 50 個詞，優先到期詞和新詞。今天已複習或已移出複習的詞會跳過。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "フォルダから最大50語を同期します。復習期限の来た単語と新しい単語を優先し、今日復習済みの単語と復習対象外の単語は除きます。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "폴더에서 최대 50개 단어를 동기화합니다. 복습할 단어와 새 단어를 우선하고 오늘 복습했거나 복습에서 제외한 단어는 건너뜁니다."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Se sincronizan hasta 50 palabras por carpeta, primero las pendientes y las nuevas. Se omiten las repasadas hoy o excluidas del repaso."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sincronize até 50 palavras por pasta, começando pelas pendentes e novas. Palavras revisadas hoje ou removidas da revisão são ignoradas."
+            }
+          }
+        }
+      },
+      "正在连接手表…": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "正在连接手表…"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Connecting to watch…"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "正在連接手錶…"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "接続中…"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "시계에 연결 중…"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Conectando al reloj…"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Conectando ao relógio…"
+            }
+          }
+        }
+      },
+      "未配对 Apple Watch": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "未配对 Apple Watch"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No Apple Watch paired"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "未配對 Apple Watch"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Apple Watch がペアリングされていません"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "페어링된 Apple Watch 없음"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No hay un Apple Watch enlazado"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nenhum Apple Watch emparelhado"
+            }
+          }
+        }
+      },
+      "请在 Apple Watch 上安装 Magpie": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "请在 Apple Watch 上安装 Magpie"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Install Magpie on your Apple Watch"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "請在 Apple Watch 上安裝 Magpie"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Apple Watch に Magpie をインストールしてください"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Apple Watch에 Magpie를 설치하세요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Instala Magpie en el Apple Watch"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Instale o Magpie no Apple Watch"
+            }
+          }
+        }
+      },
+      "等待手表确认": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "等待手表确认"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Waiting for watch confirmation"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "等待手錶確認"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Apple Watch の確認待ち"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "시계 확인 대기 중"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Esperando confirmación del reloj"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Aguardando confirmação do relógio"
+            }
+          }
+        }
+      },
+      "同步失败，请重试": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同步失败，请重试"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sync failed. Try again."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同步失敗，請重試"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同期できませんでした。もう一度お試しください。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "동기화에 실패했습니다. 다시 시도하세요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Error al sincronizar. Inténtalo de nuevo."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Falha ao sincronizar. Tente de novo."
+            }
+          }
+        }
+      },
+      "手表已收到 %lld 张卡片": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "手表已收到 %lld 张卡片"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Cards received by watch · %lld"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "手錶已收到 %lld 張卡片"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "受信したカード · %lld枚"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "시계가 받은 카드 · %lld장"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tarjetas recibidas en el reloj · %lld"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Cartões recebidos no relógio · %lld"
+            }
+          }
+        }
+      },
+      "立即同步": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "立即同步"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sync now"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "立即同步"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今すぐ同期"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "지금 동기화"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sincronizar ahora"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sincronizar agora"
+            }
+          }
+        }
+      },
+      "手表可以离线复习。恢复连接后，评分和收藏的表达会自动同步到 iPhone。": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "手表可以离线复习。恢复连接后，评分和收藏的表达会自动同步到 iPhone。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Review offline on your watch. Ratings and saved phrases sync to your iPhone when you reconnect."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "手錶可以離線複習。恢復連線後，評分和收藏的表達會自動同步到 iPhone。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "オフラインでも復習できます。再接続すると評価と保存した表現が iPhone に同期されます。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오프라인에서도 복습할 수 있습니다. 다시 연결하면 평가와 저장한 표현이 iPhone에 동기화됩니다."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Repasa sin conexión en el reloj. Las valoraciones y frases guardadas se sincronizan con el iPhone al reconectar."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Revise offline no relógio. As avaliações e frases salvas são sincronizadas com o iPhone ao reconectar."
+            }
+          }
+        }
+      },
       "原释义 · %@": {
         "extractionState": "manual",
         "localizations": {

@@ -54,7 +54,8 @@ struct SnapLingoApp: App {
         WordFamiliarity.self,
         WordFolder.self,
         LearningRecord.self,
-        SavedWordPack.self
+        SavedWordPack.self,
+        WatchSyncReceipt.self
     ])
 
     nonisolated static var isDemoPreview: Bool {

@@ -107,7 +107,16 @@ final class StudySession {
         guard let card = current else { return }
         let word = card.word
         let now = Date()
-        let scheduled = card.attempt == 0 && !card.isPractice
+        // 学习过程中手表可能已交回这张卡。当前动作只算练习。
+        let watchReviewed = word.lastReviewedAt.map { date in
+            guard Calendar.current.isDate(date, inSameDayAs: now) else { return false }
+            let id = word.id
+            let start = Calendar.current.startOfDay(for: now)
+            return (try? context.fetchCount(FetchDescriptor<ReviewLog>(predicate: #Predicate {
+                $0.wordID == id && $0.fromWatch && $0.reviewedAt >= start
+            }))) ?? 0 > 0
+        } ?? false
+        let scheduled = card.attempt == 0 && !card.isPractice && !watchReviewed
         let settings = scheduled ? UserSettings.current(in: context) : nil
         let familiarity = scheduled ? Self.familiarity(for: word, in: context) : nil
         var undo = Undo(
@@ -129,7 +138,7 @@ final class StudySession {
             try? context.save()
         }
 
-        if card.attempt == 0 && card.isPractice {
+        if card.attempt == 0 && !scheduled {
             // 顺便再看一遍：只记本轮结果和错词标记，不改排期、不写复习记录
             word.mistakeAt = MeStats.mistakeAt(after: rating, previous: word.mistakeAt, now: now)
             firstRatings[word.id] = rating
@@ -159,8 +168,10 @@ final class StudySession {
         guard let undo = pendingUndo else { return }
         pendingUndo = nil
         let word = undo.word
-        word.srs = undo.srs
-        word.introducedAt = undo.introducedAt
+        if let log = undo.log {
+            word.srs = WatchSync.decode(SRSState.self, from: log.stateBefore) ?? undo.srs
+            if log.wasNew { word.introducedAt = undo.introducedAt }
+        }
         word.mistakeAt = undo.mistakeAt
         if let score = undo.levelScore { UserSettings.current(in: context).levelScore = score }
         if let log = undo.log { context.delete(log) }

@@ -1,6 +1,241 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+      "好": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "好"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "OK"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "好"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "OK"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "확인"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Aceptar"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "OK"
+            }
+          }
+        }
+      },
+      "词夹里没有可复习的词": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "词夹里没有可复习的词"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No words to review in this folder"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "詞夾裡沒有可複習的詞"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "復習する単語がありません"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "폴더에 복습할 단어가 없습니다"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sin palabras para repasar en esta carpeta"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nenhuma palavra para revisar nesta pasta"
+            }
+          }
+        }
+      },
+      "待同步 %lld 条": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "待同步 %lld 条"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pending · %lld"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "待同步 %lld 筆"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "同期待ち · %lld件"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "동기화 대기 · %lld개"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pendientes · %lld"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pendentes · %lld"
+            }
+          }
+        }
+      },
+      "已同步到 iPhone": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "已同步到 iPhone"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Synced to iPhone"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "已同步到 iPhone"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "iPhone に同期済み"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "iPhone에 동기화됨"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sincronizado con el iPhone"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sincronizado com o iPhone"
+            }
+          }
+        }
+      },
+      "无法保存手表数据，原文件已保留。请检查存储空间后重试。": {
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "无法保存手表数据，原文件已保留。请检查存储空间后重试。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Couldn’t save watch data. The original file is intact. Check storage and try again."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "無法儲存手錶資料，原檔案已保留。請檢查儲存空間後重試。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "保存できません。元のファイルは保持されています。空き容量を確認してください。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "저장할 수 없습니다. 원본 파일은 유지됩니다. 저장 공간을 확인하세요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No se pudo guardar. Se conservó el archivo original. Revisa el espacio disponible."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Não foi possível salvar. O arquivo original foi mantido. Confira o espaço disponível."
+            }
+          }
+        }
+      },
     "← 不会 · 会 →" : {
       "localizations" : {
         "en" : {

@@ -41,6 +41,7 @@ struct WatchReviewView: View {
     }
 
     private struct PendingMastery {
+        let eventID: UUID
         let item: Item
         let task: Task<Void, Never>
     }
@@ -381,6 +382,16 @@ struct WatchReviewView: View {
         committing = true
         // 上一张还在等撤销：新的评分一来就算它定了
         finishPendingMastery()
+        // 写入成功后才让卡片飞走，避免退出应用时丢掉刚才的评分。
+        var eventID: UUID?
+        if item.attempt == 0 || choice == .mastered {
+            eventID = WatchStore.shared.record(item.card, ratingRaw: choice.ratingRaw)
+            guard eventID != nil else {
+                offset = .zero
+                committing = false
+                return
+            }
+        }
         feedback = Feedback(choice: choice)
         if hintCount < 3 { hintCount += 1 }
 
@@ -394,28 +405,26 @@ struct WatchReviewView: View {
 
         Task {
             try? await Task.sleep(for: .milliseconds(180))
-            advance(after: item, choice)
+            advance(after: item, choice, eventID: eventID)
         }
     }
 
-    private func advance(after item: Item, _ choice: Choice) {
+    private func advance(after item: Item, _ choice: Choice, eventID: UUID?) {
         switch choice {
         case .know, .forgot:
-            if item.attempt == 0 {
-                WatchStore.shared.record(item.card, ratingRaw: choice.ratingRaw)
-            }
             if choice == .forgot && item.attempt + 1 < Self.maxAttempts {
                 let index = min(position + 1 + Self.retryGap, queue.count)
                 queue.insert(Item(card: item.card, attempt: item.attempt + 1), at: index)
             }
         case .mastered:
+            guard let eventID else { return }
             // 4 秒后才真正发给手机，在这之前可以撤销
             let task = Task {
                 try? await Task.sleep(for: .seconds(4))
                 guard !Task.isCancelled else { return }
                 finishPendingMastery()
             }
-            withAnimation(.snappy) { pendingMastery = PendingMastery(item: item, task: task) }
+            withAnimation(.snappy) { pendingMastery = PendingMastery(eventID: eventID, item: item, task: task) }
         }
         revealed = false
         offset = .zero
@@ -426,12 +435,13 @@ struct WatchReviewView: View {
     private func finishPendingMastery() {
         guard let pending = pendingMastery else { return }
         pending.task.cancel()
-        WatchStore.shared.record(pending.item.card, ratingRaw: Choice.mastered.ratingRaw)
+        WatchStore.shared.finishMastery(pending.eventID)
         withAnimation(.snappy) { pendingMastery = nil }
     }
 
     private func undoMastery() {
-        guard let pending = pendingMastery else { return }
+        guard let pending = pendingMastery,
+              WatchStore.shared.cancelMastery(pending.eventID, restoreCard: pending.item.attempt == 0) else { return }
         pending.task.cancel()
         withAnimation(.snappy) {
             pendingMastery = nil

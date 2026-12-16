@@ -84,6 +84,7 @@ enum SpeechAccent: String, CaseIterable, Identifiable, Sendable {
 /// 全局设置（单行）
 @Model
 final class UserSettings {
+    var watchResetAt: Date?
     /// 0...100，映射到 CEFR 等级
     var levelScore: Double = CEFRLevel.b1.midScore
     var assessmentCompleted: Bool = false

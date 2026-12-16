@@ -1,111 +1,174 @@
-//
-//  WatchBridge.swift
-//  SnapLingo
-//
-//  手机这一头的手表同步（数据格式见 Shared/WatchSync.swift）：
-//  - 今天的计划一变（StudyReminder.refresh 里调用）就把卡片发给手表
-//  - 收到手表上的评分，用和手机复习同一套逻辑记下（ReviewApplier），再把新的计划发回去
-//
-
 import Foundation
 import SwiftData
 import WatchConnectivity
 
+@Observable
 final class WatchBridge: NSObject, WCSessionDelegate {
     static let shared = WatchBridge()
+    enum Status: Equatable {
+        case connecting, unpaired, missingApp, pending, confirmed(Date, Int), failed
+    }
 
+    private(set) var folderID = UserDefaults.standard.string(forKey: "watch.folder").flatMap(UUID.init(uuidString:))
+    private(set) var status: Status = .connecting
     private var container: ModelContainer?
     private var lastSent: WatchSnapshot?
-
+    private var awaiting: WatchDeckReceipt?
+    private var refreshTask: Task<Void, Never>?
     private var session: WCSession? { WCSession.isSupported() ? .default : nil }
 
-    /// App 启动时调用
     func start(container: ModelContainer) {
         self.container = container
-        guard let session else { return }
+        guard let session else { status = .unpaired; return }
         session.delegate = self
         session.activate()
+        // 编辑文件夹不一定改变今日计划，也要更新手表。
+        NotificationCenter.default.addObserver(self, selector: #selector(librarySaved(_:)), name: ModelContext.didSave, object: nil)
     }
 
-    /// 发送今天的卡片；没配对手表、没装手表 App、内容没变时什么都不做
-    func push(plan: DailyPlan, words: [VocabWord], accent: String, nativeName: String, now: Date = Date()) {
-        guard let session, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
-        let snapshot = Self.snapshot(plan: plan, words: words, accent: accent, nativeName: nativeName, now: now)
-        guard snapshot != lastSent, let data = WatchSync.encode(snapshot) else { return }
-        do {
-            try session.updateApplicationContext([WatchSync.snapshotKey: data])
-            lastSent = snapshot
-        } catch {
-            #if DEBUG
-            print("WatchBridge push failed:", error)
-            #endif
+    @objc nonisolated private func librarySaved(_ notification: Notification) {
+        Task { @MainActor in
+            guard self.folderID != nil else { return }
+            self.refreshTask?.cancel()
+            self.refreshTask = Task {
+                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+                if let container = self.container {
+                    StudyReminder.refresh(context: ModelContext(container))
+                }
+            }
         }
     }
 
-    /// 先复习到期的，再学新词；和手机上开始复习时的顺序一样
-    static func snapshot(plan: DailyPlan, words: [VocabWord], accent: String, nativeName: String = "", now: Date = Date(), calendar: Calendar = .current) -> WatchSnapshot {
-        let byID = Dictionary(words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let newIDs = Set(plan.newIDs)
-        let cards = (plan.reviewIDs + plan.newIDs).prefix(WatchSync.maxCards).compactMap { id -> WatchCard? in
-            guard let word = byID[id] else { return nil }
-            return WatchCard(
-                id: word.id,
-                word: word.word,
-                phonetic: word.phonetic,
-                meaning: word.gloss.isEmpty ? word.explanation : word.gloss,
-                example: word.exampleSentence,
-                exampleTranslation: word.exampleTranslation,
-                isNew: newIDs.contains(id)
-            )
-        }
-        return WatchSnapshot(
-            day: calendar.startOfDay(for: now),
-            cards: Array(cards),
-            accent: accent,
-            aiAllowed: AIConsent.isGranted,
-            nativeName: nativeName
-        )
+    func select(_ id: UUID?) {
+        folderID = id
+        UserDefaults.standard.set(id?.uuidString, forKey: "watch.folder")
+        sync()
     }
 
-    private func receive(_ rating: WatchRating) {
-        guard let context = container?.mainContext else { return }
-        if ReviewApplier.apply(rating, context: context) {
-            StudyReminder.refresh(context: context)
-        }
-    }
-
-    /// 手表上「怎么说」挑中的一句话：加进词库
-    private func receive(_ phrase: WatchPhrase) {
-        guard let context = container?.mainContext else { return }
-        WordLibrary.addPhrase(phrase.phrasing, situation: phrase.situation, context: context)
-        StudyReminder.refresh(context: context)
-    }
-
-    private func refresh() {
-        guard let context = container?.mainContext else { return }
+    func sync() {
+        guard let container else { return }
         lastSent = nil
-        StudyReminder.refresh(context: context)
+        awaiting = nil
+        if let session, session.activationState == .notActivated {
+            status = .connecting
+            session.activate()
+            return
+        }
+        StudyReminder.refresh(context: ModelContext(container))
     }
 
-    // MARK: - WCSessionDelegate
+    func push(plan: DailyPlan, words: [VocabWord], accent: String, nativeName: String, now: Date = Date()) {
+        guard let session, session.activationState == .activated else { return }
+        guard session.isPaired else { status = .unpaired; return }
+        guard session.isWatchAppInstalled else { status = .missingApp; return }
+        do {
+            let deck: WatchSnapshot
+            if let folderID {
+                guard let container else { return }
+                let reader = ModelContext(container)
+                var folder = try reader.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate { $0.id == folderID })).first
+                if folder == nil {
+                    // 删除所选文件夹时清空手表，不能悄悄切回整个今日计划。
+                    folder = WordFolder(name: String(localized: "词夹已删除"))
+                    folder?.id = folderID
+                }
+                deck = withExtendedLifetime(reader) {
+                    Self.snapshot(plan: plan, words: words, accent: accent, nativeName: nativeName, now: now, folder: folder)
+                }
+            } else {
+                deck = Self.snapshot(plan: plan, words: words, accent: accent, nativeName: nativeName, now: now)
+            }
+            guard deck != lastSent else { return }
+            var outgoing = deck
+            let id = UUID()
+            outgoing.id = id
+            outgoing.createdAt = now
+            guard let data = WatchSync.encode(outgoing), data.count <= WatchSync.byteLimit else {
+                status = .failed
+                return
+            }
+            try session.updateApplicationContext([WatchSync.snapshotKey: data])
+            lastSent = deck
+            awaiting = WatchDeckReceipt(id: id, count: outgoing.cards.count)
+            status = .pending
+        } catch {
+            status = .failed
+        }
+    }
+
+    static func snapshot(plan: DailyPlan, words: [VocabWord], accent: String, nativeName: String = "", now: Date = Date(),
+                         calendar: Calendar = .current, folder: WordFolder? = nil) -> WatchSnapshot {
+        let today = calendar.startOfDay(for: now)
+        let ordered: [VocabWord]
+        if let folder {
+            func priority(_ word: VocabWord) -> Int {
+                word.state == .new ? 1 : (word.dueDate <= today ? 0 : 2)
+            }
+            var seen = Set<UUID>()
+            let candidates = folder.words.filter { word in
+                !word.excludedFromReview && seen.insert(word.id).inserted &&
+                !(word.lastReviewedAt.map { calendar.isDate($0, inSameDayAs: now) } ?? false)
+            }.sorted {
+                (priority($0), $0.dueDate, $0.addedAt, $0.id.uuidString) < (priority($1), $1.dueDate, $1.addedAt, $1.id.uuidString)
+            }
+            ordered = Array(candidates.prefix(WatchSync.folderLimit))
+        } else {
+            let byID = Dictionary(words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            ordered = (plan.reviewIDs + plan.newIDs).prefix(WatchSync.maxCards).compactMap { byID[$0] }
+        }
+        let newIDs = Set(plan.newIDs)
+        let cards = ordered.map { word in
+            WatchCard(id: word.id, word: String(word.word.prefix(300)), phonetic: String(word.phonetic.prefix(120)),
+                      meaning: String((word.gloss.isEmpty ? word.explanation : word.gloss).prefix(400)),
+                      example: String(word.exampleSentence.prefix(400)), exampleTranslation: String(word.exampleTranslation.prefix(400)),
+                      isNew: folder == nil ? newIDs.contains(word.id) : word.state == .new)
+        }
+        var deck = WatchSnapshot(day: today, cards: [], accent: accent, aiAllowed: AIConsent.isGranted,
+                                 nativeName: nativeName, folderID: folder?.id, folderName: folder.map { String($0.name.prefix(100)) })
+        // 按编码后的字节数控制大小，留出快照 ID 和时间戳的空间。
+        var size = (WatchSync.encode(deck)?.count ?? 0) + 200
+        for card in cards {
+            guard let data = WatchSync.encode(card) else { continue }
+            size += data.count + 1
+            guard size <= WatchSync.byteLimit else { break }
+            deck.cards.append(card)
+        }
+        return deck
+    }
+
+    private func receive(_ event: WatchEvent) {
+        guard let context = container?.mainContext else { return }
+        do {
+            let changed = try WatchEventImporter.apply(event, context: context)
+            if let data = WatchSync.encode(event.id), let session {
+                WatchTransport.send(data, key: WatchSync.acknowledgementKey, id: event.id, session: session)
+            }
+            if changed { StudyReminder.refresh(context: context) }
+        } catch {
+            // 不回执，手表保留原始事件并稍后重试。
+            status = .failed
+        }
+    }
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        Task { @MainActor in self.refresh() }
+        Task { @MainActor in
+            if error != nil { self.status = .failed } else { self.sync() }
+        }
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
-
-    /// 换了一块手表：重新激活
-    nonisolated func sessionDidDeactivate(_ session: WCSession) {
-        session.activate()
-    }
-
-    /// 刚装上手表 App、或者换了配对：补发一次
+    nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
     nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
-        Task { @MainActor in self.refresh() }
+        Task { @MainActor in self.sync() }
     }
 
-    /// 手表评分：手机在旁边时直接送到（message），不在旁边时系统排队送到（userInfo）
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        guard session.isReachable else { return }
+        Task { @MainActor in
+            if self.status == .pending || self.status == .failed { self.sync() }
+        }
+    }
+
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         handle(message)
     }
@@ -114,13 +177,15 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         handle(userInfo)
     }
 
-    /// 评分或「怎么说」的一句话
     nonisolated private func handle(_ payload: [String: Any]) {
-        if let rating = WatchSync.decode(WatchRating.self, from: payload[WatchSync.ratingKey] as? Data) {
-            Task { @MainActor in self.receive(rating) }
-        }
-        if let phrase = WatchSync.decode(WatchPhrase.self, from: payload[WatchSync.phraseKey] as? Data) {
-            Task { @MainActor in self.receive(phrase) }
+        if let event = WatchEvent(payload: payload) {
+            Task { @MainActor in self.receive(event) }
+        } else if let receipt = WatchSync.decode(WatchDeckReceipt.self, from: payload[WatchSync.receiptKey] as? Data) {
+            Task { @MainActor in
+                guard receipt == self.awaiting else { return }
+                self.awaiting = nil
+                self.status = .confirmed(Date(), receipt.count)
+            }
         }
     }
 }

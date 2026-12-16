@@ -12,6 +12,11 @@ import Foundation
 
 nonisolated enum WatchSync {
     static let snapshotKey = "snapshot"
+    static let acknowledgementKey = "watchAck"
+    static let receiptKey = "watchReceipt"
+    static let transferID = "watchTransferID"
+    static let folderLimit = 50
+    static let byteLimit = 55_000
     static let ratingKey = "rating"
     /// 手表上「怎么说」挑中的一句话，交给手机加入复习
     static let phraseKey = "phrase"
@@ -51,8 +56,14 @@ nonisolated struct WatchSnapshot: Codable, Hashable, Sendable {
     /// 母语的英文名（Simplified Chinese 等），写进手表「怎么说」的提示词
     var nativeName: String? = nil
 
+    // 旧版快照没有这些字段，仍可读取。
+    var id: UUID? = nil
+    var createdAt: Date? = nil
+    var folderID: UUID? = nil
+    var folderName: String? = nil
+
     func isCurrent(now: Date = Date(), calendar: Calendar = .current) -> Bool {
-        calendar.isDate(day, inSameDayAs: now)
+        folderID != nil || calendar.isDate(day, inSameDayAs: now)
     }
 }
 
@@ -61,6 +72,7 @@ nonisolated struct WatchPhrase: Codable, Hashable, Sendable {
     var id: UUID
     var phrasing: Phrasing
     var situation: String
+    var savedAt: Date? = nil
 }
 
 /// 手表上的一次评分。id 也是手机上那条复习记录的 id，同一条送到两次只记一次

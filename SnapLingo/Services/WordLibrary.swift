@@ -132,7 +132,7 @@ enum WordLibrary {
 
     /// 在词库里查到的词：不属于任何场景，直接加进复习。已经有了就返回原来那个
     @discardableResult
-    static func addStandalone(_ candidate: WordCandidate, explanation: WordExplanation?, context: ModelContext, source: LearningRecord? = nil) -> VocabWord {
+    static func addStandalone(_ candidate: WordCandidate, explanation: WordExplanation?, context: ModelContext, source: LearningRecord? = nil, save: Bool = true) -> VocabWord {
         let key = candidate.key
         let existing = (try? context.fetch(FetchDescriptor<VocabWord>(predicate: #Predicate { $0.normalizedForm == key }))) ?? []
         if let word = existing.first { return word }
@@ -150,13 +150,13 @@ enum WordLibrary {
             source.words.append(word)
             source.newCount += 1
         }
-        try? context.save()
+        if save { try? context.save() }
         return word
     }
 
     /// 「怎么说」里挑中的一句话：整句当一张卡复习，背面是母语翻译和用法提示
     @discardableResult
-    static func addPhrase(_ phrasing: Phrasing, situation: String, context: ModelContext, source: LearningRecord? = nil) -> VocabWord {
+    static func addPhrase(_ phrasing: Phrasing, situation: String, context: ModelContext, source: LearningRecord? = nil, save: Bool = true) -> VocabWord {
         let candidate = WordCandidate(word: phrasing.text, lemma: "", partOfSpeech: "phr.", cefrRaw: 0, gloss: phrasing.translation)
         let explanation = WordExplanation(
             lemma: phrasing.text,
@@ -170,7 +170,7 @@ enum WordLibrary {
             sceneNote: situation.isEmpty ? "" : String(localized: "想说「\(situation)」时用", comment: "Study card tip for a saved sentence: when you want to say <situation>")
         )
         let origin = source ?? LearningRecord(kind: "expression", title: situation.isEmpty ? phrasing.text : situation, input: situation, source: "speech")
-        return addStandalone(candidate, explanation: explanation, context: context, source: origin)
+        return addStandalone(candidate, explanation: explanation, context: context, source: origin, save: save)
     }
 
     /// 语境：优先找包含原文写法的那一行
@@ -215,6 +215,10 @@ enum WordLibrary {
                 writer.delete(item)
             }
         }
+        try deleteAll(WatchSyncReceipt.self)
+        let settings = try writer.fetch(FetchDescriptor<UserSettings>(sortBy: [SortDescriptor(\.createdAt)])).first ?? UserSettings()
+        if settings.modelContext == nil { writer.insert(settings) }
+        settings.watchResetAt = Date()
         try deleteAll(SavedWordPack.self)
         try deleteAll(LearningRecord.self)
         try deleteAll(Scan.self)
@@ -302,7 +306,7 @@ enum WordLibrary {
 
     // MARK: - 状态
 
-    static func setMastered(_ word: VocabWord, _ mastered: Bool, context: ModelContext) {
+    static func setMastered(_ word: VocabWord, _ mastered: Bool, context: ModelContext, save: Bool = true) {
         word.excludedFromReview = mastered
         if mastered {
             word.state = .mastered
@@ -311,7 +315,7 @@ enum WordLibrary {
             word.state = word.introducedAt == nil ? .new : (word.intervalDays >= SpacedRepetition.masteredThreshold ? .mastered : .learning)
             word.dueDate = Calendar.current.startOfDay(for: Date())
         }
-        try? context.save()
+        if save { try? context.save() }
     }
 
     // MARK: - 词形还原

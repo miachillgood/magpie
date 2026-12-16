@@ -61,6 +61,9 @@ final class ReviewLog {
     /// 这次是不是第一次学这个词
     var wasNew: Bool = false
     var intervalAfter: Int = 0
+    /// 收到乱序的离线记录时，从这里恢复排期，不重复累计熟悉度和水平分。
+    var stateBefore: Data?
+    var fromWatch: Bool = false
 
     /// 当天最后一次已知的实际计划进度。旧记录没有分母，不用当前设置反推。
     var dayProgress: Double?

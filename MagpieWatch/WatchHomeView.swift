@@ -20,14 +20,19 @@ struct WatchHomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
+                if let folder = store.snapshot?.folderName {
+                    Text(verbatim: folder).font(.headline).lineLimit(2)
+                }
                 if !store.hasTodaysPlan {
                     message(symbol: "iphone", text: "打开 iPhone 上的 Magpie 同步今天的词")
+                } else if store.snapshot?.folderID != nil && store.snapshot?.cards.isEmpty == true {
+                    message(symbol: "folder", text: "词夹里没有可复习的词")
                 } else if store.remaining.isEmpty {
                     message(symbol: "checkmark.seal.fill", text: "今天的词都复习完了")
                 } else {
-                    Text("今天")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    if store.snapshot?.folderID == nil {
+                        Text("今天").font(.footnote).foregroundStyle(.secondary)
+                    }
                     Text(verbatim: "\(store.remaining.count)")
                         .font(.system(size: 52, weight: .heavy, design: .rounded))
                         .contentTransition(.numericText())
@@ -37,6 +42,14 @@ struct WatchHomeView: View {
                     Button("开始") { reviewing = true }
                         .buttonStyle(.borderedProminent)
                         .padding(.top, 4)
+                }
+                if store.pendingCount > 0 {
+                    Button { store.flush() } label: {
+                        Label("待同步 \(store.pendingCount) 条", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.caption2)
+                    }
+                } else if store.lastAcknowledged != nil {
+                    Label("已同步到 iPhone", systemImage: "checkmark").font(.caption2)
                 }
             }
             .frame(maxWidth: .infinity)

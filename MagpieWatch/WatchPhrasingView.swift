@@ -73,7 +73,7 @@ struct WatchPhrasingView: View {
                 }
                 .accessibilityLabel(Text("朗读"))
                 Button {
-                    WatchStore.shared.addPhrase(phrasing, situation: situation)
+                    guard WatchStore.shared.addPhrase(phrasing, situation: situation) else { return }
                     withAnimation(.snappy) { _ = added.insert(phrasing.id) }
                 } label: {
                     Image(systemName: isAdded ? "checkmark" : "plus")

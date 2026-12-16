@@ -70,6 +70,14 @@ struct MeView: View {
 
             SettingsCard(settings: settings)
 
+            Section {
+                NavigationLink {
+                    WatchSettingsView()
+                } label: {
+                    Label("Apple Watch", systemImage: "applewatch")
+                }
+            }
+
             if settings.isSignedIn {
                 AccountCard(settings: settings) {
                     nicknameDraft = settings.nickname

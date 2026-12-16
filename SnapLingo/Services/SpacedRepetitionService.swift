@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 
 /// 一个词的复习状态（纯值类型，方便测试）
-struct SRSState: Equatable, Sendable {
+struct SRSState: Codable, Equatable, Sendable {
     var state: WordState
     /// 记忆稳定性：过多少天，还记得的概率会降到 90%。0 表示还没学过
     var stability: Double
