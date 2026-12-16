@@ -61,6 +61,7 @@ struct MeView: View {
                     streak: DailyPlanner.streak(events: logs),
                     longest: DailyPlanner.longestStreak(events: logs)
                 )
+                WeeklyEnglishCard(summary: WeeklyEnglish(words: words, scans: scans, logs: logs))
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 14, trailing: 0))

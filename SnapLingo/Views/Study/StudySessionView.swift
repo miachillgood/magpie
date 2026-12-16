@@ -256,10 +256,25 @@ private struct CardFront: View {
     let card: StudySession.Card
 
     @State private var showingPhoto = false
+    @State private var recall: PhotoRecall?
+    @State private var checkedPhoto = false
 
     var body: some View {
+        if let recall {
+            PhotoRecallView(prompt: recall)
+        } else if checkedPhoto || (card.isNew && card.attempt == 0) {
+            standardFront
+        } else {
+            ProgressView().task {
+                recall = PhotoRecall(word: card.word)
+                checkedPhoto = true
+            }
+        }
+    }
+
+    private var standardFront: some View {
         let word = card.word
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             if let scan = word.latestScan, scan.isVoice {
                 // 说一说的场景没有照片：只标一下是在哪个场景里学的
                 Label { Text(scan.displayTitle) } icon: { IconImage(name: scan.scene.iconName, size: 18) }

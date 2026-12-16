@@ -17,6 +17,18 @@ struct TokenMatcher {
         self.lemmas = Dictionary(uniqueKeysWithValues: zip(ordered.map(\.id), computed))
     }
 
+    /// Filter a large library before looking for complete phrases in this photo.
+    var possibleStarts: Set<String> {
+        var forms = Set(lemmas.values)
+        for token in tokens {
+            let key = token.key
+            forms.insert(key)
+            if key.hasSuffix("es") { forms.insert(String(key.dropLast(2))) }
+            if key.hasSuffix("s") { forms.insert(String(key.dropLast())) }
+        }
+        return forms
+    }
+
     /// 这个词在照片里出现的所有位置（每个位置是一组连续的单词框）
     func occurrences(of word: String, preferLine lineIndex: Int? = nil) -> [[OCRToken]] {
         let parts = word.split(separator: " ").map { String($0).normalizedWordKey }.filter { !$0.isEmpty }

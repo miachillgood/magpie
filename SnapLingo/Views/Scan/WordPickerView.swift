@@ -26,6 +26,8 @@ struct WordPickerView: View {
     @State private var selected: Set<String> = []
     @State private var tokenMap: [Int: String] = [:]
     @State private var savedKeys: Set<String> = []
+    @State private var previousSightings: [PreviousSighting] = []
+    @State private var additionalPhotoKeys: Set<String> = []
     @State private var title = ""
     @State private var scene: SceneType = .general
     @Query(sort: \WordFolder.lastUsedAt, order: .reverse) private var folders: [WordFolder]
@@ -116,6 +118,7 @@ struct WordPickerView: View {
                 }
                 if isNewScan {
                     sceneCard
+                    PreviousSightingsView(sightings: previousSightings)
                     if offeringLocation {
                         LocationOfferCard {
                             withAnimation(.smooth) { offeringLocation = false }
@@ -318,7 +321,8 @@ struct WordPickerView: View {
         guard !prepared else { return }
         let settings = UserSettings.current(in: context)
         level = settings.level
-        savedKeys = Set(StudyStore.words(context).map(\.normalizedForm))
+        let library = StudyStore.words(context)
+        savedKeys = Set(library.map(\.normalizedForm))
 
         switch mode {
         case .new(let draft):
@@ -332,6 +336,11 @@ struct WordPickerView: View {
             candidates = draft.extraction?.candidates ?? []
             title = draft.extraction?.title ?? ""
             scene = draft.extraction?.scene ?? .general
+            // Some saved words are visible in OCR but absent from the AI selection.
+            let extra = PreviousSighting.ocrMatches(words: library, tokens: tokens, candidates: candidates)
+            additionalPhotoKeys = Set(extra.map(\.key))
+            candidates.append(contentsOf: extra)
+            previousSightings = PreviousSighting.matches(words: library, candidates: candidates)
         case .existing(let scan):
             candidates = scan.candidates
         case .voice(let draft):
@@ -450,7 +459,8 @@ struct WordPickerView: View {
 
         // 这次选中的词（新词 + 已经存过的）放进勾选的文件夹
         if !selectedFolders.isEmpty {
-            let keys = linkKeys
+            // Automatically detected repeats belong to the photo, not the selected folders.
+            let keys = linkKeys.subtracting(additionalPhotoKeys)
             let picked = ((try? context.fetch(FetchDescriptor<VocabWord>(predicate: #Predicate { keys.contains($0.normalizedForm) }))) ?? [])
             for folder in folders where selectedFolders.contains(folder.id) {
                 WordLibrary.add(picked, to: folder, context: context)

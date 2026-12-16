@@ -36,6 +36,8 @@ struct WordCandidate: Codable, Hashable, Sendable, Identifiable {
     var cefrRaw: Int
     var gloss: String
     var pickedFromPhoto: Bool = false
+    /// Offline sample metadata also distinguishes samples from personal photos.
+    var sampleExample: String?
 
     var id: String { key }
     var key: String { lemma.isEmpty ? word.normalizedWordKey : lemma.normalizedWordKey }
