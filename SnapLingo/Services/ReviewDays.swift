@@ -22,15 +22,13 @@ struct ReviewDay: Identifiable, Equatable, Sendable {
     var wordCount: Int
     /// 当天复习（评分）了几次
     var reviewCount: Int
+    var planProgress: Double?
     var id: Date { date }
 
     var hasCaptures: Bool { scanCount > 0 }
     var reviewed: Bool { reviewCount > 0 }
 
-    /// 复习圆环的进度：达到每日目标就满环
-    func reviewProgress(goal: Int) -> Double {
-        min(1, Double(reviewCount) / Double(max(goal, 1)))
-    }
+    var canOpen: Bool { hasCaptures || reviewed }
 
     /// 圆点深浅：0 = 没拍，1 = 1–3 个词，2 = 4–7 个词，3 = 8 个词及以上
     var shade: Int {
@@ -44,17 +42,41 @@ struct ReviewDay: Identifiable, Equatable, Sendable {
 }
 
 enum ReviewDays {
+    /// 最新的有快照记录决定历史进度；今天始终读取与今日目标卡相同的实时计划。
+    static func progressByDay(logs: [ReviewLog], todayPlan: DailyPlan,
+                              now: Date = Date(), calendar: Calendar = .current) -> [Date: Double] {
+        var latest: [Date: ReviewLog] = [:]
+        for log in logs where log.dayProgress != nil {
+            let day = calendar.startOfDay(for: log.reviewedAt)
+            if let prior = latest[day], prior.reviewedAt > log.reviewedAt { continue }
+            latest[day] = log
+        }
+        var result = latest.compactMapValues(\.dayProgress)
+        result[calendar.startOfDay(for: now)] = todayPlan.overallProgress
+        return result
+    }
+
+    static func logs(on day: Date, in logs: [ReviewLog], calendar: Calendar = .current) -> [ReviewLog] {
+        var seen = Set<UUID>()
+        return logs.filter { calendar.isDate($0.reviewedAt, inSameDayAs: day) && seen.insert($0.wordID).inserted }
+    }
+
     /// 截止到 end 那天（含）的最近 count 天，早的在前
     static func recent(
         count: Int,
         endingAt end: Date = Date(),
+        progress: [Date: Double] = [:],
         captures: [CaptureRecord],
         reviewDates: [Date],
         calendar: Calendar = .current
     ) -> [ReviewDay] {
         let last = calendar.startOfDay(for: end)
         let days = (0..<count).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: last) }
-        return build(days: days, captures: captures, reviewDates: reviewDates, calendar: calendar)
+        return build(days: days, captures: captures, reviewDates: reviewDates, calendar: calendar).map { day in
+            var day = day
+            day.planProgress = progress[day.date]
+            return day
+        }
     }
 
     /// date 所在月份的每一天

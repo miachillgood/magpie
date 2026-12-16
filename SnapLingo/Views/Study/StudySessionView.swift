@@ -12,7 +12,6 @@ struct StudySessionView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var session: StudySession?
-    @State private var extraNew = 0
 
     var body: some View {
         ZStack {
@@ -34,7 +33,6 @@ struct StudySessionView: View {
         }
         .animation(.smooth, value: session?.isFinished)
         .task {
-            if case .today(let extra) = request.scope { extraNew = extra }
             session = StudySession.make(scope: request.scope, context: context)
         }
     }
@@ -47,14 +45,13 @@ struct StudySessionView: View {
     /// 今天的计划还没学完：再开一轮（从照片、某一天进来的也回到今日计划）
     private func continueToday() {
         withAnimation(.smooth) {
-            session = StudySession.make(scope: .today(extraNew: extraNew), context: context)
+            session = StudySession.make(scope: .today(extraNew: 0), context: context)
         }
     }
 
     private func learnMore() {
-        extraNew += 5
         withAnimation(.smooth) {
-            session = StudySession.make(scope: .today(extraNew: extraNew), context: context)
+            session = StudySession.make(scope: .today(extraNew: 5), context: context)
         }
     }
 
@@ -124,9 +121,16 @@ private struct StudyCardsView: View {
             .frame(height: 12)
             .animation(.spring(response: 0.5, dampingFraction: 0.8), value: session.progress)
             .accessibilityElement()
-            .accessibilityLabel("进度 \(session.completedCount) / \(session.initialCount)")
+            .accessibilityHidden(true)
 
-            Text("\(session.completedCount)/\(session.initialCount)")
+            Group {
+                if session.isRetrying {
+                    Text("重练 · 还剩 \(session.retriesRemaining)")
+                } else {
+                    Text("\(session.completedCount)/\(session.initialCount)")
+                        .accessibilityLabel("进度 \(session.completedCount) / \(session.initialCount)")
+                }
+            }
                 .font(.subheadline.weight(.heavy).monospacedDigit())
                 .foregroundStyle(Theme.ink.opacity(0.7))
                 .contentTransition(.numericText())

@@ -117,13 +117,52 @@ private struct TestEvent: StudyEvent {
 struct DailyPlannerTests {
     private let today = date(20, hour: 14)
 
-    @Test func capsNewWordsAndPrefersMostRecentlySaved() {
+    @Test func capsNewWordsAndIncludesOldest() {
         let words = (0..<8).map { offset in
             TestWord(state: .new, dueDate: date(20), addedAt: date(10 + offset))
         }
         let plan = DailyPlanner.plan(words: words, events: [TestEvent](), newPerDay: 3, maxReviews: 100, now: today, calendar: calendar)
-        #expect(plan.newIDs == words.suffix(3).reversed().map(\.id))
+        #expect(plan.newIDs == [words[0].id, words[7].id, words[6].id])
         #expect(plan.reviewIDs.isEmpty)
+    }
+
+    @Test func fairMixSurvivesResumeAndExtraBatches() {
+        var words = (0..<20).map { TestWord(state: .new, dueDate: today, addedAt: date(1 + $0)) }
+        var events: [TestEvent] = []
+        func next(_ amount: Int = 10, extra: Int = 0) -> [UUID] {
+            DailyPlanner.plan(words: words, events: events, newPerDay: amount, maxReviews: 10,
+                              extraNew: extra, now: today, calendar: calendar).newIDs
+        }
+        let initial = next()
+        #expect(initial == [0,19,18,1,17,16,2,15,14,13].map { words[$0].id })
+        #expect(next(1) == [words[0].id])
+        #expect(next(0).isEmpty)
+        for id in initial {
+            events.append(TestEvent(wordID: id, reviewedAt: today, wasNew: true))
+            words.removeAll { $0.id == id }
+            #expect(next() == Array(initial.dropFirst(events.count)))
+        }
+        let extra = next(extra: 5)
+        #expect(extra.count == 5)
+        for id in extra {
+            events.append(TestEvent(wordID: id, reviewedAt: today, wasNew: true))
+            words.removeAll { $0.id == id }
+        }
+        #expect(next(extra: 5).count == 5)
+        #expect(Set(extra).isDisjoint(with: next(extra: 5)))
+    }
+
+    @Test func evenWithDailyInfluxOlderWordsAreServed() {
+        var words = (1...6).map { TestWord(state: .new, dueDate: today, addedAt: date($0)) }
+        let original = Set(words.map(\.id))
+        for day in 0..<2 {
+            words += (0..<20).map { TestWord(state: .new, dueDate: today, addedAt: date(15 + day, hour: $0)) }
+            let plan = DailyPlanner.plan(words: words, events: [TestEvent](), newPerDay: 10,
+                                         maxReviews: 10, now: date(15 + day), calendar: calendar)
+            #expect(Set(plan.newIDs).count == 10)
+            words.removeAll { plan.newIDs.contains($0.id) }
+        }
+        #expect(original.isDisjoint(with: words.map(\.id)))
     }
 
     @Test func reviewsAreMostOverdueFirstAndCapped() {

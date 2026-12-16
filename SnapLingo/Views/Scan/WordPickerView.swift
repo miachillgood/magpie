@@ -25,6 +25,7 @@ struct WordPickerView: View {
     @State private var candidates: [WordCandidate] = []
     @State private var classified: [ClassifiedCandidate] = []
     @State private var selected: Set<String> = []
+    @State private var queuedCount = 0
     @State private var markedKnown: Set<String> = []
     @State private var editingCandidate: WordCandidate?
     @State private var meaningCandidate: WordCandidate?
@@ -172,7 +173,7 @@ struct WordPickerView: View {
         .toolbar { toolbar }
         .overlay {
             if let savedCount {
-                SavedHUD(count: savedCount)
+                SavedHUD(count: savedCount, queued: queuedCount)
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
         }
@@ -595,6 +596,13 @@ struct WordPickerView: View {
 
         LevelService.recordKnown(markedKnown, in: context)
         try context.save()
+        if count > 0 {
+            let words = StudyStore.words(context)
+            let plan = StudyStore.plan(settings: UserSettings.current(in: context), words: words,
+                                       logs: StudyStore.logs(since: Calendar.current.startOfDay(for: Date()), context))
+            let today = Set(plan.newIDs)
+            queuedCount = words.filter { selected.contains($0.normalizedForm) && !today.contains($0.id) }.count
+        }
         ExplanationQueue.shared.run(context: context)
         StudyReminder.refresh(context: context)
 
@@ -759,6 +767,7 @@ extension CandidateGroup {
 
 private struct SavedHUD: View {
     var count: Int
+    var queued: Int
     @State private var pop = false
 
     var body: some View {
@@ -766,11 +775,13 @@ private struct SavedHUD: View {
             Text("🎉")
                 .font(.system(size: 60))
                 .scaleEffect(pop ? 1 : 0.4)
-            Text(count > 0 ? "已保存 \(count) 个词" : "场景已保存")
+            Text(count > 0 ? "已保存 \(count) 个词" : "已保存")
                 .font(.title3.weight(.heavy))
-            Text(count > 0 ? "它们会出现在今日计划里" : "随时可以回来再选词")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if count > 0 {
+                Text("今日计划 \(count - queued) · 排队中 \(queued)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(Spacing.xl)
         .background(Theme.card, in: .rect(cornerRadius: Radius.hero, style: .continuous))

@@ -63,11 +63,20 @@ struct ReviewDaysTests {
         #expect(day(12).shade == 3)
     }
 
-    @Test func reviewRingFillsTowardsDailyGoal() {
-        let day = ReviewDay(date: date(1), scanCount: 0, wordCount: 0, reviewCount: 4)
-        #expect(day.reviewProgress(goal: 8) == 0.5)
-        #expect(day.reviewProgress(goal: 3) == 1)
-        #expect(ReviewDay(date: date(1), scanCount: 1, wordCount: 2, reviewCount: 0).reviewProgress(goal: 8) == 0)
+    @Test func ringUsesLivePlanAndHistoricalSnapshots() {
+        let log = ReviewLog(wordID: UUID(), word: "bus", rating: .good, wasNew: false, intervalAfter: 2, reviewedAt: date(27))
+        log.dayProgress = 0.5
+        let plan = DailyPlan(reviewIDs: [], newIDs: [], reviewsDone: 0, newDone: 1)
+        let progress = ReviewDays.progressByDay(logs: [log], todayPlan: plan, now: date(28), calendar: calendar)
+        let days = ReviewDays.recent(count: 3, endingAt: date(28), progress: progress, captures: [],
+                                    reviewDates: [date(26), date(27), date(28)], calendar: calendar)
+        #expect(days[0].planProgress == nil)
+        #expect(days[1].planProgress == 0.5)
+        #expect(days[2].planProgress == 1)
+        #expect(days.allSatisfy { $0.canOpen })
+        let partial = DailyPlan(reviewIDs: [UUID(), UUID()], newIDs: [UUID()], reviewsDone: 1, newDone: 0)
+        #expect(partial.overallProgress == 0.25)
+        #expect(DailyPlan.empty.overallProgress == 0)
     }
 
     @Test func monthHasEveryDayAndMondayFirstBlanks() {
@@ -259,5 +268,97 @@ struct WatchMasteryTests {
         #expect(word.state == .mastered)
         let logs = try context.fetch(FetchDescriptor<ReviewLog>())
         #expect(logs.map(\.rating) == [.easy])
+    }
+}
+
+@MainActor
+struct RoundProgressTests {
+    private func makeContainer() throws -> ModelContainer {
+        try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    @Test func missedWordIsNotRelearnedUntilItIsAnsweredCorrectly() throws {
+        let db = try makeContainer()
+        let context = db.mainContext
+        let word = VocabWord(word: "detour")
+        context.insert(word)
+        let session = StudySession(scope: .today(extraNew: 0), reviews: [], news: [word])
+        session.rate(.again, context: context)
+        let due = word.dueDate
+        #expect(session.isRetrying)
+        #expect(session.progress == 0)
+        #expect(session.retriesRemaining == 1)
+        #expect(session.recoveredIDs.isEmpty)
+        session.rate(.again, context: context)
+        #expect(session.progress < 1)
+        session.rate(.good, context: context)
+        #expect(session.isFinished && session.progress == 1)
+        #expect(session.rememberedCount == 0)
+        #expect(session.recoveredIDs == [word.id])
+        #expect(session.needsPracticeCount == 0)
+        #expect(word.mistakeAt == nil)
+        #expect(word.dueDate == due)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 1)
+    }
+
+    @Test func finishFirstPassBeforeRetriesAndKeepFailuresSeparate() throws {
+        let db = try makeContainer()
+        let context = db.mainContext
+        let words = (0..<7).map { VocabWord(word: "word\($0)") }
+        words.forEach(context.insert)
+        let session = StudySession(scope: .today(extraNew: 0), reviews: [], news: words)
+        for index in words.indices {
+            #expect(session.current?.word.id == words[index].id)
+            #expect(!session.isRetrying)
+            session.rate(index < 2 ? .again : .good, context: context)
+        }
+        #expect(session.retriesRemaining == 2)
+        session.rate(.good, context: context)
+        #expect(session.retriesRemaining == 1)
+        #expect(session.progress == 0.5)
+        session.rate(.again, context: context)
+        session.rate(.again, context: context)
+        #expect(session.isFinished)
+        #expect(session.rememberedCount == 5)
+        #expect(session.recoveredIDs == [words[0].id])
+        #expect(session.needsPracticeCount == 1)
+        #expect(words[1].mistakeAt != nil)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 7)
+    }
+
+    @Test func undoRetryRestoresOutstandingWord() throws {
+        let db = try makeContainer()
+        let context = db.mainContext
+        let word = VocabWord(word: "lease")
+        context.insert(word)
+        let session = StudySession(scope: .words([word.id]), reviews: [], news: [word])
+        session.rate(.again, context: context)
+        session.rate(.easy, context: context)
+        #expect(session.recoveredIDs == [word.id])
+        session.undoLast(context: context)
+        #expect(session.recoveredIDs.isEmpty)
+        #expect(session.isRetrying)
+        #expect(session.retriesRemaining == 1)
+        #expect(word.mistakeAt != nil)
+    }
+
+    @Test func reviewOnlyDateIncludesTheWordsOnceWithoutCreatingMoreLogs() throws {
+        let db = try makeContainer()
+        let context = db.mainContext
+        let word = VocabWord(word: "platform")
+        word.state = .learning
+        word.dueDate = Date().addingTimeInterval(86400 * 5)
+        context.insert(word)
+        let day = Date().addingTimeInterval(-86400 * 2)
+        for _ in 0..<2 {
+            context.insert(ReviewLog(wordID: word.id, word: word.word, rating: .good, wasNew: false, intervalAfter: 7, reviewedAt: day))
+        }
+        try context.save()
+        let session = StudySession.make(scope: .day(day), context: context)
+        #expect(session.initialCount == 1)
+        #expect(session.current?.isPractice == true)
+        session.rate(.good, context: context)
+        #expect(session.rememberedCount == 1)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 2)
     }
 }

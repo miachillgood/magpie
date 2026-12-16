@@ -37,7 +37,7 @@ struct MonthCalendarView: View {
             VStack(spacing: 18) {
                 grid(days)
                 stats(days)
-                Text("点有照片的日子，复习那一天的词")
+                Text("点一天，复习那天的词")
                     .font(.caption)
                     .foregroundStyle(Theme.homeMuted)
             }
@@ -126,6 +126,15 @@ struct MonthCalendarView: View {
             .buttonStyle(.pressable)
             .frame(maxWidth: .infinity)
             .accessibilityLabel("\(HomeDates.dateText(for: day.date))，拍了 \(day.scanCount) 个场景，\(day.wordCount) 个词")
+        } else if day.canOpen {
+            Button { onPick(day.date) } label: {
+                VStack(spacing: 3) {
+                    Text("\(number)").font(.subheadline.bold())
+                    Image(systemName: "checkmark.circle").font(.caption)
+                }.frame(width: 42, height: 42)
+                    .background(CollectionStyle.selected, in: .rect(cornerRadius: 12))
+            }.buttonStyle(.plain).frame(maxWidth: .infinity)
+                .accessibilityLabel("\(HomeDates.dateText(for: day.date))，复习过")
         } else {
             VStack(spacing: 4) {
                 Text("\(number)")

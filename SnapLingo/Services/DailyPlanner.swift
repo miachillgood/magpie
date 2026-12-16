@@ -41,7 +41,7 @@ extension ReviewLog: StudyEvent {}
 struct DailyPlan: Equatable, Sendable {
     /// 今天待复习（最逾期的在前）
     var reviewIDs: [UUID]
-    /// 今天要学的新词（最近保存的在前）
+    /// 今天要学的新词，交错安排积压词和最近保存的词
     var newIDs: [UUID]
     var reviewsDone: Int
     var newDone: Int
@@ -100,14 +100,28 @@ enum DailyPlanner {
             }
         let reviewQuota = max(0, maxReviews - reviewDoneIDs.count)
 
-        let newQuota = max(0, newPerDay + extraNew - newDoneIDs.count)
+        let newQuota = max(0, newPerDay - newDoneIDs.count) + max(0, extraNew)
         let fresh = words
-            .filter { $0.state == .new && !$0.excludedFromReview }
-            .sorted { $0.addedAt > $1.addedAt }
+            .filter { $0.state == .new && !$0.excludedFromReview && !newDoneIDs.contains($0.id) && !reviewDoneIDs.contains($0.id) }
+            .sorted {
+                if $0.addedAt != $1.addedAt { return $0.addedAt < $1.addedAt }
+                return $0.id.uuidString < $1.id.uuidString
+            }
+
+        // 每 10 个名额从队首取 3 个，其余从队尾取。首位给积压词，哪怕每天只学一个也会前进。
+        // 用今日已学数延续位置，避免中途退出再打开后反复重置配额。
+        var waiting = fresh[...]
+        var newIDs: [UUID] = []
+        for slot in 0..<min(newQuota, waiting.count) {
+            let position = (newDoneIDs.count + slot) % 10
+            let oldest = position == 0 || position == 3 || position == 6
+            let word = oldest ? waiting.removeFirst() : waiting.removeLast()
+            newIDs.append(word.id)
+        }
 
         return DailyPlan(
             reviewIDs: Array(due.prefix(reviewQuota).map(\.id)),
-            newIDs: Array(fresh.prefix(newQuota).map(\.id)),
+            newIDs: newIDs,
             reviewsDone: reviewDoneIDs.count,
             newDone: newDoneIDs.count
         )

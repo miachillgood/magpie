@@ -20,12 +20,10 @@ enum ReviewRoute: Hashable {
 // MARK: - 最近一周
 
 /// 一行日期，借用「健身」App 的活动圆环：
-/// 外圈 = 那天复习了多少（满环 = 完成每日目标），中间的点 = 那天拍过（词越多颜色越深）。
+/// 外圈 = 当天实际计划进度（满环 = 完成每日目标），中间的点 = 那天有记录（词越多颜色越深）。
 /// 今天像「日历」App 一样，日期数字放进实心圆里。
 struct RecentDaysStrip: View {
     var days: [ReviewDay]
-    /// 满环需要的复习次数
-    var dailyGoal: Int
     var onPick: (Date) -> Void
     var onMonth: () -> Void
 
@@ -52,7 +50,7 @@ struct RecentDaysStrip: View {
 
             HStack(spacing: 0) {
                 ForEach(days) { day in
-                    DayRing(day: day, goal: dailyGoal) { onPick(day.date) }
+                    DayRing(day: day) { onPick(day.date) }
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -60,7 +58,7 @@ struct RecentDaysStrip: View {
             HStack(spacing: 16) {
                 HStack(spacing: 5) {
                     Circle().fill(Theme.dayDot).frame(width: 7, height: 7)
-                    Text("新词")
+                    Text("场景")
                 }
                 HStack(spacing: 5) {
                     Circle()
@@ -68,7 +66,7 @@ struct RecentDaysStrip: View {
                         .stroke(DayRing.ringColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .frame(width: 10, height: 10)
-                    Text("复习")
+                    Text("目标进度")
                 }
             }
             .font(.caption2)
@@ -117,7 +115,6 @@ struct RecentDaysStrip: View {
 
 private struct DayRing: View {
     var day: ReviewDay
-    var goal: Int
     var action: () -> Void
 
     static let ringColor = Theme.sparkle
@@ -126,7 +123,7 @@ private struct DayRing: View {
     @State private var shown = false
 
     private var isToday: Bool { Calendar.current.isDateInToday(day.date) }
-    private var progress: Double { day.reviewProgress(goal: goal) }
+    private var progress: Double { day.planProgress ?? 0 }
 
     var body: some View {
         Button(action: action) {
@@ -142,6 +139,10 @@ private struct DayRing: View {
                         .trim(from: 0, to: shown ? progress : 0)
                         .stroke(Self.ringColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                    if day.reviewed && day.planProgress == nil {
+                        // 旧版没有保存目标，只用虚线说明当天有学习记录。
+                        Circle().stroke(Self.ringColor, style: StrokeStyle(lineWidth: 2, dash: [2, 4]))
+                    }
                     if day.hasCaptures {
                         Circle()
                             .fill(RecentDaysStrip.color(forShade: day.shade))
@@ -153,7 +154,7 @@ private struct DayRing: View {
                 Text("\(Calendar.current.component(.day, from: day.date))")
                     .font(.system(size: 13, weight: isToday || day.hasCaptures ? .bold : .medium))
                     .monospacedDigit()
-                    .foregroundStyle(isToday ? Theme.cream : (day.hasCaptures ? Theme.homeInk : Theme.homeMuted))
+                    .foregroundStyle(isToday ? Theme.cream : (day.canOpen ? Theme.homeInk : Theme.homeMuted))
                     .frame(width: 26, height: 26)
                     .background {
                         if isToday { Circle().fill(Theme.homeInk) }
@@ -162,8 +163,7 @@ private struct DayRing: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        // 没拍东西的日子点了也没有内容，但不能用 disabled（会被系统调暗，圆环就看不清了）
-        .allowsHitTesting(day.hasCaptures)
+        .disabled(!day.canOpen)
         .onAppear {
             guard !shown else { return }
             if reduceMotion { shown = true } else {
@@ -177,10 +177,10 @@ private struct DayRing: View {
         var parts = [isToday ? String(localized: "今天") : HomeDates.dateText(for: day.date)]
         if day.hasCaptures { parts.append(String(localized: "拍了 \(day.scanCount) 个场景，\(day.wordCount) 个词")) }
         if day.reviewed {
-            parts.append(String(localized: "复习了 \(day.reviewCount) 次"))
+            parts.append(String(localized: "练习了 \(day.reviewCount) 次"))
             if progress >= 1 { parts.append(String(localized: "完成目标", comment: "Accessibility: reached the daily review goal")) }
         } else {
-            parts.append(String(localized: "没有复习"))
+            parts.append(String(localized: "没有练习"))
         }
         return parts.joined(separator: ", ")
     }

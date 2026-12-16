@@ -6,7 +6,7 @@
 import SwiftUI
 import SwiftData
 
-/// 学完一轮的结算页：手写的 Nice! + 撒彩纸的喜鹊，今天完成了多少词，新学 / 复习 / 重练三格
+/// 本轮按首次答对、重练答对、还需练习分组；另列今日计划的去重计数。
 struct SessionCompleteView: View {
     let session: StudySession
     /// 今天还有要学的词：再开一轮今日计划
@@ -32,11 +32,6 @@ struct SessionCompleteView: View {
 
     private var backlog: Int { words.filter { $0.state == .new && !$0.excludedFromReview }.count }
 
-    /// 今天点过“不会”的词（同一个词只算一次）
-    private var relearnedToday: Int {
-        Set(logs.filter { Calendar.current.isDateInToday($0.reviewedAt) && $0.rating == .again }.map(\.wordID)).count
-    }
-
     /// 第一次有新词因为每日上限在排队时，问一次节奏（只在今日计划里问）
     private var showsPaceCheck: Bool {
         guard let settings = settingsRows.first, case .today = session.scope else { return false }
@@ -51,11 +46,20 @@ struct SessionCompleteView: View {
     }
 
     var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                result.frame(minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var result: some View {
         VStack(spacing: 0) {
             Spacer(minLength: Spacing.md)
 
             // 和介绍页一样，手写字所有语言都用英文
-            Text(verbatim: plan.doneToday > 0 ? "Nice!" : "All clear!")
+            Text(verbatim: session.completedCount > 0 ? "Nice!" : "All clear!")
                 .font(.custom("ChalkboardSE-Bold", size: 46))
                 .foregroundStyle(Theme.homeInk)
                 .rotationEffect(.degrees(-5))
@@ -67,7 +71,7 @@ struct SessionCompleteView: View {
             Image("CelebrateMagpie")
                 .resizable()
                 .scaledToFit()
-                .frame(maxWidth: showsPaceCheck ? 170 : 260)
+                .frame(maxWidth: showsPaceCheck ? 140 : 220)
                 .scaleEffect(appeared ? 1 : 0.5, anchor: .bottom)
                 .rotationEffect(.degrees(appeared ? 0 : -12), anchor: .bottom)
                 .opacity(appeared ? 1 : 0)
@@ -76,17 +80,17 @@ struct SessionCompleteView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 2) {
-                if plan.doneToday > 0 {
-                    Text("今天完成了")
+                if session.completedCount > 0 {
+                    Text("这轮共练习")
                         .font(.headline.weight(.bold))
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(appeared ? plan.doneToday : 0, format: .number)
+                        Text(appeared ? session.completedCount : 0, format: .number)
                             .font(.system(size: 52, weight: .heavy, design: .rounded))
                             .contentTransition(.numericText())
                             .animation(motion(.smooth(duration: 0.8), delay: 0.35), value: appeared)
                         // 英文等语言要分单复数（1 word / 8 words），数字单独显示，所以按数量选两条字符串
                         Group {
-                            if plan.doneToday == 1 {
+                            if session.completedCount == 1 {
                                 Text("session.wordsUnit.one", comment: "Unit after the big number 1 on the session complete page (1 word)")
                             } else {
                                 Text("session.wordsUnit.other", comment: "Unit after the big number on the session complete page when it isn't 1 (8 words)")
@@ -103,15 +107,21 @@ struct SessionCompleteView: View {
             .padding(.top, Spacing.sm)
             .modifier(Entrance(appeared: appeared, delay: 0.3, reduceMotion: reduceMotion))
 
-            if plan.doneToday > 0 {
+            if session.completedCount > 0 {
                 HStack(spacing: Spacing.sm) {
-                    tile(plan.newDone, label: "新学", color: Color(UIColor(hex: 0x4A8FD8)))
-                    tile(plan.reviewsDone, label: "复习", color: Color(UIColor(hex: 0xF0A12E)))
-                    tile(relearnedToday, label: "重练", color: Color(UIColor(hex: 0xE05A4E)))
+                    tile(session.rememberedCount, label: "首次答对", color: Color(UIColor(hex: 0x4A8FD8)))
+                    tile(session.recoveredIDs.count, label: "重练答对", color: Color(UIColor(hex: 0xF0A12E)))
+                    tile(session.needsPracticeCount, label: "还需练习", color: Color(UIColor(hex: 0xE05A4E)))
                 }
                 .padding(.top, Spacing.lg)
                 .modifier(Entrance(appeared: appeared, delay: 0.45, reduceMotion: reduceMotion))
             }
+
+            Text("今日累计 · 新学 \(plan.newDone) · 复习 \(plan.reviewsDone)")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.homeMuted)
+                .multilineTextAlignment(.center)
+                .padding(.top, Spacing.md)
 
             if let undo = session.pendingUndo {
                 Button {
@@ -174,6 +184,7 @@ struct SessionCompleteView: View {
                 .foregroundStyle(color)
             Text(label)
                 .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.homeInk.opacity(0.6))
         }
         .frame(maxWidth: .infinity)

@@ -21,7 +21,6 @@ final class StudySession {
         static func == (lhs: Card, rhs: Card) -> Bool { lhs.id == rhs.id }
     }
 
-    static let retryGap = 4
     static let maxAttempts = 3
 
     let scope: StudyScope
@@ -75,7 +74,20 @@ final class StudySession {
     var current: Card? { position < queue.count ? queue[position] : nil }
     var isFinished: Bool { current == nil }
     var completedCount: Int { firstRatings.count }
-    var progress: Double { initialCount == 0 ? 1 : Double(completedCount) / Double(initialCount) }
+    private(set) var recoveredIDs: Set<UUID> = []
+    var isRetrying: Bool { (current?.attempt ?? 0) > 0 }
+    var retriesRemaining: Int { isRetrying ? queue.count - position : 0 }
+    var progress: Double {
+        guard !isFinished else { return 1 }
+        if isRetrying {
+            let missed = initialCount - rememberedCount
+            return 1 - Double(retriesRemaining) / Double(max(1, missed))
+        }
+        return Double(completedCount) / Double(initialCount)
+    }
+
+    // 结算时每个词只落入「首次答对、重练答对、还需练习」其中一组。
+    var needsPracticeCount: Int { completedCount - rememberedCount - recoveredIDs.count }
 
     var newLearnedCount: Int { firstRatings.keys.filter(newWordIDs.contains).count }
     var reviewedCount: Int { completedCount - newLearnedCount }
@@ -110,7 +122,13 @@ final class StudySession {
             position: position
         )
 
-        // 错词重练：每个词在这一轮第一次的评分算数，本轮重试答对不算（那只是刚看过）
+        // 只有首轮影响排期和今日计数。重练答对后更新本轮统计和错词标记。
+        if card.attempt > 0 && rating.isSuccess {
+            recoveredIDs.insert(word.id)
+            word.mistakeAt = nil
+            try? context.save()
+        }
+
         if card.attempt == 0 && card.isPractice {
             // 顺便再看一遍：只记本轮结果和错词标记，不改排期、不写复习记录
             word.mistakeAt = MeStats.mistakeAt(after: rating, previous: word.mistakeAt, now: now)
@@ -124,9 +142,8 @@ final class StudySession {
 
         if rating == .again && card.attempt + 1 < StudySession.maxAttempts {
             let retry = Card(word: word, isNew: card.isNew, isPractice: card.isPractice, attempt: card.attempt + 1)
-            let index = min(position + 1 + StudySession.retryGap, queue.count)
-            queue.insert(retry, at: index)
-            undo.retryIndex = index
+            undo.retryIndex = queue.count
+            queue.append(retry)
         }
 
         pendingUndo = undo
@@ -157,6 +174,7 @@ final class StudySession {
                 context.delete(existing)
             }
         }
+        recoveredIDs.remove(word.id)
         firstRatings[word.id] = undo.firstRating
         try? context.save()
 
@@ -208,10 +226,15 @@ final class StudySession {
             let descriptor = FetchDescriptor<Scan>(predicate: #Predicate { $0.createdAt >= start && $0.createdAt < end })
             // 场景和单词是多对多，同一个词可能出现在这天的好几个场景里
             var seen = Set<UUID>()
-            let dayWords = ((try? context.fetch(descriptor)) ?? [])
+            var dayWords = ((try? context.fetch(descriptor)) ?? [])
                 .filter { !$0.isSamplePhoto }
                 .flatMap(\.words)
                 .filter { seen.insert($0.id).inserted }
+            if dayWords.isEmpty {
+                let logs = StudyStore.logs(since: start, context)
+                let ids = Set(ReviewDays.logs(on: day, in: logs).map(\.wordID))
+                dayWords = words.filter { ids.contains($0.id) }
+            }
             let parts = split(dayWords, now: now)
             return StudySession(scope: scope, reviews: parts.reviews, news: parts.news, practice: parts.notDue)
 

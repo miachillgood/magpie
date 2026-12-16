@@ -18,9 +18,9 @@ struct RootTabView: View {
 
     /// 今天还有没有要学的词（图片底部导航里“复习”图标上的小圆点；系统标签栏不显示角标，
     /// 红色数字太抢眼，复习页顶部已经写了今天的数量）
-    private var hasStudyWork: Bool {
-        guard let settings = settingsRows.first else { return false }
-        return StudyStore.plan(settings: settings, words: words, logs: logs).hasWork
+    private var todayPlan: DailyPlan {
+        guard let settings = settingsRows.first else { return .empty }
+        return StudyStore.plan(settings: settings, words: words, logs: logs)
     }
 
     var body: some View {
@@ -72,8 +72,13 @@ struct RootTabView: View {
         .fullScreenCover(item: $coordinator.studyRequest) { request in
             StudySessionView(request: request)
         }
-        .onChange(of: hasStudyWork, initial: true) { _, pending in
-            coordinator.reviewPending = pending
+        .onChange(of: todayPlan, initial: true) { _, plan in
+            coordinator.reviewPending = plan.hasWork
+            // 也覆盖当天新增词、改目标、撤销评分及手表同步引起的计划变化。
+            if plan.doneToday > 0, let latest = logs.last, Calendar.current.isDateInToday(latest.reviewedAt),
+               latest.dayProgress != plan.overallProgress {
+                latest.dayProgress = plan.overallProgress
+            }
         }
         #if DEBUG
         .task { openDebugScreen() }

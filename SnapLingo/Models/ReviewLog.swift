@@ -62,6 +62,9 @@ final class ReviewLog {
     var wasNew: Bool = false
     var intervalAfter: Int = 0
 
+    /// 当天最后一次已知的实际计划进度。旧记录没有分母，不用当前设置反推。
+    var dayProgress: Double?
+
     init(wordID: UUID, word: String, rating: ReviewRating, wasNew: Bool, intervalAfter: Int, reviewedAt: Date = Date()) {
         self.id = UUID()
         self.wordID = wordID

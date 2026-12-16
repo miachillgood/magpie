@@ -130,9 +130,10 @@ struct ReviewView: View {
         words.filter { $0.state == .new && !$0.excludedFromReview }.count
     }
 
-    private var recentDays: [ReviewDay] {
+    private func recentDays(plan: DailyPlan) -> [ReviewDay] {
         ReviewDays.recent(
             count: 7,
+            progress: ReviewDays.progressByDay(logs: logs, todayPlan: plan),
             captures: scans.map { CaptureRecord(date: $0.createdAt, wordIDs: Set($0.words.map(\.id))) },
             reviewDates: logs.map(\.reviewedAt)
         )
@@ -182,8 +183,7 @@ struct ReviewView: View {
         .padding(.top, 16)
 
         RecentDaysStrip(
-            days: recentDays,
-            dailyGoal: settingsRows.first?.newWordsPerDay ?? 8,
+            days: recentDays(plan: plan),
             onPick: { pickedDay = PickedDay(date: $0) },
             onMonth: { path.append(ReviewRoute.month(Date())) }
         )

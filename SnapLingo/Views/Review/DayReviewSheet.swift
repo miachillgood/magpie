@@ -20,13 +20,15 @@ struct DayReviewSheet: View {
     var onOpenScan: (Scan) -> Void
     var onOpenWord: (VocabWord) -> Void
 
+    @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
+    @Query private var library: [VocabWord]
     @Query(sort: \Scan.createdAt) private var allScans: [Scan]
 
     private var scans: [Scan] {
         allScans.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: day) && !$0.isSamplePhoto }
     }
 
-    private var words: [VocabWord] {
+    private var captured: [VocabWord] {
         var seen = Set<UUID>()
         return scans.flatMap(\.words)
             .sorted { $0.addedAt < $1.addedAt }
@@ -34,10 +36,15 @@ struct DayReviewSheet: View {
     }
 
     var body: some View {
-        let words = words
+        let captured = captured
+        let history = captured.isEmpty ? ReviewDays.logs(on: day, in: logs) : []
+        let ids = Set(history.map(\.wordID))
+        let words = captured.isEmpty ? library.filter { ids.contains($0.id) } : captured
+        let available = Set(words.map(\.id))
+        let missing = history.filter { !available.contains($0.wordID) }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header(wordCount: words.count)
+                header(wordCount: words.count + missing.count)
 
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
@@ -63,13 +70,13 @@ struct DayReviewSheet: View {
                     }
                 }
 
-                if !words.isEmpty {
-                    Text("那天遇见的词")
+                if !words.isEmpty || !missing.isEmpty {
+                    Text(history.isEmpty ? "那天遇见的词" : "那天练习的词")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.homeMuted)
                         .padding(.top, 4)
                     FlowLayout(spacing: 8) {
-                        ForEach(Array(words.prefix(12).enumerated()), id: \.element.id) { index, word in
+                        ForEach(Array(words.enumerated()), id: \.element.id) { index, word in
                             Button { onOpenWord(word) } label: {
                                 Text(word.word)
                                     .font(.subheadline.weight(.medium))
@@ -84,6 +91,11 @@ struct DayReviewSheet: View {
                     }
                 }
 
+                if !missing.isEmpty {
+                    Text(missing.map(\.word).joined(separator: " · "))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+
                 Button(action: onStudy) {
                     HStack(spacing: 10) {
                         Text("复习这一天")
@@ -96,10 +108,10 @@ struct DayReviewSheet: View {
                     .background(Theme.homeInk, in: .capsule)
                 }
                 .buttonStyle(.pressable)
-                .disabled(words.isEmpty)
+                .disabled(!words.contains { !$0.excludedFromReview })
                 .padding(.top, 8)
 
-                Text(footnote(words))
+                Text(words.isEmpty ? "" : footnote(words))
                     .font(.caption)
                     .foregroundStyle(Theme.homeMuted)
                     .frame(maxWidth: .infinity)
@@ -121,9 +133,15 @@ struct DayReviewSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.homeMuted)
             Spacer(minLength: 8)
-            Text("\(scans.count) 个场景 · \(wordCount) 个词")
-                .font(.footnote)
-                .foregroundStyle(Theme.homeMuted)
+            Group {
+                if scans.isEmpty {
+                    Text("\(wordCount) 个词")
+                } else {
+                    Text("\(scans.count) 个场景 · \(wordCount) 个词")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Theme.homeMuted)
         }
         .foregroundStyle(Theme.homeInk)
         .accessibilityElement(children: .combine)
