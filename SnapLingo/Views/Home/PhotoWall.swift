@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct PhotoWall: View {
+    @Environment(AppCoordinator.self) private var coordinator
     var photos: [Scan]
     var label: String
     /// 设计稿（390pt 宽）到当前屏幕的缩放
@@ -58,12 +59,17 @@ struct PhotoWall: View {
                 .padding(.trailing, 26 * scale)
 
             if shown.isEmpty {
-                EmptyPhotoSlot(scale: scale)
-                    .frame(width: Self.tileSize(0).width * scale, height: Self.tileSize(0).height * scale)
-                    .rotationEffect(.degrees(appeared ? -3 : 6))
-                    .opacity(appeared ? 1 : 0)
-                    .offset(y: appeared ? 0 : 30)
-                    .animation(animated ? .spring(response: 0.62, dampingFraction: 0.68) : nil, value: appeared)
+                Button { coordinator.startScan() } label: {
+                    EmptyPhotoSlot(scale: scale)
+                        .frame(width: Self.tileSize(0).width * scale, height: Self.tileSize(0).height * scale)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("拍张照片")
+                .rotationEffect(.degrees(appeared ? -3 : 6))
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 30)
+                .animation(animated ? .spring(response: 0.62, dampingFraction: 0.68) : nil, value: appeared)
             } else {
                 grid
             }

@@ -32,25 +32,6 @@ struct StudySessionView: View {
                 }
             }
         }
-        .overlay(alignment: .bottom) {
-            // 撤销条放在最外层：最后一张点了「太简单」直接进结算页时也能撤销
-            if let session, let undo = session.pendingUndo {
-                UndoBar(word: undo.word.word) {
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-                        session.undoLast(context: context)
-                    }
-                }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.bottom, 128)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .task(id: undo.log?.id ?? undo.word.id) {
-                    try? await Task.sleep(for: .seconds(5))
-                    guard !Task.isCancelled else { return }
-                    withAnimation(.smooth) { session.dismissUndo() }
-                }
-            }
-        }
-        .animation(.smooth, value: session?.pendingUndo != nil)
         .animation(.smooth, value: session?.isFinished)
         .task {
             if case .today(let extra) = request.scope { extraNew = extra }
@@ -107,7 +88,7 @@ private struct StudyCardsView: View {
                     removal: .move(edge: .leading).combined(with: .opacity)
                 ))
                 .onTapGesture { reveal() }
-                .accessibilityAction(named: "显示释义") { reveal() }
+                .accessibilityAction(named: session.revealed ? "看正面" : "显示释义") { reveal() }
 
                 controls
             }
@@ -123,6 +104,14 @@ private struct StudyCardsView: View {
         HStack(spacing: Spacing.sm) {
             CircleIconButton(symbol: "xmark", size: 40, action: onClose)
                 .accessibilityLabel("结束学习")
+
+            if let undo = session.pendingUndo {
+                CircleIconButton(symbol: "arrow.uturn.backward", size: 40) {
+                    withAnimation(.smooth) { session.undoLast(context: context) }
+                }
+                .accessibilityLabel("撤销上次评分")
+                .accessibilityValue(undo.word.word)
+            }
 
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -145,20 +134,18 @@ private struct StudyCardsView: View {
         .padding(.top, Spacing.xs)
     }
 
-    /// 先问会不会：会 / 太简单直接下一张；不会就翻过来看意思，看完点“下一个”
+    /// 先问会不会：会 / 简单直接下一张；不会就翻过来看意思，看完点“下一个”
     @ViewBuilder
     private var controls: some View {
         if session.missedCurrent {
             HStack(spacing: Spacing.sm) {
-                // 看完释义可以返回正面再看一眼单词和照片；在正面时可以再去看释义
-                Button { reveal() } label: {
-                    Group {
-                        if session.revealed {
-                            Label("返回", systemImage: "chevron.left")
-                        } else {
-                            Label("看释义", systemImage: "text.book.closed")
-                        }
+                Button {
+                    withAnimation(.smooth) {
+                        session.missedCurrent = false
+                        session.revealed = false
                     }
+                } label: {
+                    Label("重新评分", systemImage: "arrow.uturn.backward")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, Spacing.md)
@@ -180,7 +167,7 @@ private struct StudyCardsView: View {
         } else {
             HStack(spacing: Spacing.sm) {
                 ForEach(ReviewRating.buttons) { rating in
-                    RatingButton(rating: rating) {
+                    RatingButton(rating: rating, interval: session.previewInterval(for: rating)) {
                         choose(rating)
                     }
                 }
@@ -421,15 +408,6 @@ private extension ReviewRating {
         default:     "RatingGood"
         }
     }
-
-    /// 按钮上的小字：点了会怎样
-    var buttonHint: String {
-        switch self {
-        case .again: String(localized: "查看提示", comment: "Rating button subtitle: flips the card to show the meaning")
-        case .easy:  String(localized: "不再复习", comment: "Rating button subtitle: this word leaves the review queue")
-        default:     String(localized: "继续复习", comment: "Rating button subtitle: keep reviewing this word on schedule")
-        }
-    }
 }
 
 // MARK: - 整张照片
@@ -466,47 +444,17 @@ private struct FullPhotoView: View {
     }
 }
 
-/// 点了「太简单」后的几秒撤销条
-private struct UndoBar: View {
-    var word: String
-    var onUndo: () -> Void
-
-    var body: some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: "checkmark.seal.fill")
-                .foregroundStyle(Theme.onInk.opacity(0.8))
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: word)
-                    .font(.word(16, weight: .bold))
-                    .foregroundStyle(Theme.onInk)
-                Text("已移出复习")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.onInk.opacity(0.7))
-            }
-            .lineLimit(1)
-            Spacer(minLength: Spacing.xs)
-            Button(action: onUndo) {
-                Text("撤销")
-                    .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(Theme.onInk, in: .capsule)
-            }
-            .buttonStyle(.pressable)
-        }
-        .padding(.leading, Spacing.md)
-        .padding(.trailing, Spacing.xs)
-        .padding(.vertical, Spacing.xs)
-        .background(Theme.ink, in: .capsule)
-        .softShadow()
-        .accessibilityElement(children: .contain)
-    }
-}
-
 private struct RatingButton: View {
     var rating: ReviewRating
+    var interval: Int?
     var action: () -> Void
+
+    private var hint: String {
+        guard rating != .again else { return String(localized: "查看提示") }
+        guard let interval else { return String(localized: "本轮练习") }
+        let next = Calendar.current.date(byAdding: .day, value: interval, to: Date()) ?? Date()
+        return next.formatted(.relative(presentation: .named))
+    }
 
     var body: some View {
         Button(action: action) {
@@ -519,7 +467,7 @@ private struct RatingButton: View {
                 Text(rating.title)
                     .font(.headline.weight(.heavy))
                     .foregroundStyle(Theme.ink)
-                Text(rating.buttonHint)
+                Text(hint)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.ink.opacity(0.55))
             }
@@ -532,6 +480,6 @@ private struct RatingButton: View {
             )
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("\(rating.title)，\(rating.buttonHint)")
+        .accessibilityLabel("\(rating.title)，\(hint)")
     }
 }

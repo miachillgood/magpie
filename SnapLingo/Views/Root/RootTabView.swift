@@ -11,6 +11,7 @@ struct RootTabView: View {
     @Environment(AppCoordinator.self) private var coordinator
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @State private var sampleToReview: StudyScope?
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]
@@ -56,6 +57,18 @@ struct RootTabView: View {
         .fullScreenCover(isPresented: $coordinator.showingScan) {
             ScanFlowView()
         }
+        .fullScreenCover(item: $coordinator.sampleScene, onDismiss: {
+            guard let scope = sampleToReview else { return }
+            sampleToReview = nil
+            coordinator.startStudy(scope)
+        }) { sample in
+            NavigationStack {
+                WordPickerView(sample: sample, language: settingsRows.first?.nativeLanguage ?? NativeLanguage()) { scope in
+                    sampleToReview = scope
+                    coordinator.sampleScene = nil
+                }
+            }
+        }
         .fullScreenCover(item: $coordinator.studyRequest) { request in
             StudySessionView(request: request)
         }
@@ -68,6 +81,8 @@ struct RootTabView: View {
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             guard let id = SpotlightIndexer.wordID(from: activity) else { return }
             coordinator.showingScan = false
+            coordinator.sampleScene = nil
+            sampleToReview = nil
             coordinator.studyRequest = nil
             coordinator.selectedTab = .review
             coordinator.openWordID = id

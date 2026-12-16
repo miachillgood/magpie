@@ -6,7 +6,7 @@
 import Foundation
 import SwiftData
 
-/// 评分。界面上只有“不会 / 会 / 太简单”（见 buttons），“模糊”只出现在旧的复习记录里
+/// 评分。界面上只有“不会 / 会 / 简单”（见 buttons），“模糊”只出现在旧的复习记录里
 enum ReviewRating: Int, Codable, CaseIterable, Identifiable, Sendable {
     case again = 0
     case hard = 3
@@ -33,7 +33,7 @@ enum ReviewRating: Int, Codable, CaseIterable, Identifiable, Sendable {
         case .again: String(localized: "不会", comment: "Flashcard rating button")
         case .hard:  String(localized: "模糊", comment: "Flashcard rating button")
         case .good:  String(localized: "会", comment: "Flashcard rating button")
-        case .easy:  String(localized: "太简单", comment: "Flashcard rating button")
+        case .easy:  String(localized: "简单", comment: "Flashcard rating button")
         }
     }
 

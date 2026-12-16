@@ -36,6 +36,7 @@ struct StudyRequest: Identifiable, Hashable {
 final class AppCoordinator {
     var selectedTab: AppTab = .home
     var showingScan = false
+    var sampleScene: SampleScene?
     /// 今天还有要学 / 要复习的词（底部“复习”图标上的小红点）
     var reviewPending = false
     var studyRequest: StudyRequest?

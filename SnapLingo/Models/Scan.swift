@@ -38,11 +38,28 @@ struct WordCandidate: Codable, Hashable, Sendable, Identifiable {
     var pickedFromPhoto: Bool = false
     /// Offline sample metadata also distinguishes samples from personal photos.
     var sampleExample: String?
+    var sampleTranslation: String?
 
     var id: String { key }
     var key: String { lemma.isEmpty ? word.normalizedWordKey : lemma.normalizedWordKey }
     var cefr: CEFRLevel? { CEFRLevel(rawValue: cefrRaw) }
     var displayWord: String { lemma.isEmpty ? word : lemma }
+
+    /// 只修改要学的拼写，保留照片上的 OCR 原文，用于找回原句和定位。
+    func correctingSpelling(to input: String, occupied: Set<String>) -> WordCandidate? {
+        let spelling = input.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        let newKey = spelling.normalizedWordKey
+        guard sampleExample == nil, spelling != displayWord, spelling.count <= 100,
+              newKey.contains(where: { $0.isLetter }), !occupied.contains(newKey) else { return nil }
+        var result = self
+        result.lemma = spelling
+        if newKey != key {
+            result.gloss = ""
+            result.cefrRaw = 0
+            result.partOfSpeech = ""
+        }
+        return result
+    }
 }
 
 // MARK: - Scan（场景）
@@ -89,11 +106,14 @@ final class Scan {
         set { sceneRaw = newValue.rawValue }
     }
 
+    var isSamplePhoto: Bool { sourceRaw == "sample" || candidates.contains { $0.sampleExample != nil } }
+
     var isVoice: Bool { sourceRaw == "voice" }
 
     var displayTitle: String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? scene.displayName : trimmed
+        let name = trimmed.isEmpty ? scene.displayName : trimmed
+        return isSamplePhoto ? String(localized: "示例") + " · " + name : name
     }
 
     var tokens: [OCRToken] {

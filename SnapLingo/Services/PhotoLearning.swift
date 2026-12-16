@@ -2,7 +2,7 @@ import Foundation
 
 extension Scan {
     /// Bundled samples keep their offline examples, even if the user renames the scene.
-    var isPersonalPhoto: Bool { !isVoice && !candidates.contains { $0.sampleExample != nil } }
+    var isPersonalPhoto: Bool { !isVoice && !isSamplePhoto }
 }
 
 struct PreviousSighting: Identifiable {

@@ -11,7 +11,8 @@ import SwiftData
 
 struct ReviewView: View {
     @Environment(AppCoordinator.self) private var coordinator
-    @Query(sort: \Scan.createdAt, order: .reverse) private var scans: [Scan]
+    @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
+    private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]

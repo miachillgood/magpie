@@ -11,7 +11,8 @@ import SwiftData
 
 struct HomeView: View {
     @Environment(AppCoordinator.self) private var coordinator
-    @Query(sort: \Scan.createdAt, order: .reverse) private var scans: [Scan]
+    @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
+    private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]
@@ -244,21 +245,16 @@ struct HomeView: View {
         )
     }
 
-    /// 从没拍过：拍下你的第一块招牌
+    /// 第一次可以直接试用离线场景，也可以拍自己的照片。
     private var emptyHero: HomeHeroContent {
         HomeHeroContent(
             mood: .empty,
             label: "Go explore!",
-            lines: [[.caption(String(localized: "从身边开始"))], [.text(String(localized: "拍下你的第一块招牌")), .emoji("👀")]],
-            chips: [
-                String(localized: "咖啡店菜单"),
-                String(localized: "公交站牌"),
-                String(localized: "超市价签"),
-                String(localized: "街边告示")
-            ].map { .text($0) },
-            chipsNote: String(localized: "可以去这些地方找找"),
+            lines: [[.caption(String(localized: "从身边开始"))], [.text(String(localized: "今天发现了什么？")), .emoji("👀")]],
+            chips: SampleScene.allCases.map { .sample($0) },
+            chipsNote: String(localized: "试试示例场景"),
             action: .scan,
-            actionTitle: String(localized: "出去逛逛"),
+            actionTitle: String(localized: "拍张照片"),
             actionSymbol: "camera",
             photos: []
         )
@@ -331,6 +327,7 @@ struct HomeView: View {
         case .study: coordinator.startStudy()
         case .studyDay(let day): coordinator.startStudy(.day(day))
         case .scan: coordinator.startScan()
+        case .openSample(let sample): coordinator.sampleScene = sample
         case .showTimeline:
             withAnimation(.smooth) { scroll.scrollTo(Self.timelineID, anchor: .top) }
         }

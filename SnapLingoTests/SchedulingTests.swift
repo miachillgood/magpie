@@ -202,7 +202,7 @@ struct RatingOrderTests {
 
 @MainActor
 struct ThreeButtonSessionTests {
-    @Test func tooEasyRetiresTheWordAndKnowSchedulesIt() throws {
+    @Test func easySchedulesALongerIntervalWithoutRetiringTheWord() throws {
         let container = try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         let easy = VocabWord(word: "queue")
@@ -211,13 +211,14 @@ struct ThreeButtonSessionTests {
         try context.save()
 
         let session = StudySession(scope: .words([easy.id, known.id]), reviews: [], news: [easy, known])
-        #expect(session.previewInterval(for: .easy) == nil)
+        let easyPreview = try #require(session.previewInterval(for: .easy))
         session.rate(.easy, context: context)
         let preview = session.previewInterval(for: .good)
         session.rate(.good, context: context)
 
-        #expect(easy.excludedFromReview)
-        #expect(easy.state == .mastered)
+        #expect(!easy.excludedFromReview)
+        #expect(easy.intervalDays == easyPreview)
+        #expect(easy.intervalDays > known.intervalDays)
         #expect(!known.excludedFromReview)
         #expect(known.stability > 0)
         #expect(known.intervalDays == preview)

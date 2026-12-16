@@ -96,20 +96,6 @@ enum LevelService {
 
     static func clamp(_ score: Double) -> Double { min(max(score, 0), 100) }
 
-    /// 保存选词时的反馈：取消推荐词说明偏简单，勾选“可能认识”的词说明偏难
-    static func selectionDelta(classified: [ClassifiedCandidate], selectedKeys: Set<String>) -> Double {
-        var delta = 0.0
-        for item in classified where !item.candidate.pickedFromPhoto {
-            let selected = selectedKeys.contains(item.id)
-            switch item.group {
-            case .recommended where !selected: delta += 0.6
-            case .known where selected:        delta -= 0.6
-            default: break
-            }
-        }
-        return min(max(delta, -3), 3)
-    }
-
     /// 第一次学一个词时的反馈
     static func firstSightDelta(rating: ReviewRating, wordLevel: CEFRLevel?, userLevel: CEFRLevel) -> Double {
         guard let wordLevel else { return 0 }
@@ -145,27 +131,19 @@ enum LevelService {
         let descriptor = FetchDescriptor<WordFamiliarity>(predicate: #Predicate { $0.normalizedForm == key })
         if let existing = try? context.fetch(descriptor).first {
             existing.record(confidence: confidence, source: source)
+            // 主动标记应立即生效，即便以前的小测给过较低的分数。
+            if source == .scanSelection {
+                existing.confidence = max(existing.confidence, knownConfidence)
+            }
         } else {
             context.insert(WordFamiliarity(normalizedForm: key, confidence: confidence, source: source))
         }
     }
 
-    /// 选词保存时，把“认识 / 不认识”的信号写进熟悉度
-    static func recordSelection(
-        classified: [ClassifiedCandidate],
-        selectedKeys: Set<String>,
-        in context: ModelContext
-    ) {
-        for item in classified where item.group != .saved && !item.candidate.pickedFromPhoto {
-            let selected = selectedKeys.contains(item.id)
-            switch (item.group, selected) {
-            case (.recommended, false):
-                recordFamiliarity(key: item.id, confidence: 0.85, source: .scanSelection, in: context)
-            case (.known, true):
-                recordFamiliarity(key: item.id, confidence: 0.2, source: .scanSelection, in: context)
-            default:
-                break
-            }
+    /// 只有主动标记才算认识，未选、取消勾选和默认未勾选均不提供水平证据。
+    static func recordKnown(_ markedKeys: Set<String>, in context: ModelContext) {
+        for key in markedKeys {
+            recordFamiliarity(key: key, confidence: 0.95, source: .scanSelection, in: context)
         }
     }
 }

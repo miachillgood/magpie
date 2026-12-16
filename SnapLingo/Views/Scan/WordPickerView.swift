@@ -15,6 +15,7 @@ struct WordPickerView: View {
     }
 
     private let mode: Mode
+    private var onReview: ((StudyScope) -> Void)?
     private let onRetake: (() -> Void)?
 
     @Environment(\.modelContext) private var context
@@ -24,10 +25,13 @@ struct WordPickerView: View {
     @State private var candidates: [WordCandidate] = []
     @State private var classified: [ClassifiedCandidate] = []
     @State private var selected: Set<String> = []
+    @State private var markedKnown: Set<String> = []
+    @State private var editingCandidate: WordCandidate?
+    @State private var meaningCandidate: WordCandidate?
+    @State private var saveFailed = false
     @State private var tokenMap: [Int: String] = [:]
     @State private var savedKeys: Set<String> = []
     @State private var previousSightings: [PreviousSighting] = []
-    @State private var additionalPhotoKeys: Set<String> = []
     @State private var title = ""
     @State private var scene: SceneType = .general
     @Query(sort: \WordFolder.lastUsedAt, order: .reverse) private var folders: [WordFolder]
@@ -48,6 +52,12 @@ struct WordPickerView: View {
     init(draft: WordLibrary.ScanDraft, onRetake: @escaping () -> Void) {
         self.mode = .new(draft)
         self.onRetake = onRetake
+    }
+
+    init(sample: SampleScene, language: NativeLanguage, onReview: @escaping (StudyScope) -> Void) {
+        self.mode = .new(sample.draft(language: language))
+        self.onReview = onReview
+        self.onRetake = nil
     }
 
     init(existingScan: Scan) {
@@ -132,6 +142,12 @@ struct WordPickerView: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 }
+                if onReview == nil && classified.contains(where: { $0.group != .saved }) {
+                    Text("长按单词可标记「我已认识」")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 ForEach(CandidateGroup.allCases) { group in
                     let items = classified.filter { $0.group == group }
                     if !items.isEmpty {
@@ -141,15 +157,17 @@ struct WordPickerView: View {
                 if prepared && classified.isEmpty && aiError == nil {
                     ContentUnavailableView("没有挑出单词", systemImage: "text.magnifyingglass", description: Text("点照片上的词，把想学的加进来。"))
                 }
-                FolderPickerRow(folders: folders, selected: $selectedFolders) { creatingFolder = true }
-                    .card(padding: Spacing.md)
+                if onReview == nil {
+                    FolderPickerRow(folders: folders, selected: $selectedFolders) { creatingFolder = true }
+                        .card(padding: Spacing.md)
+                }
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, Spacing.lg)
         }
         .background(PaperBackground())
         .safeAreaBar(edge: .bottom) { bottomBar }
-        .navigationTitle(isNewScan ? "选词" : "再选几个词")
+        .navigationTitle(onReview != nil ? "示例" : (isNewScan ? "选词" : "再选几个词"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .overlay {
@@ -161,6 +179,20 @@ struct WordPickerView: View {
         .sensoryFeedback(.selection, trigger: selected)
         .sensoryFeedback(.success, trigger: savedCount) { _, new in new != nil }
         .task { prepare() }
+        .alert("保存失败，请重试", isPresented: $saveFailed) {
+            Button("好", role: .cancel) {}
+        }
+        .sheet(item: $editingCandidate) { original in
+            CandidateSpellingEditor(
+                candidate: original,
+                occupied: savedKeys.union(candidates.map(\.key).filter { $0 != original.key })
+            ) { corrected in
+                replace(original, with: corrected)
+            }
+        }
+        .sheet(item: $meaningCandidate) { candidate in
+            CandidateMeaningView(candidate: candidate)
+        }
         .sheet(isPresented: $choosingCategory) {
             CategoryPickerSheet(selection: $scene)
         }
@@ -240,7 +272,7 @@ struct WordPickerView: View {
                     let allOn = keys.isSubset(of: selected)
                     Button(allOn ? "全不选" : "全选") {
                         withAnimation(.snappy) {
-                            if allOn { selected.subtract(keys) } else { selected.formUnion(keys) }
+                            if allOn { selected.subtract(keys) } else { markedKnown.subtract(keys); selected.formUnion(keys) }
                         }
                     }
                     .font(.subheadline.weight(.bold))
@@ -252,13 +284,74 @@ struct WordPickerView: View {
                     CandidateChip(
                         candidate: item.candidate,
                         isSelected: selected.contains(item.id),
-                        isSaved: group == .saved
+                        isSaved: group == .saved,
+                        markedKnown: markedKnown.contains(item.id)
                     ) {
-                        toggle(item.id)
+                        if group == .saved { showMeaning(item.candidate) }
+                        else { toggle(item.id) }
+                    }
+                    .contextMenu {
+                        Button { SpeechService.shared.speak(item.candidate.displayWord) } label: {
+                            Label("听发音", systemImage: "speaker.wave.2")
+                        }
+                        Button { showMeaning(item.candidate) } label: {
+                            Label("看释义", systemImage: "text.book.closed")
+                        }
+                        if group != .saved && item.candidate.sampleExample == nil {
+                            Button { editingCandidate = item.candidate } label: {
+                                Label("修改拼写", systemImage: "pencil")
+                            }
+                        }
+                        if group != .saved && onReview == nil {
+                            Button {
+                                if markedKnown.contains(item.id) {
+                                    markedKnown.remove(item.id)
+                                } else {
+                                    selected.remove(item.id)
+                                    markedKnown.insert(item.id)
+                                }
+                            } label: {
+                                if markedKnown.contains(item.id) {
+                                    Label("取消已会标记", systemImage: "arrow.uturn.backward")
+                                } else {
+                                    Label("我已认识", systemImage: "checkmark.seal")
+                                }
+                            }
+                        }
+                        if group != .saved {
+                            Button {
+                                selected.remove(item.id)
+                                markedKnown.remove(item.id)
+                            } label: {
+                                Label("不感兴趣", systemImage: "minus.circle")
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    private func showMeaning(_ candidate: WordCandidate) {
+        var detail = candidate
+        if savedKeys.contains(candidate.key),
+           let word = StudyStore.words(context).first(where: { $0.normalizedForm == candidate.key }),
+           !word.meaning.isEmpty {
+            detail.gloss = word.meaning
+        }
+        meaningCandidate = detail
+    }
+
+    private func replace(_ original: WordCandidate, with corrected: WordCandidate) {
+        guard !savedKeys.contains(original.key),
+              let index = candidates.firstIndex(of: original),
+              let row = classified.firstIndex(where: { $0.id == original.key }) else { return }
+        candidates[index] = corrected
+        classified[row].candidate = corrected
+        markedKnown.remove(original.key)
+        selected.remove(original.key)
+        selected.insert(corrected.key)
+        buildTokenMap()
     }
 
     private func subtitle(for group: CandidateGroup) -> LocalizedStringKey {
@@ -266,7 +359,7 @@ struct WordPickerView: View {
         case .recommended:
             return "和你的水平差不多或稍难一点，现在学正合适"
         case .advanced: return "比你现在的水平难一些"
-        case .known: return "取消勾选会让推荐更懂你"
+        case .known: return "没选的词只会跳过"
         case .saved: return "会把这个场景加到它们的记忆里"
         }
     }
@@ -275,11 +368,29 @@ struct WordPickerView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 6) {
-            PrimaryButton(title: saveTitle, symbol: "checkmark") { save() }
-                .disabled(!prepared || savedCount != nil || (!isNewScan && newSelectionCount == 0))
-            Text("新词会先放进待学，按每日计划慢慢学")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if onReview != nil && prepared && classified.allSatisfy({ $0.group == .saved }) {
+                PrimaryButton(title: "开始复习", symbol: "play.fill") {
+                    let keys = Set(classified.map(\.id))
+                    onReview?(.words(StudyStore.words(context).filter { keys.contains($0.normalizedForm) }.map(\.id)))
+                }
+            } else if newSelectionCount == 0 && markedKnown.isEmpty {
+                let allSaved = !classified.isEmpty && classified.allSatisfy { $0.group == .saved }
+                Text(allSaved ? "已在词库" : "选择要加入的词")
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                if isNewScan && onReview == nil {
+                    Button("只保存场景") { save() }
+                        .frame(minHeight: 44)
+                        .disabled(!prepared || savedCount != nil)
+                }
+            } else {
+                PrimaryButton(title: saveTitle, symbol: "checkmark") { save() }
+                    .disabled(!prepared || savedCount != nil)
+                if onReview == nil && newSelectionCount > 0 {
+                    Text("新词会先放进待学，按每日计划慢慢学")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.xs)
@@ -287,7 +398,8 @@ struct WordPickerView: View {
     }
 
     private var saveTitle: LocalizedStringKey {
-        if newSelectionCount == 0 { return isNewScan ? "只保存场景" : "选择要加入的词" }
+        if onReview != nil { return "保存并复习（\(newSelectionCount)）" }
+        if newSelectionCount == 0 { return isNewScan ? "保存场景和标记" : "保存标记" }
         return "保存 \(newSelectionCount) 个词"
     }
 
@@ -336,11 +448,12 @@ struct WordPickerView: View {
             candidates = draft.extraction?.candidates ?? []
             title = draft.extraction?.title ?? ""
             scene = draft.extraction?.scene ?? .general
-            // Some saved words are visible in OCR but absent from the AI selection.
-            let extra = PreviousSighting.ocrMatches(words: library, tokens: tokens, candidates: candidates)
-            additionalPhotoKeys = Set(extra.map(\.key))
-            candidates.append(contentsOf: extra)
-            previousSightings = PreviousSighting.matches(words: library, candidates: candidates)
+            if onReview == nil {
+                // Some saved words are visible in OCR but absent from the AI selection.
+                let extra = PreviousSighting.ocrMatches(words: library, tokens: tokens, candidates: candidates)
+                candidates.append(contentsOf: extra)
+                previousSightings = PreviousSighting.matches(words: library, candidates: candidates)
+            }
         case .existing(let scan):
             candidates = scan.candidates
         case .voice(let draft):
@@ -349,15 +462,20 @@ struct WordPickerView: View {
             scene = draft.extraction.scene
         }
 
-        classified = LevelService.classify(
-            candidates,
-            level: level,
-            familiarity: LevelService.familiarityMap(in: context),
-            savedKeys: savedKeys
-        )
+        if onReview != nil {
+            classified = candidates.map { candidate in
+                let saved = savedKeys.contains(candidate.key)
+                return ClassifiedCandidate(candidate: candidate, group: saved ? .saved : .recommended, preselected: !saved)
+            }
+        } else {
+            classified = LevelService.classify(
+                candidates,
+                level: level,
+                familiarity: LevelService.familiarityMap(in: context),
+                savedKeys: savedKeys
+            )
+        }
         selected = Set(classified.filter(\.preselected).map(\.id))
-        // 默认勾上最近用过的那个文件夹
-        if let recent = folders.first { selectedFolders = [recent.id] }
         buildTokenMap()
         prepared = true
     }
@@ -395,6 +513,7 @@ struct WordPickerView: View {
     private func toggle(_ key: String) {
         guard !savedKeys.contains(key) else { return }
         withAnimation(.snappy(duration: 0.2)) {
+            markedKnown.remove(key)
             if selected.contains(key) { selected.remove(key) } else { selected.insert(key) }
         }
     }
@@ -422,14 +541,29 @@ struct WordPickerView: View {
     }
 
     private func save() {
-        let settings = UserSettings.current(in: context)
+        do {
+            if let onReview, case .new(let draft) = mode {
+                // Isolate the sample write so a failed save can be retried without duplicate scenes.
+                let writer = ModelContext(context.container)
+                let scan = try WordLibrary.saveNewScan(draft: draft, title: title, scene: scene,
+                                                       candidates: candidates, selectedKeys: selected, context: writer)
+                onReview(.scan(scan.id))
+                return
+            }
+            try saveSelection()
+        } catch {
+            saveFailed = true
+        }
+    }
+
+    private func saveSelection() throws {
         // 已在词库的词：把这个场景也关联上，作为新的记忆线索
         let linkKeys = selected.union(classified.filter { $0.group == .saved }.map(\.id))
         let count = newSelectionCount
 
         switch mode {
         case .new(let draft):
-            let scan = WordLibrary.saveNewScan(
+            let scan = try WordLibrary.saveNewScan(
                 draft: draft,
                 title: title,
                 placeName: draft.extraction?.place ?? "",
@@ -443,10 +577,10 @@ struct WordPickerView: View {
                 Task { if let place = await placeTask.value { WordLibrary.setPlace(place, on: scan, context: context) } }
             }
         case .existing(let scan):
-            WordLibrary.addWords(candidates.filter { linkKeys.contains($0.key) }, to: scan, context: context)
+            try WordLibrary.addWords(candidates.filter { linkKeys.contains($0.key) }, to: scan, context: context)
             scan.candidates = candidates
         case .voice(let draft):
-            WordLibrary.saveVoiceScene(
+            try WordLibrary.saveVoiceScene(
                 title: title,
                 placeName: draft.extraction.place,
                 scene: scene,
@@ -457,21 +591,10 @@ struct WordPickerView: View {
             )
         }
 
-        // 这次选中的词（新词 + 已经存过的）放进勾选的文件夹
-        if !selectedFolders.isEmpty {
-            // Automatically detected repeats belong to the photo, not the selected folders.
-            let keys = linkKeys.subtracting(additionalPhotoKeys)
-            let picked = ((try? context.fetch(FetchDescriptor<VocabWord>(predicate: #Predicate { keys.contains($0.normalizedForm) }))) ?? [])
-            for folder in folders where selectedFolders.contains(folder.id) {
-                WordLibrary.add(picked, to: folder, context: context)
-            }
-        }
+        try WordLibrary.fileSelectedWords(selected.subtracting(savedKeys), in: selectedFolders, context: context)
 
-        LevelService.recordSelection(classified: classified, selectedKeys: selected, in: context)
-        settings.levelScore = LevelService.clamp(
-            settings.levelScore + LevelService.selectionDelta(classified: classified, selectedKeys: selected)
-        )
-        try? context.save()
+        LevelService.recordKnown(markedKnown, in: context)
+        try context.save()
         ExplanationQueue.shared.run(context: context)
         StudyReminder.refresh(context: context)
 
@@ -574,20 +697,23 @@ private struct CandidateChip: View {
     var candidate: WordCandidate
     var isSelected: Bool
     var isSaved: Bool
+    var markedKnown: Bool
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 // 图标宽度固定，选中时不会挤动其他芯片
-                Image(systemName: isSaved ? "tray.full.fill" : (isSelected ? "checkmark.circle.fill" : "plus.circle"))
+                Image(systemName: markedKnown ? "checkmark.seal.fill" : (isSaved ? "tray.full.fill" : (isSelected ? "checkmark.circle.fill" : "plus.circle")))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(isSelected && !isSaved ? Color.white : Theme.ink.opacity(0.35))
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(candidate.displayWord)
                         .font(.word(17, weight: .bold))
-                    if !candidate.gloss.isEmpty {
+                    if markedKnown {
+                        Text("我已认识").font(.caption2.weight(.semibold))
+                    } else if !candidate.gloss.isEmpty {
                         Text(candidate.gloss)
                             .font(.caption2.weight(.semibold))
                             .opacity(0.75)
@@ -608,7 +734,6 @@ private struct CandidateChip: View {
             .contentShape(.capsule)
         }
         .buttonStyle(.pressable)
-        .disabled(isSaved)
         .opacity(isSaved ? 0.65 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

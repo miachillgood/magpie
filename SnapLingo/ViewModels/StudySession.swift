@@ -6,7 +6,7 @@
 import Foundation
 import SwiftData
 
-/// 一次学习会话：先复习到期的词，再学新词；“不会”的词在本轮稍后再出现，“太简单”的词以后不再出现
+/// 一次学习会话：先复习到期的词，再学新词；“不会”的词在本轮稍后再出现
 @Observable
 final class StudySession {
     struct Card: Identifiable, Equatable {
@@ -36,19 +36,19 @@ final class StudySession {
     private(set) var lastRating: ReviewRating?
     private(set) var ratingCount = 0
     let initialCount: Int
-    /// 刚点的「太简单」可以撤销：记下点之前的样子
+    /// 保留最近一次评分，直到下一次评分或结束本轮。
     private(set) var pendingUndo: Undo?
 
-    /// 「太简单」是唯一移出复习的评分，手滑了要能退回去
     struct Undo {
         let word: VocabWord
         let srs: SRSState
-        let excluded: Bool
         let introducedAt: Date?
         let mistakeAt: Date?
-        let levelScore: Double
+        let levelScore: Double?
         let firstRating: ReviewRating?
-        let log: ReviewLog?
+        var log: ReviewLog?
+        var retryIndex: Int?
+        let previousRating: ReviewRating?
         /// 这个词的熟悉度记录原来的样子；nil 表示原来没有，撤销时删掉新建的那条
         let familiarity: FamiliaritySnapshot?
         let position: Int
@@ -83,7 +83,7 @@ final class StudySession {
 
     /// 某个评分会把下次复习安排到几天后（本轮重试的卡不改排期）
     func previewInterval(for rating: ReviewRating) -> Int? {
-        guard let card = current, card.attempt == 0, !card.isPractice, rating != .easy else { return nil }
+        guard let card = current, card.attempt == 0, !card.isPractice else { return nil }
         return SpacedRepetition.schedule(card.word.srs, rating: rating, on: Date(), seed: Self.seed(for: card.word)).intervalDays
     }
 
@@ -95,26 +95,20 @@ final class StudySession {
         guard let card = current else { return }
         let word = card.word
         let now = Date()
-        pendingUndo = nil
-        var undo: Undo?
-        if rating == .easy {
-            let settings = UserSettings.current(in: context)
-            undo = Undo(
-                word: word,
-                srs: word.srs,
-                excluded: word.excludedFromReview,
-                introducedAt: word.introducedAt,
-                mistakeAt: word.mistakeAt,
-                levelScore: settings.levelScore,
-                firstRating: firstRatings[word.id],
-                log: nil,
-                familiarity: Self.familiarity(for: word, in: context).map {
-                    FamiliaritySnapshot(confidence: $0.confidence, evidenceCount: $0.evidenceCount, lastSourceRaw: $0.lastSourceRaw, updatedAt: $0.updatedAt)
-                },
-                position: position
-            )
-        }
-        var insertedLog: ReviewLog?
+        let scheduled = card.attempt == 0 && !card.isPractice
+        let settings = scheduled ? UserSettings.current(in: context) : nil
+        let familiarity = scheduled ? Self.familiarity(for: word, in: context) : nil
+        var undo = Undo(
+            word: word, srs: word.srs, introducedAt: word.introducedAt,
+            mistakeAt: word.mistakeAt, levelScore: settings?.levelScore,
+            firstRating: firstRatings[word.id], log: nil, retryIndex: nil,
+            previousRating: lastRating,
+            familiarity: familiarity.map {
+                FamiliaritySnapshot(confidence: $0.confidence, evidenceCount: $0.evidenceCount,
+                                    lastSourceRaw: $0.lastSourceRaw, updatedAt: $0.updatedAt)
+            },
+            position: position
+        )
 
         // 错词重练：每个词在这一轮第一次的评分算数，本轮重试答对不算（那只是刚看过）
         if card.attempt == 0 && card.isPractice {
@@ -124,26 +118,18 @@ final class StudySession {
             try? context.save()
         } else if card.attempt == 0 {
             // 排期、复习记录、错词标记、熟悉度、水平分（手表传回来的评分也走这里）
-            insertedLog = ReviewApplier.apply(rating, to: word, at: now, context: context)
+            undo.log = ReviewApplier.apply(rating, to: word, at: now, context: context)
             firstRatings[word.id] = rating
-        }
-
-        if rating == .easy, let undo {
-            // 太简单：以后不再出现。几秒内可以撤销，之后也能在单词页里“恢复复习”
-            WordLibrary.setMastered(word, true, context: context)
-            pendingUndo = Undo(
-                word: undo.word, srs: undo.srs, excluded: undo.excluded, introducedAt: undo.introducedAt,
-                mistakeAt: undo.mistakeAt, levelScore: undo.levelScore, firstRating: undo.firstRating, log: insertedLog,
-                familiarity: undo.familiarity, position: undo.position
-            )
         }
 
         if rating == .again && card.attempt + 1 < StudySession.maxAttempts {
             let retry = Card(word: word, isNew: card.isNew, isPractice: card.isPractice, attempt: card.attempt + 1)
             let index = min(position + 1 + StudySession.retryGap, queue.count)
             queue.insert(retry, at: index)
+            undo.retryIndex = index
         }
 
+        pendingUndo = undo
         lastRating = rating
         ratingCount += 1
         revealed = false
@@ -151,18 +137,17 @@ final class StudySession {
         position += 1
     }
 
-    /// 撤销刚才的「太简单」：词、复习记录、等级分、熟悉度都回到点之前，卡片重新出现
+    /// 撤销最近一次评分：词、复习记录、等级分、熟悉度都回到点之前，卡片重新出现
     func undoLast(context: ModelContext) {
         guard let undo = pendingUndo else { return }
         pendingUndo = nil
         let word = undo.word
         word.srs = undo.srs
-        word.excludedFromReview = undo.excluded
         word.introducedAt = undo.introducedAt
         word.mistakeAt = undo.mistakeAt
-        UserSettings.current(in: context).levelScore = undo.levelScore
+        if let score = undo.levelScore { UserSettings.current(in: context).levelScore = score }
         if let log = undo.log { context.delete(log) }
-        if let existing = Self.familiarity(for: word, in: context) {
+        if undo.log != nil, let existing = Self.familiarity(for: word, in: context) {
             if let old = undo.familiarity {
                 existing.confidence = old.confidence
                 existing.evidenceCount = old.evidenceCount
@@ -175,14 +160,13 @@ final class StudySession {
         firstRatings[word.id] = undo.firstRating
         try? context.save()
 
+        if let index = undo.retryIndex { queue.remove(at: index) }
         position = undo.position
         revealed = false
         missedCurrent = false
-        lastRating = nil
+        lastRating = undo.previousRating
+        ratingCount -= 1
     }
-
-    /// 几秒后撤销条消失，不能再撤销
-    func dismissUndo() { pendingUndo = nil }
 
     private static func familiarity(for word: VocabWord, in context: ModelContext) -> WordFamiliarity? {
         let key = word.normalizedForm
@@ -225,6 +209,7 @@ final class StudySession {
             // 场景和单词是多对多，同一个词可能出现在这天的好几个场景里
             var seen = Set<UUID>()
             let dayWords = ((try? context.fetch(descriptor)) ?? [])
+                .filter { !$0.isSamplePhoto }
                 .flatMap(\.words)
                 .filter { seen.insert($0.id).inserted }
             let parts = split(dayWords, now: now)

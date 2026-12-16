@@ -50,7 +50,7 @@ enum ReviewApplier {
         if let last = word.lastReviewedAt, calendar.isDate(last, inSameDayAs: rating.reviewedAt) { return false }
 
         apply(value, to: word, at: rating.reviewedAt, logID: rating.id, context: context)
-        // 手表上滑「掌握」：和手机上的「太简单」一样移出复习
+        // 手表上滑「掌握」：明确标记掌握，移出复习
         if value == .easy {
             WordLibrary.setMastered(word, true, context: context)
         }

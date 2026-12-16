@@ -23,7 +23,7 @@ struct DayReviewSheet: View {
     @Query(sort: \Scan.createdAt) private var allScans: [Scan]
 
     private var scans: [Scan] {
-        allScans.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: day) }
+        allScans.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: day) && !$0.isSamplePhoto }
     }
 
     private var words: [VocabWord] {

@@ -6,6 +6,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import SwiftData
 @testable import SnapLingo
 
 private func candidate(_ word: String, _ level: CEFRLevel?, fromPhoto: Bool = false) -> WordCandidate {
@@ -48,18 +49,24 @@ struct LevelServiceTests {
         #expect(result.first { $0.id == "tapped" }?.preselected == true)
     }
 
-    @Test func selectionFeedbackMovesScoreBothWaysAndIsClamped() {
-        let items = LevelService.classify(
-            [candidate("deposit", .b1), candidate("lease", .b2), candidate("receipt", .a2)],
-            level: .b1, familiarity: [:], savedKeys: []
-        )
-        // 取消两个推荐词 → 偏简单
-        #expect(LevelService.selectionDelta(classified: items, selectedKeys: []) == 1.2)
-        // 勾选“可能认识”的词 → 偏难
-        #expect(LevelService.selectionDelta(classified: items, selectedKeys: ["deposit", "lease", "receipt"]) == -0.6)
-
-        let many = LevelService.classify((0..<20).map { candidate("w\($0)", .b1) }, level: .b1, familiarity: [:], savedKeys: [])
-        #expect(LevelService.selectionDelta(classified: many, selectedKeys: []) == 3)
+    @Test func skippingDoesNotTeachFamiliarityOrChangeLevel() throws {
+        let db = try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = db.mainContext
+        let score = UserSettings.current(in: context).levelScore
+        let items = (0..<12).map { candidate("word\($0)", .b1) }
+        let groups = LevelService.classify(items, level: .b1, familiarity: [:], savedKeys: [])
+        #expect(groups.filter(\.preselected).count == 8)
+        LevelService.recordKnown([], in: context)
+        #expect(LevelService.familiarityMap(in: context).isEmpty)
+        LevelService.recordFamiliarity(key: items[0].key, confidence: 0.1, source: .assessment, in: context)
+        LevelService.recordKnown([], in: context)
+        #expect(LevelService.familiarityMap(in: context)[items[0].key] == 0.1)
+        LevelService.recordKnown([items[0].key], in: context)
+        let map = LevelService.familiarityMap(in: context)
+        #expect(map.count == 1)
+        #expect(LevelService.group(for: items[0], level: .b1, familiarity: map, savedKeys: []) == .known)
+        #expect(LevelService.group(for: items[10], level: .b1, familiarity: map, savedKeys: []) == .recommended)
+        #expect(UserSettings.current(in: context).levelScore == score)
     }
 }
 

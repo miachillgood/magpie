@@ -30,7 +30,7 @@ struct SRSState: Equatable, Sendable {
 /// - 按自然日安排：最短明天，最长一年
 /// - 3 天以上的间隔会随机前后挪一点，避免同一天学的词以后总挤在同一天
 /// - 间隔 ≥ 21 天视为已掌握（仍会按期复习）
-/// - 界面上只有“不会 / 会 / 太简单”三个按钮，“太简单”直接不再复习（见 StudySession）；
+/// - 界面上只有“不会 / 会 / 简单”三个按钮，全部按算法排期；
 ///   “模糊”只用于回放旧的复习记录
 enum SpacedRepetition {
     static let masteredThreshold = 21
@@ -127,7 +127,7 @@ enum SpacedRepetition {
     private static func nextDifficulty(_ difficulty: Double, grade: Double) -> Double {
         let delta = -w[6] * (grade - 3)
         let damped = difficulty + delta * (10 - difficulty) / 9
-        // 慢慢往“太简单”的初始难度回归，避免一个词一直卡在最难
+        // 慢慢往“简单”的初始难度回归，避免一个词一直卡在最难
         return clampDifficulty(w[7] * rawInitialDifficulty(4) + (1 - w[7]) * damped)
     }
 

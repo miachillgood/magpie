@@ -47,8 +47,9 @@ enum WordLibrary {
         candidates: [WordCandidate],
         selectedKeys: Set<String>,
         context: ModelContext
-    ) -> Scan {
+    ) throws -> Scan {
         let scan = Scan()
+        if candidates.contains(where: { $0.sampleExample != nil }) { scan.sourceRaw = "sample" }
         scan.title = title
         // 用户改标题时把店名删了，就不再当店名用
         scan.placeName = title.localizedCaseInsensitiveContains(placeName) ? placeName : ""
@@ -62,8 +63,8 @@ enum WordLibrary {
         scan.candidates = candidates
         context.insert(scan)
 
-        addWords(candidates.filter { selectedKeys.contains($0.key) }, to: scan, context: context)
-        try? context.save()
+        try addWords(candidates.filter { selectedKeys.contains($0.key) }, to: scan, context: context)
+        try context.save()
         return scan
     }
 
@@ -77,7 +78,7 @@ enum WordLibrary {
         candidates: [WordCandidate],
         selectedKeys: Set<String>,
         context: ModelContext
-    ) -> Scan {
+    ) throws -> Scan {
         let scan = Scan()
         scan.sourceRaw = "voice"
         scan.title = title
@@ -87,15 +88,15 @@ enum WordLibrary {
         scan.candidates = candidates
         context.insert(scan)
 
-        addWords(candidates.filter { selectedKeys.contains($0.key) }, to: scan, context: context)
-        try? context.save()
+        try addWords(candidates.filter { selectedKeys.contains($0.key) }, to: scan, context: context)
+        try context.save()
         return scan
     }
 
     /// 把候选词加入词库并关联到场景；已存在的词只补关联
     @discardableResult
-    static func addWords(_ candidates: [WordCandidate], to scan: Scan, context: ModelContext) -> [VocabWord] {
-        let existing = (try? context.fetch(FetchDescriptor<VocabWord>())) ?? []
+    static func addWords(_ candidates: [WordCandidate], to scan: Scan, context: ModelContext) throws -> [VocabWord] {
+        let existing = try context.fetch(FetchDescriptor<VocabWord>())
         var byKey = Dictionary(existing.map { ($0.normalizedForm, $0) }, uniquingKeysWith: { first, _ in first })
         var touched: [VocabWord] = []
 
@@ -115,6 +116,12 @@ enum WordLibrary {
                 gloss: candidate.gloss,
                 contextSnippet: contextLine(for: candidate, in: scan)
             )
+            if let example = candidate.sampleExample {
+                word.explanation = candidate.gloss
+                word.exampleSentence = example
+                word.exampleTranslation = candidate.sampleTranslation ?? ""
+                word.explanationStatus = .ready
+            }
             context.insert(word)
             word.scans.append(scan)
             byKey[key] = word
@@ -227,6 +234,17 @@ enum WordLibrary {
     static func delete(_ folder: WordFolder, context: ModelContext) {
         context.delete(folder)
         try? context.save()
+    }
+
+    /// 选词页只处理主动选择的文件夹和词，不让最近用过的文件夹或旧词跟着写入。
+    static func fileSelectedWords(_ keys: Set<String>, in folderIDs: Set<UUID>, context: ModelContext) throws {
+        guard !keys.isEmpty, !folderIDs.isEmpty else { return }
+        let picked = try context.fetch(FetchDescriptor<VocabWord>(predicate: #Predicate { keys.contains($0.normalizedForm) }))
+        guard !picked.isEmpty else { return }
+        let targets = try context.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate { folderIDs.contains($0.id) }))
+        for folder in targets {
+            add(picked, to: folder, context: context)
+        }
     }
 
     /// 放进文件夹（已经在里面的不重复放）

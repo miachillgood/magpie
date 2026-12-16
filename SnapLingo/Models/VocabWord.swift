@@ -83,7 +83,7 @@ final class VocabWord {
     var dueDate: Date = Date()
     var lastReviewedAt: Date?
     var introducedAt: Date?
-    /// 最近一次点「不会」的时间；之后再点「会 / 太简单」就清掉。不为空 = 在「错词重练」里
+    /// 最近一次点「不会」的时间；之后再点「会 / 简单」就清掉。不为空 = 在「错词重练」里
     var mistakeAt: Date?
 
     var addedAt: Date = Date()
@@ -134,7 +134,8 @@ final class VocabWord {
 
     /// 最近一次出现的场景（有照片的优先）
     var latestScan: Scan? {
-        scans.max { $0.createdAt < $1.createdAt }
+        scans.filter { !$0.isSamplePhoto }.max { $0.createdAt < $1.createdAt }
+            ?? scans.max { $0.createdAt < $1.createdAt }
     }
 
     var srs: SRSState {

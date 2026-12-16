@@ -13,7 +13,8 @@ struct MonthCalendarView: View {
     @State var month: Date
     var onPick: (Date) -> Void
 
-    @Query(sort: \Scan.createdAt) private var scans: [Scan]
+    @Query(sort: \Scan.createdAt) private var allScans: [Scan]
+    private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
 
     private let calendar = Calendar.current

@@ -112,7 +112,7 @@ struct UpcomingNameTests {
 }
 
 @MainActor
-struct TooEasyUndoTests {
+struct RatingUndoTests {
     @Test func undoRestoresWordLogAndCard() throws {
         let container = try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
@@ -127,7 +127,8 @@ struct TooEasyUndoTests {
         session.revealed = true
         session.rate(.easy, context: context)
 
-        #expect(word.excludedFromReview)
+        #expect(!word.excludedFromReview)
+        #expect(word.intervalDays > 0)
         #expect(session.pendingUndo != nil)
         #expect(session.current?.word.id == other.id)
         #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 1)
@@ -145,14 +146,55 @@ struct TooEasyUndoTests {
         #expect(UserSettings.current(in: context).levelScore == scoreBefore)
     }
 
-    @Test func otherRatingsCannotBeUndone() throws {
+    @Test func undoOnFinalCardReturnsToTheSameWord() throws {
         let container = try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         let word = VocabWord(word: "bond")
         context.insert(word)
         let session = StudySession(scope: .today(extraNew: 0), reviews: [], news: [word])
         session.rate(.good, context: context)
-        #expect(session.pendingUndo == nil)
+        #expect(session.isFinished)
+        session.undoLast(context: context)
+        #expect(session.current?.word.id == word.id)
+        #expect(session.ratingCount == 0)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 0)
+    }
+
+    @Test func undoRemovesOnlyTheNewRetryAndRestoresTheMiss() throws {
+        let db = try ModelContainer(for: SnapLingoApp.schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = db.mainContext
+        let word = VocabWord(word: "bond")
+        context.insert(word)
+        let session = StudySession(scope: .words([word.id]), reviews: [], news: [word])
+        session.rate(.again, context: context)
+        session.undoLast(context: context)
+        #expect(session.queue.count == 1)
+        #expect(session.completedCount == 0)
+        #expect(word.mistakeAt == nil)
+        session.rate(.again, context: context)
+        let firstMiss = word.mistakeAt
+        let scheduled = word.srs
+        session.rate(.again, context: context)
+        session.undoLast(context: context)
+        #expect(session.queue.count == 2)
+        #expect(session.current?.attempt == 1)
+        session.rate(.easy, context: context)
+        #expect(session.isFinished)
+        session.undoLast(context: context)
+        #expect(session.current?.attempt == 1)
+        #expect(!session.isFinished)
+        #expect(session.completedCount == 1)
+        #expect(word.mistakeAt == firstMiss)
+        #expect(word.srs == scheduled)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 1)
+
+        let practice = StudySession(scope: .words([word.id]), reviews: [], news: [], practice: [word])
+        practice.rate(.easy, context: context)
+        #expect(!word.excludedFromReview)
+        practice.undoLast(context: context)
+        #expect(word.mistakeAt == firstMiss)
+        #expect(word.srs == scheduled)
+        #expect(try context.fetchCount(FetchDescriptor<ReviewLog>()) == 1)
     }
 }
 

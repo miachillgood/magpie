@@ -47,12 +47,14 @@ enum HeadlinePiece: Hashable {
 enum HeroChip {
     /// 英文单词，点开看详情
     case word(VocabWord)
-    /// 纯文字（中文释义、建议去的地方）
+    case sample(SampleScene)
+    /// 纯文字释义
     case text(String)
 
     var title: String {
         switch self {
         case .word(let word): word.word
+        case .sample(let sample): sample.title
         case .text(let text): text
         }
     }
@@ -60,6 +62,7 @@ enum HeroChip {
 
 enum HomeHeroAction {
     case openScan(Scan)
+    case openSample(SampleScene)
     case openWord(VocabWord)
     case study
     /// 学某一天拍到的词
@@ -228,10 +231,19 @@ struct HomeHero: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.homeMuted)
             }
-            // 只排一行：放不下就少放一个
-            ViewThatFits(in: .horizontal) {
-                ForEach(Array(stride(from: min(content.chips.count, metrics.maxChips), through: 1, by: -1)), id: \.self) { count in
-                    chipRow(count)
+            if content.mood == .empty {
+                FlowLayout(spacing: 8) {
+                    ForEach(Array(content.chips.enumerated()), id: \.offset) { index, chip in
+                        chipView(chip, fill: Self.chipFills[index % 4])
+                            .rotationEffect(.degrees(Self.chipRotations[index % 4]))
+                    }
+                }
+            } else {
+                // 只排一行：放不下就少放一个
+                ViewThatFits(in: .horizontal) {
+                    ForEach(Array(stride(from: min(content.chips.count, metrics.maxChips), through: 1, by: -1)), id: \.self) { count in
+                        chipRow(count)
+                    }
                 }
             }
         }
@@ -257,6 +269,11 @@ struct HomeHero: View {
             Button { onAction(.openWord(word)) } label: { chipLabel(chip.title, fill: fill) }
                 .buttonStyle(.pressable)
                 .accessibilityHint("查看这个词")
+        case .sample(let sample):
+            Button { onAction(.openSample(sample)) } label: {
+                chipLabel(sample.title, fill: fill).frame(minHeight: 44)
+            }
+            .buttonStyle(.pressable)
         case .text(let text):
             chipLabel(text, fill: fill)
         }

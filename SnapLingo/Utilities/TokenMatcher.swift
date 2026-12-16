@@ -10,7 +10,10 @@ struct TokenMatcher {
     private let tokens: [OCRToken]
     private let lemmas: [Int: String]
 
-    init(tokens: [OCRToken]) {
+    private let surfaces: [String: String]
+
+    init(tokens: [OCRToken], candidates: [WordCandidate] = []) {
+        self.surfaces = Dictionary(candidates.map { ($0.key, $0.word) }, uniquingKeysWith: { first, _ in first })
         let ordered = tokens.sorted { $0.id < $1.id }
         self.tokens = ordered
         let computed = WordLibrary.lemmas(of: ordered.map(\.text))
@@ -31,6 +34,13 @@ struct TokenMatcher {
 
     /// 这个词在照片里出现的所有位置（每个位置是一组连续的单词框）
     func occurrences(of word: String, preferLine lineIndex: Int? = nil) -> [[OCRToken]] {
+        let matches = occurrences(ofSurface: word, preferLine: lineIndex)
+        guard matches.isEmpty, let original = surfaces[word.normalizedWordKey],
+              original.normalizedWordKey != word.normalizedWordKey else { return matches }
+        return occurrences(ofSurface: original, preferLine: lineIndex)
+    }
+
+    private func occurrences(ofSurface word: String, preferLine lineIndex: Int?) -> [[OCRToken]] {
         let parts = word.split(separator: " ").map { String($0).normalizedWordKey }.filter { !$0.isEmpty }
         guard !parts.isEmpty else { return [] }
 

@@ -189,7 +189,7 @@ private struct DayRing: View {
 // MARK: - 词库
 
 /// 词库入口：总数 + 待学 / 学习中 / 已掌握，点哪个就打开筛选好的词库
-/// 复习页底部「我的进度」：一条四段的横条（已掌握 / 学习中 / 待学 / 太简单）、这周新掌握几个。
+/// 复习页底部「我的进度」：一条四段的横条（已掌握 / 学习中 / 待学 / 不再复习）、这周新掌握几个。
 /// 点标题进词库，点图例里的一段进对应的筛选
 struct LibraryEntryCard: View {
     var progress: LearningProgress
@@ -211,7 +211,7 @@ struct LibraryEntryCard: View {
             Segment(title: String(localized: "已掌握", comment: "Progress card segment: mastered"), count: progress.mastered, color: Self.sage, filter: .mastered),
             Segment(title: String(localized: "学习中", comment: "Progress card segment: learning"), count: progress.learning, color: Theme.marker, filter: .learning),
             Segment(title: String(localized: "待学", comment: "Progress card segment: new"), count: progress.new, color: Self.track, filter: .new),
-            Segment(title: String(localized: "太简单", comment: "Progress card segment: removed as too easy"), count: progress.tooEasy, color: Self.track.opacity(0.6), filter: .mastered)
+            Segment(title: String(localized: "不再复习"), count: progress.tooEasy, color: Self.track.opacity(0.6), filter: .mastered)
         ]
     }
 

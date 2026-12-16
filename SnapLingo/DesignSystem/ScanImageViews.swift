@@ -70,7 +70,7 @@ enum SceneAnchors {
         let key = "\(scan.id)-\(words.count)"
         if let cached = cache[key] { return cached }
 
-        let matcher = scan.tokens.isEmpty ? nil : TokenMatcher(tokens: scan.tokens)
+        let matcher = scan.tokens.isEmpty ? nil : TokenMatcher(tokens: scan.tokens, candidates: scan.candidates)
         var result: [WordAnchor] = []
         for (index, word) in words.enumerated() {
             var point = fallback[index % fallback.count]

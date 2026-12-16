@@ -81,7 +81,7 @@ struct WordDetailView: View {
 
     private var seenIn: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader(title: "你在这些地方见过它", emoji: "📍")
+            SectionHeader(title: scans.contains(where: \.isSamplePhoto) ? "单词来源" : "你在这些地方见过它", emoji: "📍")
             ScrollView(.horizontal) {
                 HStack(spacing: Spacing.sm) {
                     ForEach(scans) { scan in
@@ -155,7 +155,7 @@ struct WordDetailView: View {
     private var actions: some View {
         VStack(spacing: Spacing.sm) {
             SecondaryButton(
-                title: word.excludedFromReview ? "恢复复习" : "我已经掌握了",
+                title: word.excludedFromReview ? "恢复复习" : "不再复习",
                 symbol: word.excludedFromReview ? "arrow.uturn.backward" : "checkmark.seal"
             ) {
                 WordLibrary.setMastered(word, !word.excludedFromReview, context: context)

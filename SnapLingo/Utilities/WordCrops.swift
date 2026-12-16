@@ -24,7 +24,7 @@ enum WordCrops {
         if let cached = cache[key] { return cached }
         var result: [Spot] = []
         if !scan.tokens.isEmpty {
-            let matcher = TokenMatcher(tokens: scan.tokens)
+            let matcher = TokenMatcher(tokens: scan.tokens, candidates: scan.candidates)
             for word in scan.words.sorted(by: { $0.addedAt < $1.addedAt }) {
                 guard let group = matcher.occurrences(of: word.word).first, let first = group.first else { continue }
                 let rect = group.dropFirst().reduce(first.rect) { $0.union($1.rect) }

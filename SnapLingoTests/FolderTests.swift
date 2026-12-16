@@ -43,6 +43,22 @@ struct FolderTests {
         return ModelContext(container)
     }
 
+    @Test func pickerRequiresAnExplicitFolderAndSelectedWords() throws {
+        let context = try makeContext()
+        let chosen = VocabWord(word: "bread")
+        let old = VocabWord(word: "milk")
+        [chosen, old].forEach(context.insert)
+        let folder = WordLibrary.createFolder(name: "Bakery", iconName: "icon-box", context: context)
+        let lastUsed = folder.lastUsedAt
+        try WordLibrary.fileSelectedWords(["bread"], in: [], context: context)
+        try WordLibrary.fileSelectedWords([], in: [folder.id], context: context)
+        #expect(folder.words.isEmpty)
+        #expect(folder.lastUsedAt == lastUsed)
+        try WordLibrary.fileSelectedWords(["bread"], in: [folder.id], context: context)
+        #expect(folder.words.map(\.id) == [chosen.id])
+        #expect(old.folders.isEmpty)
+    }
+
     @Test func aWordCanLiveInSeveralFoldersWithoutDuplicates() throws {
         let context = try makeContext()
         let word = VocabWord(word: "bond")
@@ -229,7 +245,7 @@ struct VoiceSceneTests {
         let context = container.mainContext
         let candidates = extraction(["dentist", "appointment", "cavity"]).candidates
 
-        let scan = WordLibrary.saveVoiceScene(
+        let scan = try WordLibrary.saveVoiceScene(
             title: "看牙医",
             placeName: "",
             scene: .medical,

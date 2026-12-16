@@ -35,7 +35,7 @@ struct LearningProgress: Equatable, Sendable {
     var learning = 0
     /// 复习到间隔 ≥ 21 天的
     var mastered = 0
-    /// 点「太简单」移出复习的，单独算，不算进已掌握
+    /// 手动移出复习的，单独算，不算进已掌握
     var tooEasy = 0
     /// 最近 7 天第一次复习到 ≥ 21 天间隔的词
     var masteredThisWeek = 0

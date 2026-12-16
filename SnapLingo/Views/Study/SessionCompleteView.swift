@@ -113,6 +113,17 @@ struct SessionCompleteView: View {
                 .modifier(Entrance(appeared: appeared, delay: 0.45, reduceMotion: reduceMotion))
             }
 
+            if let undo = session.pendingUndo {
+                Button {
+                    withAnimation(.smooth) { session.undoLast(context: context) }
+                } label: {
+                    Label("撤销上次评分", systemImage: "arrow.uturn.backward")
+                    Text(verbatim: undo.word.word).lineLimit(1)
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+            }
+
             if showsPaceCheck, let settings = settingsRows.first {
                 PaceCheckCard(settings: settings, newDone: plan.newDone, backlog: backlog, answered: paceAnswered) { step in
                     answerPace(settings: settings, step: step)

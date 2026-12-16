@@ -105,7 +105,7 @@ struct WordInPhotoView: View {
         let tokens = scan.tokens
         guard !tokens.isEmpty else { return nil }
         let preferredLine = scan.lines.firstIndex { $0.text == word.contextSnippet }
-        guard let group = TokenMatcher(tokens: tokens).occurrences(of: word.word, preferLine: preferredLine).first,
+        guard let group = TokenMatcher(tokens: tokens, candidates: scan.candidates).occurrences(of: word.word, preferLine: preferredLine).first,
               let first = group.first else { return nil }
         return group.dropFirst().reduce(first.rect) { $0.union($1.rect) }
     }
