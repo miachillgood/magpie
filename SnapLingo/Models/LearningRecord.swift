@@ -36,11 +36,11 @@ enum RecordLibrary {
     /// 调用方与单词、文件夹一起保存，一次导入只有一条记录。
     @discardableResult
     static func recordImport(title: String, source: String, words: [VocabWord],
-                             createdIDs: Set<UUID>, folder: WordFolder?, in context: ModelContext) -> LearningRecord? {
+                             createdIDs: Set<UUID>, folder: WordFolder?, inputSource: String = "file", in context: ModelContext) -> LearningRecord? {
         var seen = Set<UUID>()
         let unique = words.filter { seen.insert($0.id).inserted }
         guard !unique.isEmpty else { return nil }
-        let record = LearningRecord(kind: "import", title: title, input: source, source: "file")
+        let record = LearningRecord(kind: "import", title: title, input: source, source: inputSource)
         context.insert(record)
         record.folderID = folder?.id
         record.words = unique

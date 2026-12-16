@@ -442,6 +442,8 @@ struct CollectionWordsView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \VocabWord.addedAt, order: .reverse) private var allWords: [VocabWord]
     @State private var editing = false
+    @State private var importingPack = false
+    @State private var sharingPack = false
     @State private var confirmingDelete = false
 
     // 整理单词
@@ -499,7 +501,7 @@ struct CollectionWordsView: View {
             } else {
                 Section {
                     ForEach(words) { word in
-                        NavigationLink(value: word) {
+                        NavigationLink { WordDetailView(word: word) } label: {
                             WordRow(word: word, showsScene: folder != nil)
                         }
                         .tag(word.id)
@@ -542,6 +544,12 @@ struct CollectionWordsView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: selection)
+        .navigationDestination(isPresented: $importingPack) {
+            PackImportView(destinationFolderID: folder?.id)
+        }
+        .sheet(isPresented: $sharingPack) {
+            PackShareView(pack: PackLibrary.export(title: title, words: words))
+        }
         .sheet(isPresented: $editing) {
             FolderEditorView(folder: folder)
         }
@@ -647,16 +655,20 @@ struct CollectionWordsView: View {
                     Button("选择") { withAnimation { editMode = .active } }
                 }
             }
-            if folder != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if !words.isEmpty {
+                        Button("分享词集", systemImage: "square.and.arrow.up") { sharingPack = true }
+                    }
+                    if folder != nil {
+                        Button("导入单词", systemImage: "square.and.arrow.down") { importingPack = true }
                         Button("编辑名字和图标", systemImage: "pencil") { editing = true }
                         Button("删除文件夹", systemImage: "trash", role: .destructive) { confirmingDelete = true }
-                    } label: {
-                        Image(systemName: "ellipsis")
                     }
-                    .accessibilityLabel("文件夹操作")
+                } label: {
+                    Image(systemName: "ellipsis")
                 }
+                .accessibilityLabel("文件夹操作")
             }
         }
     }

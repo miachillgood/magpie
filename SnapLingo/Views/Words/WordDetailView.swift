@@ -12,6 +12,7 @@ struct WordDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \ReviewLog.reviewedAt, order: .reverse) private var allLogs: [ReviewLog]
     @State private var confirmingDelete = false
+    @State private var choosingCategory = false
     @State private var showingConsent = false
 
     private var logs: [ReviewLog] { allLogs.filter { $0.wordID == word.id } }
@@ -56,6 +57,11 @@ struct WordDetailView: View {
         .background(PaperBackground())
         .navigationTitle(word.word)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $choosingCategory) {
+            CategoryPickerSheet(selection: Binding(get: { scene }, set: {
+                WordLibrary.setCategory([word], to: $0, context: context)
+            }))
+        }
         .sheet(isPresented: $showingConsent) {
             AIConsentSheet()
         }
@@ -76,7 +82,15 @@ struct WordDetailView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.xs) {
-                Pill(text: scene.displayName, emoji: scene.emoji, style: .tinted(Theme.card))
+                Button { choosingCategory = true } label: {
+                    HStack(spacing: 3) {
+                        Pill(text: scene.displayName, emoji: scene.emoji, style: .tinted(Theme.card))
+                        Image(systemName: "chevron.down").font(.caption2.bold())
+                    }.frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("修改场景分类")
+                .accessibilityValue(scene.displayName)
                 Pill(text: word.state.displayName, emoji: word.state.emoji, style: .tinted(Theme.card))
                 Spacer()
             }
@@ -270,7 +284,7 @@ struct ExplanationCard: View {
                 switch word.explanationStatus {
                 case .ready:
                     block(title: "释义", emoji: "📖") {
-                        Text(word.meaning)
+                        Text(word.meaning.isEmpty ? String(localized: "暂无释义") : word.meaning)
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(Theme.ink)
                     }

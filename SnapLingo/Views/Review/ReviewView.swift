@@ -193,6 +193,13 @@ struct ReviewView: View {
         .padding(.horizontal, side)
         .padding(.top, 30)
 
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { packActions }
+            VStack(spacing: 10) { packActions }
+        }
+        .padding(.horizontal, side)
+        .padding(.top, 24)
+
         // 自己建的文件夹和自动分类放在同一个格子里，点进去都一样
         CollectionGrid(
             folders: folders,
@@ -218,6 +225,21 @@ struct ReviewView: View {
             .overlay(alignment: .topTrailing) {
                 JournalStickerView(kind: .tapePlain).offset(x: 6, y: 14)
             }
+    }
+
+    @ViewBuilder private var packActions: some View {
+        NavigationLink { PackImportView() } label: {
+            Label("批量导入", systemImage: "square.and.arrow.down")
+                .font(.subheadline.bold()).fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Theme.card, in: .rect(cornerRadius: 16))
+        }
+        NavigationLink { LearningToolsView() } label: {
+            Label("我的词集", systemImage: "books.vertical")
+                .font(.subheadline.bold()).fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Theme.card, in: .rect(cornerRadius: 16))
+        }
     }
 
     // MARK: - 动作

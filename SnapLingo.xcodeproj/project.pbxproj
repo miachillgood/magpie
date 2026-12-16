@@ -446,6 +446,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"SnapLingo/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Configuration/Info.plist;
 				CODE_SIGN_ENTITLEMENTS = SnapLingo/SnapLingo.entitlements;
 				DEVELOPMENT_LANGUAGE = en;
 				INFOPLIST_KEY_CFBundleDisplayName = Magpie;
@@ -487,6 +488,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"SnapLingo/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Configuration/Info.plist;
 				CODE_SIGN_ENTITLEMENTS = SnapLingo/SnapLingo.entitlements;
 				DEVELOPMENT_LANGUAGE = en;
 				INFOPLIST_KEY_CFBundleDisplayName = Magpie;

@@ -359,7 +359,7 @@ private struct CardBack: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 WordHeader(word: word, compact: true)
 
-                Text(word.explanationStatus == .ready ? word.meaning : (word.gloss.isEmpty ? pendingText : word.gloss))
+                Text(word.explanationStatus == .ready ? (word.meaning.isEmpty ? String(localized: "暂无释义") : word.meaning) : (word.gloss.isEmpty ? pendingText : word.gloss))
                     .font(.title2.weight(.bold))
                     .foregroundStyle(Theme.ink)
 

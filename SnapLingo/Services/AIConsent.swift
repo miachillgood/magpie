@@ -32,9 +32,9 @@ nonisolated enum AIConsent {
 extension AIConsent {
     /// 同意后把之前攒下的词的释义补上
     @MainActor
-    static func grant(context: ModelContext) {
+    static func grant(context: ModelContext, fillPending: Bool = true) {
         state = .granted
-        ExplanationQueue.shared.run(context: context)
+        if fillPending { ExplanationQueue.shared.run(context: context) }
         // 手表上的「怎么说」也跟着能用了
         StudyReminder.refresh(context: context)
     }

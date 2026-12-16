@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "咖啡店小词集",
+  "summary": "用于尝试导入、收藏和分享的示例。",
+  "author": "Magpie",
+  "words": [
+    {
+      "word": "coaster",
+      "meaning": "杯垫",
+      "partOfSpeech": "n.",
+      "example": "Could I have a coaster, please?",
+      "translation": "可以给我一个杯垫吗？"
+    },
+    {
+      "word": "oat milk",
+      "meaning": "燕麦奶",
+      "partOfSpeech": "n.",
+      "example": "Oat milk is an extra dollar.",
+      "translation": "燕麦奶需要加一块钱。"
+    }
+  ]
+}

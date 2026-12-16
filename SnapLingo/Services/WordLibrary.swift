@@ -215,6 +215,7 @@ enum WordLibrary {
                 writer.delete(item)
             }
         }
+        try deleteAll(SavedWordPack.self)
         try deleteAll(LearningRecord.self)
         try deleteAll(Scan.self)
         try deleteAll(WordFolder.self)

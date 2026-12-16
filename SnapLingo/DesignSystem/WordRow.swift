@@ -12,6 +12,13 @@ struct WordRow: View {
 
     @AppStorage(AIConsent.storageKey) private var consentRaw = AIConsent.State.undecided.rawValue
 
+    private var meaning: String {
+        if !word.meaning.isEmpty { return word.meaning }
+        if word.explanationStatus == .ready { return String(localized: "暂无释义") }
+        return consentRaw == AIConsent.State.granted.rawValue
+            ? String(localized: "正在生成解释…") : String(localized: "AI 释义已关闭")
+    }
+
     var body: some View {
         HStack(spacing: Spacing.sm) {
             if showsScene {
@@ -33,7 +40,7 @@ struct WordRow: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Text(word.meaning.isEmpty ? (consentRaw == AIConsent.State.granted.rawValue ? String(localized: "正在生成解释…") : String(localized: "AI 释义已关闭")) : word.meaning)
+                Text(meaning)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
