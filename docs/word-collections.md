@@ -26,3 +26,11 @@ AI fill is optional and runs from the preview. It requests definitions only for 
 In a folder or category, open the menu and choose Share pack. CSV and Magpie files contain vocabulary, meanings, parts of speech, examples and translations. The file name uses the collection title. Review the title and study text for private details before sharing. Photos, location fields, capture history, dates and review progress are excluded. Sharing uses the iOS share sheet and requires no publishing service.
 
 Deleting a bookmark leaves imported words intact. Deleting an import record preserves the words and folder. Clearing all learning data also removes bookmarks.
+
+## Optional online sharing
+
+Online sharing starts off and has no built-in server. Open Review → My packs → Online sharing to configure an existing trusted HTTPS service. Public packs use the same preview, bookmark and selected import flow as local files. Browsing does not enroll words in review.
+
+With a publishing invitation, open a folder → Share pack → Create sharing link. Check the title, examples, meanings and optional author and description before confirming upload. Anyone with the link can read and download the pack. Only approved public submissions appear in the catalog. Manage and revoke links from Online sharing on the publishing device. Turning the feature off or clearing local study data leaves existing links active. Revocation cannot erase downloaded copies.
+
+See the [optional service and its tests](../sharing-service/README.md).

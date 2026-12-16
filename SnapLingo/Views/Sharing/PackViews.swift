@@ -57,6 +57,16 @@ struct LearningToolsView: View {
                 }
                 if let error { Text(error).foregroundStyle(.red) }
             }
+            Section {
+                if PackCloud.shared.origin != nil {
+                    NavigationLink("公开词集") { PublicPacksView() }
+                }
+                NavigationLink {
+                    SharingSettingsView()
+                } label: {
+                    Label("在线分享", systemImage: "link")
+                }
+            }
         }
         .navigationTitle("场景词集")
         .toolbar {
@@ -293,6 +303,15 @@ struct PackShareView: View {
                     }
                     ShareLink(item: PackCSV(pack: pack), preview: SharePreview("Magpie CSV")) {
                         Label("导出 CSV 表格", systemImage: "tablecells")
+                    }
+                }
+                if PackCloud.shared.origin != nil {
+                    Section {
+                        NavigationLink {
+                            PublishPackView(pack: pack)
+                        } label: {
+                            Label("创建分享链接", systemImage: "link")
+                        }
                     }
                 }
             }
