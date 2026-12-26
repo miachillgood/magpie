@@ -122,7 +122,7 @@ struct WordRing: View {
     var body: some View {
         ZStack {
             if onPhoto {
-                stroke(pickle.paper, width: lineWidth + 3)
+                stroke(pickle.paper, width: lineWidth + min(3, lineWidth))
                 stroke(pickle.line, width: lineWidth)
             } else {
                 stroke(pickle.line, width: lineWidth)
@@ -250,7 +250,7 @@ struct SlipsBag: View {
                     Rectangle()
                         .padding(.leading, 112 * k)
                         .padding(.trailing, -40 * k)
-                        .padding(.vertical, -20 * k)
+                        .padding(.vertical, -60 * k)
                 }
                 PickleBag()
                     .frame(width: 214 * k)
@@ -272,6 +272,72 @@ struct SlipsBag: View {
     private var inset: CGFloat {
         if reduceMotion { return 0 }
         return tucked ? 122 : out ? 0 : 150
+    }
+}
+
+/// 每天学几个：袋子里伸出来几张纸条就是几个词。五张以内写上词，再多就只剩纸条了
+struct SlipFan: View {
+    var count: Int
+    @Environment(\.pickle) private var pickle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let samples = ["glaze", "detour", "sourdough", "alteration", "permit"]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let k = proxy.size.width / 390
+            ZStack(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    ForEach(0..<count, id: \.self) { index in
+                        slip(index, k: k)
+                            .transition(reduceMotion ? .opacity : .offset(x: -90 * k).combined(with: .opacity))
+                    }
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                .mask(alignment: .topLeading) {
+                    Rectangle().padding(.leading, 112 * k).padding(.vertical, -20 * k).padding(.trailing, -20 * k)
+                }
+                PickleBag()
+                    .frame(width: 214 * k)
+                    .offset(x: 12 * k, y: (10 + Self.drop) * k)
+            }
+        }
+        .aspectRatio(390.0 / 264.0, contentMode: .fit)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: count)
+        .accessibilityHidden(true)
+    }
+
+    /// 袋子上面留出来的高度，纸条多的时候会伸到那里
+    private static let drop: CGFloat = 34
+
+    private func slip(_ index: Int, k: CGFloat) -> some View {
+        let spread = min(50, 14 + Double(count) * 2.6)
+        let angle = count == 1 ? 0 : -spread + 2 * spread * Double(index) / Double(count - 1)
+        let radians = angle * .pi / 180
+        let length = (count <= 5 ? 176 : 156) + [0, 10, -6, 14, 4, -10, 8][index % 7]
+        let height = count <= 5 ? 42 : max(11, 210 / CGFloat(count))
+        let showsWord = count <= 5
+        return ZStack {
+            SlipShape().fill(pickle.block)
+            SlipShape().stroke(pickle.line, style: StrokeStyle(lineWidth: count > 12 ? 1.5 : 1.9, lineCap: .round, lineJoin: .round))
+            if showsWord {
+                Text(verbatim: Self.samples[index % Self.samples.count])
+                    .font(.custom(PickleFont.hand, fixedSize: 27 * k))
+                    .foregroundStyle(pickle.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.leading, 46 * k)
+                    .padding(.trailing, 8 * k)
+            }
+        }
+        .frame(width: CGFloat(length) * k, height: height * k)
+        .rotationEffect(.degrees(angle), anchor: .leading)
+        .offset(
+            x: (128 + 46 * CGFloat(cos(radians))) * k,
+            y: (96 + Self.drop + 34 * CGFloat(sin(radians)) - height / 2) * k
+        )
+        // 中间的盖在两边的上面
+        .zIndex(-abs(Double(index) - Double(count - 1) / 2))
     }
 }
 

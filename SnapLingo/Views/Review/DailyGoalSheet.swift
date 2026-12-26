@@ -2,8 +2,8 @@
 //  DailyGoalSheet.swift
 //  SnapLingo
 //
-//  调每天新词目标的小面板：在复习页点「新词 0/10 ✎」打开。目标显示在哪里就在哪里改，
-//  不用去「我的」里找。复习量由算法排（到期的全部复习），这里不让用户定。
+//  每天学几个新词：在复习页点铅笔，或者在「我的」里点「每天学新词」打开。
+//  选几个，袋子里就伸出几张纸条。复习量由算法排（到期的全部复习），这里不让用户定。
 //
 
 import SwiftUI
@@ -14,35 +14,52 @@ struct DailyGoalSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pickle) private var pickle
+    @Namespace private var marker
     /// 按内容高度定面板高度：字调大了也不会被截断
-    @State private var contentHeight: CGFloat = 230
+    @State private var contentHeight: CGFloat = 540
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("每天学几个新词")
-                .font(.system(size: 22, weight: .heavy))
-                .foregroundStyle(Theme.homeInk)
-                .accessibilityAddTraits(.isHeader)
-            Text("到期的复习会先排，不算在里面")
-                .font(.subheadline)
-                .foregroundStyle(Theme.homeMuted)
-                .padding(.top, 4)
+            PickleTitle(text: String(localized: "goal.title", defaultValue: "每天学几个**新词**？", comment: "Title of the daily goal sheet, e.g. 'How many **new words** a day?'. The part inside ** ** is italic"), style: .serif, size: 31, lines: 2)
+                .foregroundStyle(pickle.ink)
+                .padding(.horizontal, 24)
 
-            HStack(spacing: 8) {
+            SlipFan(count: settings.newWordsPerDay)
+                .padding(.horizontal, 24)
+                .padding(.top, 2)
+
+            HStack(spacing: 0) {
                 ForEach(StudyPace.dailyOptions, id: \.self) { count in
                     option(count)
                 }
             }
-            .padding(.top, 22)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
             .sensoryFeedback(.selection, trigger: settings.newWordsPerDay)
+
+            VStack(spacing: 2) {
+                Text("约 \(StudyPace.minutes(forNewWords: settings.newWordsPerDay)) 分钟", comment: "Under a daily new-word goal option: about N minutes a day")
+                    .contentTransition(.numericText())
+                Text("到期的复习会先排，不算在里面")
+                    .font(.footnote)
+            }
+            .font(.callout)
+            .foregroundStyle(pickle.muted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            PickleBottomButton(title: String(localized: "完成"), symbol: "checkmark") { dismiss() }
+                .padding(.top, 22)
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.top, 28)
-        .padding(.bottom, Spacing.lg)
+        .padding(.top, 30)
+        .padding(.bottom, 8)
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.cream.ignoresSafeArea())
+        .background(pickle.paper.ignoresSafeArea())
         .presentationDetents([.height(contentHeight)])
         .presentationDragIndicator(.visible)
     }
@@ -52,37 +69,22 @@ struct DailyGoalSheet: View {
         return Button {
             pick(count)
         } label: {
-            VStack(spacing: 2) {
-                Text(verbatim: "\(count)")
-                    .font(.brand(24))
-                Text("约 \(StudyPace.minutes(forNewWords: count)) 分钟", comment: "Under a daily new-word goal option: about N minutes a day")
-                    .font(.caption2.weight(.medium))
-                    .opacity(0.7)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(selected ? Theme.cream : Theme.homeInk)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(selected ? Theme.homeInk : Theme.sheet, in: .rect(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.homeInk.opacity(selected ? 0 : 0.06))
-            )
+            Text(verbatim: "\(count)")
+                .font(.custom(PickleFont.serif, fixedSize: 34))
+                .foregroundStyle(selected ? pickle.onAccent : pickle.muted)
+                .marked(selected, color: pickle.accent, in: marker)
+                .frame(maxWidth: .infinity, minHeight: 60)
+                .contentShape(.rect)
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(count) 个")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private func pick(_ count: Int) {
-        withAnimation(.snappy(duration: 0.2)) { settings.newWordsPerDay = count }
-        // 自己调过目标，结算页就不用再问「节奏合适吗？」
+        withAnimation(.snappy(duration: 0.28)) { settings.newWordsPerDay = count }
         settings.paceCheckDone = true
         try? context.save()
         StudyReminder.refresh(context: context)
-        Task {
-            try? await Task.sleep(for: .milliseconds(250))
-            dismiss()
-        }
     }
 }

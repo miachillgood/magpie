@@ -9,6 +9,8 @@ import SwiftData
 /// 词库：从复习页进入的二级页面（筛选只是熟悉程度，不是另一种复习方式）
 struct WordsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.pickle) private var pickle
+    @Namespace private var marker
     @Query(sort: \VocabWord.addedAt, order: .reverse) private var words: [VocabWord]
     @State private var query = ""
     @State private var filter: WordsFilter
@@ -65,10 +67,13 @@ struct WordsView: View {
             }
 
             if !words.isEmpty {
-                filterBar
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 4, leading: Spacing.lg, bottom: 8, trailing: Spacing.lg))
+                VStack(alignment: .leading, spacing: 18) {
+                    if !searching { PickleTitle(text: title, style: .serif, size: 36).foregroundStyle(pickle.ink) }
+                    filterBar
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 6, leading: Spacing.lg, bottom: 10, trailing: Spacing.lg))
             }
 
             if words.isEmpty, lookupTerm == nil {
@@ -94,14 +99,10 @@ struct WordsView: View {
                     NavigationLink(value: word) {
                         WordRow(word: word)
                     }
-                    .listRowBackground(
-                        RoundedRectangle(cornerRadius: Radius.card - 6, style: .continuous)
-                            .fill(Theme.sheet)
-                            .padding(.vertical, 4)
-                            .padding(.horizontal, Spacing.lg)
-                    )
-                    .listRowInsets(EdgeInsets(top: 12, leading: Spacing.lg + Spacing.sm, bottom: 12, trailing: Spacing.lg + Spacing.sm))
-                    .listRowSeparator(.hidden)
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 13, leading: Spacing.lg, bottom: 13, trailing: Spacing.lg))
+                    .listRowSeparatorTint(pickle.block)
                     .swipeActions(edge: .trailing) {
                         Button("删除", systemImage: "trash", role: .destructive) {
                             pendingDelete = word
@@ -130,12 +131,12 @@ struct WordsView: View {
                             Button("恢复复习", systemImage: "arrow.uturn.backward") {
                                 WordLibrary.setMastered(word, false, context: context)
                             }
-                            .tint(Theme.reviews)
+                            .tint(pickle.line)
                         } else {
                             Button("已掌握", systemImage: "checkmark.seal") {
                                 WordLibrary.setMastered(word, true, context: context)
                             }
-                            .tint(Theme.success)
+                            .tint(pickle.line)
                         }
                     }
                 }
@@ -143,9 +144,10 @@ struct WordsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.cream.ignoresSafeArea())
+        .background(pickle.paper.ignoresSafeArea())
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("词库")
+        .navigationTitle(Text(verbatim: ""))
+        .navigationBarTitleDisplayMode(.inline)
         // 系统搜索框：一直显示在导航栏下面，激活时不收起导航栏和筛选
         .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("搜索单词或释义"))
         .searchPresentationToolbarBehavior(.avoidHidingContent)
@@ -168,7 +170,7 @@ struct WordsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("说一说", systemImage: "mic") { speaking = true }
-                    .tint(Theme.homeInk)
+                    .tint(pickle.ink)
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: deletedCount)
@@ -187,15 +189,33 @@ struct WordsView: View {
         }
     }
 
+    /// 全部 **40 个词**
+    private var title: String {
+        words.count == 1
+            ? String(localized: "library.title.one", defaultValue: "只有**一个词**", comment: "Word library title when there is exactly one word. The part inside ** ** is italic")
+            : String(localized: "library.title.many", defaultValue: "全部 **\(words.count) 个词**", comment: "Word library title: how many words are saved, like 'All **40 words**'")
+    }
+
+    /// 全部 / 待学 / 学习中 / 已掌握，选中的那个用马克笔标出来
     private var filterBar: some View {
         ScrollView(.horizontal) {
-            HStack(spacing: Spacing.xs) {
+            HStack(spacing: 26) {
                 ForEach(WordsFilter.allCases) { item in
-                    FilterChip(title: item.title, count: count(item), isSelected: filter == item) {
-                        withAnimation(.snappy) { filter = item }
+                    Button {
+                        withAnimation(.snappy(duration: 0.28)) { filter = item }
+                    } label: {
+                        Text(verbatim: "\(item.title) \(count(item))")
+                            .font(.callout.weight(filter == item ? .semibold : .regular))
+                            .foregroundStyle(filter == item ? pickle.onAccent : pickle.muted)
+                            .marked(filter == item, color: pickle.accent, in: marker)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(filter == item ? .isSelected : [])
                 }
             }
+            .padding(.horizontal, 9)
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
@@ -220,32 +240,31 @@ private struct LookupTerm: Identifiable {
 private struct LookupRow: View {
     var term: String
     var action: () -> Void
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.sm) {
+            HStack(spacing: 14) {
                 Image(systemName: "text.magnifyingglass")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Theme.homeInk)
-                    .frame(width: 34, height: 34)
-                    .background(Theme.streakFill, in: .circle)
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(pickle.line)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("查一查 “\(term)”", comment: "Look up a word that is not in the library yet")
                         .font(.headline)
-                        .foregroundStyle(Theme.homeInk)
+                        .foregroundStyle(pickle.ink)
                     Text("看释义，再决定要不要加入复习")
-                        .font(.caption)
-                        .foregroundStyle(Theme.homeMuted)
+                        .font(.subheadline)
+                        .foregroundStyle(pickle.muted)
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Theme.homeMuted)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(pickle.line)
             }
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, 10)
-            .background(Theme.sheet, in: .rect(cornerRadius: 18, style: .continuous))
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(pickle.block, in: .rect(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.pressable)
     }

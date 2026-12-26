@@ -2,10 +2,9 @@
 //  ProfileHeader.swift
 //  SnapLingo
 //
-//  「我的」顶部：头像（点一下换）、昵称（点一下改）、登录状态；没登录时下面是「通过 Apple 登录」。
+//  「我的」顶部：头像（点一下换）、名字（点一下改）。
 //
 
-import AuthenticationServices
 import PhotosUI
 import SwiftData
 import SwiftUI
@@ -14,93 +13,55 @@ struct ProfileHeader: View {
     var settings: UserSettings
     var onAvatar: () -> Void
     var onName: () -> Void
-    var onSignIn: (Result<ASAuthorization, Error>) -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                Button(action: onAvatar) {
-                    AvatarView(settings: settings, size: 76, showsBadge: true)
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("更换头像")
+        HStack(spacing: 16) {
+            Button(action: onAvatar) {
+                AvatarView(settings: settings, size: 84)
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel("更换头像")
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Button(action: onName) {
-                        HStack(spacing: 8) {
-                            if settings.nickname.isEmpty {
-                                Text("给自己起个名字")
-                                    .font(.system(size: 22, weight: .heavy))
-                            } else {
-                                Text(settings.nickname)
-                                    .font(.system(size: 26, weight: .heavy))
-                            }
-                            Image(systemName: "pencil")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Theme.homeMuted)
+            VStack(alignment: .leading, spacing: 2) {
+                Button(action: onName) {
+                    HStack(spacing: 8) {
+                        if settings.nickname.isEmpty {
+                            Text("给自己起个名字").font(.title3.weight(.bold))
+                        } else {
+                            Text(verbatim: settings.nickname).font(.largeTitle.weight(.bold)).kerning(-1)
                         }
-                        .foregroundStyle(Theme.homeInk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        Image(systemName: "pencil")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(pickle.muted)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("修改昵称")
-
-                    if settings.isSignedIn {
-                        Label("已通过 Apple 登录", systemImage: "apple.logo")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.homeInk.opacity(0.7))
-                    } else {
-                        Text("还没登录 · 数据只存在这台手机上")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.homeInk.opacity(0.7))
-                    }
+                    .foregroundStyle(pickle.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .contentShape(.rect)
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(.plain)
+                .accessibilityHint("修改昵称")
+                Text("me.local", comment: "Me page, under the name: words and photos are saved on this phone only")
+                    .font(.subheadline)
+                    .foregroundStyle(pickle.muted)
             }
-
-            if !settings.isSignedIn {
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.fullName, .email]
-                } onCompletion: { result in
-                    onSignIn(result)
-                }
-                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                .frame(height: 50)
-                .clipShape(.capsule)
-            }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 4)
     }
 }
 
 // MARK: - 头像
 
-/// 圆形头像：有照片显示照片，没有就显示昵称首字母（没有昵称显示 ?）
+/// 头像：有照片显示照片，没有就是一块橙色加名字的第一个字（没有名字显示 ?）
 struct AvatarView: View {
     var settings: UserSettings
     var size: CGFloat
-    var showsBadge = false
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
-        face
-            .frame(width: size, height: size)
-            .clipShape(.circle)
-            .overlay(Circle().stroke(Theme.sheet, lineWidth: 4))
-            .shadow(color: .black.opacity(0.12), radius: 10, y: 6)
-            .overlay(alignment: .bottomTrailing) {
-                if showsBadge {
-                    Image(systemName: "camera")
-                        .font(.system(size: size * 0.18, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: size * 0.36, height: size * 0.36)
-                        .background(Theme.homeInk, in: .circle)
-                        .overlay(Circle().stroke(Theme.sheet, lineWidth: 3))
-                        .offset(x: 2, y: 2)
-                }
-            }
+        face.frame(width: size, height: size)
     }
 
     @ViewBuilder
@@ -109,12 +70,15 @@ struct AvatarView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(.circle)
         } else {
-            Text(AvatarView.initial(of: settings.nickname))
-                .font(.brand(size * 0.42))
-                .foregroundStyle(Theme.homeInk)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.marker)
+            ZStack {
+                PickleDrawing(name: "PickleBlob").foregroundStyle(pickle.accent)
+                Text(AvatarView.initial(of: settings.nickname))
+                    .font(PickleFont.roman(for: AvatarView.initial(of: settings.nickname), size: size * 0.48))
+                    .foregroundStyle(pickle.onAccent)
+            }
         }
     }
 
@@ -132,14 +96,15 @@ struct AvatarPickerSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pickle) private var pickle
     @State private var photoItem: PhotosPickerItem?
     @State private var showingCamera = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("更换头像")
-                .font(.title3.weight(.heavy))
-                .foregroundStyle(Theme.homeInk)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(pickle.ink)
                 .padding(.bottom, 6)
 
             PhotosPicker(selection: $photoItem, matching: .images) {
@@ -163,28 +128,29 @@ struct AvatarPickerSheet: View {
                     Text(AvatarView.initial(of: settings.nickname))
                         .font(.brand(12))
                         .frame(width: 24, height: 24)
-                        .background(Theme.marker, in: .circle)
+                        .foregroundStyle(pickle.onAccent)
+                        .background(pickle.accent, in: .circle)
                     Text("用名字首字母")
                         .font(.callout.weight(.semibold))
                     Spacer()
                 }
-                .foregroundStyle(Theme.homeInk)
+                .foregroundStyle(pickle.ink)
                 .padding(.horizontal, 16)
                 .frame(height: 56)
-                .background(Theme.mist, in: .rect(cornerRadius: 18, style: .continuous))
+                .background(pickle.card, in: .rect(cornerRadius: 18, style: .continuous))
             }
             .buttonStyle(.pressable)
 
             Text("头像只存在这台手机上")
                 .font(.caption)
-                .foregroundStyle(Theme.homeMuted)
+                .foregroundStyle(pickle.muted)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
         }
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Theme.sheet)
+        .background(pickle.paper)
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
@@ -211,10 +177,10 @@ struct AvatarPickerSheet: View {
                 .font(.callout.weight(.semibold))
             Spacer()
         }
-        .foregroundStyle(Theme.homeInk)
+        .foregroundStyle(pickle.ink)
         .padding(.horizontal, 16)
         .frame(height: 56)
-        .background(Theme.mist, in: .rect(cornerRadius: 18, style: .continuous))
+        .background(pickle.card, in: .rect(cornerRadius: 18, style: .continuous))
     }
 
     /// 裁成正方形、缩到 512 再保存

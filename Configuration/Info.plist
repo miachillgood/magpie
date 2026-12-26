@@ -35,10 +35,11 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
+					<string>pickle</string>
 					<string>magpie</string>
 				</array>
 				<key>public.mime-type</key>
-				<string>application/vnd.magpie.wordpack+json</string>
+				<string>application/vnd.pickle.wordpack+json</string>
 			</dict>
 		</dict>
 	</array>

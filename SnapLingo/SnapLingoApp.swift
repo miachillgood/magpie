@@ -97,7 +97,7 @@ struct SnapLingoApp: App {
         migration.autosaveEnabled = false
         try SpacedRepetitionMigration.run(context: migration)
         try MistakeBackfill.run(context: migration)
-        WatchBridge.shared.start(container: container)
+        // 第一版不带手表：要重新带上时，在这里 WatchBridge.shared.start(container: container)
         return container
     }
 }

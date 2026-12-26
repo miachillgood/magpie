@@ -7,22 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0B0A7C00000000000000000C /* MagpieWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0B0A7C000000000000000001 /* MagpieWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0C1D8E000000000000000001 /* PickleWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0C1D8E000000000000000002 /* PickleWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		0B0A7C00000000000000000B /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				0B0A7C00000000000000000C /* MagpieWatch.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		0C1D8E000000000000000003 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -181,13 +169,11 @@
 				088184322F8C782400773489 /* Sources */,
 				088184332F8C782400773489 /* Frameworks */,
 				088184342F8C782400773489 /* Resources */,
-				0B0A7C00000000000000000B /* Embed Watch Content */,
 				0C1D8E000000000000000003 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				0B0A7C00000000000000000E /* PBXTargetDependency */,
 				0C1D8E00000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -394,13 +380,6 @@
 			remoteGlobalIDString = 088184352F8C782400773489;
 			remoteInfo = SnapLingo;
 		};
-		0B0A7C00000000000000000D /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 0881842E2F8C782400773489 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 0B0A7C000000000000000004;
-			remoteInfo = MagpieWatch;
-		};
 		0C1D8E000000000000000004 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 0881842E2F8C782400773489 /* Project object */;
@@ -415,11 +394,6 @@
 			isa = PBXTargetDependency;
 			target = 088184352F8C782400773489 /* SnapLingo */;
 			targetProxy = 0A1B2C3D4E5F600000000008 /* PBXContainerItemProxy */;
-		};
-		0B0A7C00000000000000000E /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 0B0A7C000000000000000004 /* MagpieWatch */;
-			targetProxy = 0B0A7C00000000000000000D /* PBXContainerItemProxy */;
 		};
 		0C1D8E00000000000000000D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

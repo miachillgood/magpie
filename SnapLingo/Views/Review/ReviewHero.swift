@@ -175,8 +175,11 @@ struct ReviewWeekRow: View {
     }
 }
 
-private struct ReviewDayMark: View {
+/// 一天：数字、用笔画的进度圈、捡过词的小点。复习页的一周和整月日历共用
+struct ReviewDayMark: View {
     var day: ReviewDay
+    /// 上面要不要写星期几（整月日历里写在最上面一行）
+    var showsWeekday = true
     var action: () -> Void
 
     @Environment(\.pickle) private var pickle
@@ -189,10 +192,12 @@ private struct ReviewDayMark: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 7) {
-                Text(HomeDates.narrowWeekday(for: day.date))
-                    .font(.footnote)
-                    .foregroundStyle(pickle.muted)
+            VStack(spacing: showsWeekday ? 7 : 3) {
+                if showsWeekday {
+                    Text(HomeDates.narrowWeekday(for: day.date))
+                        .font(.footnote)
+                        .foregroundStyle(pickle.muted)
+                }
                 Text("\(Calendar.current.component(.day, from: day.date))")
                     .font(.system(size: 17, weight: isToday ? .bold : .medium))
                     .monospacedDigit()

@@ -57,14 +57,16 @@ struct LearningToolsView: View {
                 }
                 if let error { Text(error).foregroundStyle(.red) }
             }
-            Section {
-                if PackCloud.shared.origin != nil {
-                    NavigationLink("公开词集") { PublicPacksView() }
-                }
-                NavigationLink {
-                    SharingSettingsView()
-                } label: {
-                    Label("在线分享", systemImage: "link")
+            if PackCloud.isOffered {
+                Section {
+                    if PackCloud.shared.origin != nil {
+                        NavigationLink("公开词集") { PublicPacksView() }
+                    }
+                    NavigationLink {
+                        SharingSettingsView()
+                    } label: {
+                        Label("在线分享", systemImage: "link")
+                    }
                 }
             }
         }
@@ -112,7 +114,7 @@ struct PackImportView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("批量导入")
-        .fileImporter(isPresented: $filePicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .json, .magpiePack]) { result in
+        .fileImporter(isPresented: $filePicker, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .json, .picklePack]) { result in
             do {
                 let url = try result.get()
                 pack = try PackParser.readFile(url)
@@ -305,7 +307,7 @@ struct PackShareView: View {
                         Label("导出 CSV 表格", systemImage: "tablecells")
                     }
                 }
-                if PackCloud.shared.origin != nil {
+                if PackCloud.isOffered, PackCloud.shared.origin != nil {
                     Section {
                         NavigationLink {
                             PublishPackView(pack: pack)

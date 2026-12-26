@@ -155,6 +155,7 @@ import Testing
         let text = String(decoding: csv, as: UTF8.self)
         #expect(!text.contains("private") && !text.contains("scene") && !text.contains("added"))
         #expect(try PackParser.read(csv, name: "Cafe.csv") == pack)
+        #expect(try PackParser.read(pack.encoded(), name: "Cafe.pickle") == pack)
         #expect(try PackParser.read(pack.encoded(), name: "Cafe.magpie") == pack)
     }
 

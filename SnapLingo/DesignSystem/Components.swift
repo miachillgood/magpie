@@ -293,7 +293,7 @@ struct WordSticker: View {
     var body: some View {
         HStack(spacing: compact ? 4 : 6) {
             Text(word)
-                .font(.word(compact ? 12 : 15, weight: .bold))
+                .font(.word(compact ? 14 : 19))
                 .foregroundStyle(highlighted ? Theme.onInk : Theme.ink)
             if !gloss.isEmpty {
                 Text(gloss)
@@ -441,6 +441,8 @@ struct FilterChip: View {
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
+    /// 行距，不写就和左右间距一样
+    var lineSpacing: CGFloat?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = arrange(proposal: proposal, subviews: subviews)
@@ -478,7 +480,7 @@ struct FlowLayout: Layout {
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > maxWidth, !current.indices.isEmpty {
                 rows.append(current)
-                y += current.height + spacing
+                y += current.height + (lineSpacing ?? spacing)
                 current = Row(y: y)
             }
             current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width

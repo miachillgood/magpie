@@ -6,7 +6,7 @@
 import SwiftUI
 import SwiftData
 
-/// 首次启动：欢迎 →（登录）→ 母语 → 圈出不认识的词（顺序见 OnboardingFlow）
+/// 首次启动：欢迎 → 母语 → 圈出不认识的词（顺序见 OnboardingFlow）
 struct OnboardingView: View {
     @Bindable var settings: UserSettings
     @Environment(\.modelContext) private var context
@@ -25,8 +25,6 @@ struct OnboardingView: View {
     /// 最后一步点的是「去拍第一张」
     @State private var wantsCamera = false
     @Environment(AppCoordinator.self) private var coordinator
-
-    private let accountsEnabled = AccountFeatures.isEnabled
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -47,8 +45,6 @@ struct OnboardingView: View {
             switch step {
             case .welcome:
                 WelcomeStep { advance(from: step) }
-            case .login:
-                loginStep
             case .language:
                 LanguageStep(selection: $settings.nativeLanguage) { advance(from: step) }
             case .circle:
@@ -62,18 +58,6 @@ struct OnboardingView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// 账号服务上线前（阶段 D）只在调试预览里出现，用假的验证码服务
-    @ViewBuilder
-    private var loginStep: some View {
-        #if DEBUG
-        LoginFlowView(actions: .preview, onApple: { result in
-            if case .signedIn = AppleAccount.handle(result, settings: settings, context: context) { advance(from: .login) }
-        }, onDone: { advance(from: .login) })
-        #else
-        Color.clear.onAppear { advance(from: .login) }
-        #endif
-    }
-
     /// 手机界面不是英文，说明母语就是它，不用再问
     private var asksLanguage: Bool {
         #if DEBUG
@@ -83,7 +67,7 @@ struct OnboardingView: View {
     }
 
     private func advance(from step: OnboardingStep) {
-        guard let next = OnboardingFlow.next(after: step, accountsEnabled: accountsEnabled, asksLanguage: asksLanguage) else {
+        guard let next = OnboardingFlow.next(after: step, asksLanguage: asksLanguage) else {
             complete()
             return
         }

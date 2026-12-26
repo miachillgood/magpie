@@ -103,7 +103,7 @@ final class UserSettings {
     // 个人资料（只存在这台手机上）
     var nickname: String = ""
     @Attribute(.externalStorage) var avatarData: Data?
-    /// 通过 Apple 登录后的用户标识；为空表示没登录
+    /// 以前「通过 Apple 登录」用的，登录已经去掉了；留着字段是为了不改数据库结构
     var appleUserID: String = ""
     var appleEmail: String = ""
 
@@ -116,8 +116,6 @@ final class UserSettings {
         get { NativeLanguage(rawValue: nativeLanguageRaw) ?? NativeLanguage() }
         set { nativeLanguageRaw = newValue.rawValue }
     }
-
-    var isSignedIn: Bool { !appleUserID.isEmpty }
 
     var level: CEFRLevel { CEFRLevel.from(score: levelScore) }
 

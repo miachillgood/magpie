@@ -1200,7 +1200,7 @@
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "我说**%@**"
+              "value": "我说 **%@**"
             }
           },
           "en": {
@@ -1212,7 +1212,7 @@
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "我說**%@**"
+              "value": "我說 **%@**"
             }
           },
           "ja": {
@@ -1439,7 +1439,7 @@
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "今天有**%lld 个词**"
+              "value": "今天有 **%lld 个词**"
             }
           },
           "en": {
@@ -1451,7 +1451,7 @@
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "今天有**%lld 個詞**"
+              "value": "今天有 **%lld 個詞**"
             }
           },
           "ja": {
@@ -1823,7 +1823,7 @@
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "全部**%lld 个词**"
+              "value": "全部 **%lld 个词**"
             }
           },
           "en": {
@@ -1835,7 +1835,7 @@
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "全部**%lld 個詞**"
+              "value": "全部 **%lld 個詞**"
             }
           },
           "ja": {
@@ -3516,6 +3516,1926 @@
             }
           }
         }
+      },
+      "me.summary.empty": {
+        "comment": "Me page, before any word is saved. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子里**还没有词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nothing in the bag **yet**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子裡**還沒有單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋はまだ**からっぽ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "가방이 아직 **비어 있어요**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La bolsa está **vacía**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "A sacola está **vazia**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.first": {
+        "comment": "Me page, first line of two: 'So far I've picked up' / '**40 words**, 9 photos'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "到现在我捡到了"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "So far I’ve picked up"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "到現在我撿到了"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "これまでに拾ったのは"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "지금까지 주운 것"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Hasta ahora he recogido"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Até agora eu juntei"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.word": {
+        "comment": "Me page, second line when there is exactly one word. Keep the ** **",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**1 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**one word**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**1 個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**1 語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**단어 1개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**una palabra**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**uma palavra**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.words": {
+        "comment": "Me page, second line: number of words. Keep the ** **",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld words**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld 個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld 語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**단어 %lld개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld palabras**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld palavras**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.photo": {
+        "comment": "Me page, second line: exactly one photo",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "1 张照片"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "one photo"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "1 張照片"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真 1 枚"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진 1장"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "una foto"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "uma foto"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.photos": {
+        "comment": "Me page, second line: number of photos",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 张照片"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld photos"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 張照片"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真 %lld 枚"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진 %lld장"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld fotos"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld fotos"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.summary.both": {
+        "comment": "Me page, second line: words and photos joined, like '40 words, 9 photos'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@，%2$@"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@, %2$@"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@，%2$@"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@、%2$@"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@, %2$@"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@, %2$@"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%1$@, %2$@"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.english": {
+        "comment": "Label before the English level name, like 'My English  Intermediate'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的英语"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "My English"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的英文"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "わたしの英語"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "내 영어"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Mi inglés"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Meu inglês"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.test": {
+        "comment": "Me page: link that opens the 30-second level check",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "测一下"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Test me"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "測一下"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "チェックする"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "테스트하기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Probarme"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Testar"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.explainIn": {
+        "comment": "Me page setting: which language word meanings are written in",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "用什么语言解释"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Explain words in"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "用什麼語言解釋"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "意味を書く言語"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "뜻풀이 언어"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Explicar en"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Explicar em"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.section.learning": {
+        "comment": "Me page section title: study settings",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "学习"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Learning"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "學習"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "学習"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "학습"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Aprender"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Estudo"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.section.app": {
+        "comment": "Me page section title: settings about the app itself",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "App"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "The app"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "App"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "アプリ"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "앱"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La app"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "O app"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.section.things": {
+        "comment": "Me page section title: the user's own words and photos",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的东西"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "My things"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的東西"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "わたしのデータ"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "내 데이터"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Mis cosas"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Minhas coisas"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.section.help": {
+        "comment": "Me page section title: feedback, rating, privacy",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "帮助"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Help"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "幫助"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ヘルプ"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "도움말"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ayuda"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ajuda"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.feedback": {
+        "comment": "Me page row: opens an email to the developer",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "跟我们说点什么"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tell us something"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "跟我們說點什麼"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "意見を送る"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "의견 보내기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Cuéntanos algo"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Fale com a gente"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.rate": {
+        "comment": "Me page row: opens the App Store rating page",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "给 Pickle 打个分"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Rate Pickle"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "給 Pickle 評分"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pickle を評価する"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pickle 평가하기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Valora Pickle"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Avaliar o Pickle"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.privacy": {
+        "comment": "Me page row and page title: what the app keeps and sends",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "隐私"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Privacy"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "隱私"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "プライバシー"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "개인정보"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Privacidad"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Privacidade"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "me.local": {
+        "comment": "Me page, under the name: words and photos are saved on this phone only",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "只存在这台手机上"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Saved only on this phone"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "只存在這支手機上"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "このiPhoneにだけ保存"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이 iPhone에만 저장돼요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Solo en este iPhone"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Só neste iPhone"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.title": {
+        "comment": "Title of the privacy page. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "你的东西**归你**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Your things **stay yours**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "你的東西**歸你**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "あなたのものは**あなたのもの**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "내 것은 **내 것으로**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Lo tuyo **es tuyo**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "O que é seu **é seu**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.phone.title": {
+        "comment": "Privacy page heading: where data is kept",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片和单词留在手机上"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Photos and words stay on your phone"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片和單字留在手機上"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真と単語はiPhoneの中に"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진과 단어는 iPhone에 있어요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tus fotos y palabras se quedan en tu iPhone"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Fotos e palavras ficam no seu iPhone"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.phone.body": {
+        "comment": "Privacy page: there are no accounts and we have no copy",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "不用注册账号，我们也没有你的照片和单词。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "There’s no account to create, and we don’t have a copy of your photos or words."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "不用註冊帳號，我們也沒有你的照片和單字。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "アカウント登録は不要です。写真や単語のコピーを私たちが持つこともありません。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "계정을 만들 필요가 없고, 저희는 사진이나 단어의 사본을 갖고 있지 않아요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No hace falta crear una cuenta y no tenemos copia de tus fotos ni de tus palabras."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Não é preciso criar conta, e não temos cópia das suas fotos nem das suas palavras."
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.ai.title": {
+        "comment": "Privacy page heading: what AI help sends",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "打开 AI 时，只发文字"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "AI help sends text, never photos"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "開啟 AI 時，只傳文字"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "AIに送るのは文字だけ"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "AI에는 글자만 보내요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La IA recibe texto, nunca fotos"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "A IA recebe texto, nunca fotos"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.ai.body": {
+        "comment": "Privacy page: what is sent to Claude by Anthropic when AI is on",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片里认出来的英文、你说的话转成的文字、单词、你的水平和母语，会发给 Anthropic 的 Claude。在“我的”里关掉就不再发送。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "English read from your photos, what you say as text, your words, your level and your language go to Claude by Anthropic. Turn it off in Me and nothing more is sent."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片裡認出來的英文、你說的話轉成的文字、單字、你的程度和母語，會傳給 Anthropic 的 Claude。在「我的」裡關掉就不再傳送。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真から読み取った英語、話した内容の文字、単語、レベル、母語がAnthropicのClaudeに送られます。マイページでオフにすると、それ以降は送られません。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진에서 읽은 영어, 말한 내용을 옮긴 글자, 단어, 레벨, 모국어가 Anthropic의 Claude로 전송돼요. ‘마이’에서 끄면 더는 보내지 않아요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "El inglés leído en tus fotos, lo que dices convertido en texto, tus palabras, tu nivel y tu idioma se envían a Claude, de Anthropic. Si lo desactivas en Perfil, no se envía nada más."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "O inglês lido nas suas fotos, o que você fala em texto, suas palavras, seu nível e seu idioma vão para o Claude, da Anthropic. Se você desativar em Perfil, nada mais é enviado."
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.voice.title": {
+        "comment": "Privacy page heading: voice recordings",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "录音不会离开手机"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Your voice never leaves the phone"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "錄音不會離開手機"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "声はiPhoneの外に出ません"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "목소리는 iPhone 밖으로 나가지 않아요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tu voz no sale del iPhone"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Sua voz não sai do iPhone"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.voice.body": {
+        "comment": "Privacy page: speech is turned into text on the device",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "说的话在手机上转成文字，录音不保存。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "What you say is turned into text on the phone. Recordings aren’t kept."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "說的話在手機上轉成文字，錄音不保存。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "話した内容はiPhone上で文字になります。録音は保存しません。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "말한 내용은 iPhone에서 글자로 바뀌고, 녹음은 저장하지 않아요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Lo que dices se convierte en texto en el iPhone. Las grabaciones no se guardan."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "O que você fala vira texto no próprio iPhone. As gravações não são guardadas."
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.place.title": {
+        "comment": "Privacy page heading: location",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "地点只用来提醒你"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Places are just a reminder"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "地點只用來提醒你"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "場所は思い出すためだけに"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "장소는 기억을 돕기 위한 거예요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "El lugar es solo un recordatorio"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "O lugar é só um lembrete"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "privacy.place.body": {
+        "comment": "Privacy page: neighbourhood name lookup uses Apple's service",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "允许定位后，会记下照片是在哪个街区拍的。街区的名字是请 Apple 查的。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "If you allow it, we note the neighbourhood where you took a photo. Apple looks up its name."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "允許定位後，會記下照片是在哪個街區拍的。街區的名字是請 Apple 查的。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "許可すると、写真を撮った街の名前を記録します。名前の検索にはAppleのサービスを使います。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "허용하면 사진을 찍은 동네를 기록해요. 동네 이름은 Apple에서 찾아 줘요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Si lo permites, guardamos el barrio donde tomaste la foto. Apple busca su nombre."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Se você permitir, guardamos o bairro onde a foto foi tirada. A Apple encontra o nome."
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "library.title.one": {
+        "comment": "Word library title when there is exactly one word. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "只有**一个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Just **one word**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "只有**一個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "まだ**1語だけ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "아직 **한 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Solo **una palabra**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Só **uma palavra**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "library.title.many": {
+        "comment": "Word library title: how many words are saved, like 'All **40 words**'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "全部 **%lld 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "All **%lld words**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "全部 **%lld 個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ぜんぶで **%lld 語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "모두 **%lld개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las **%lld palabras**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Todas as **%lld palavras**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "photo.circleMore": {
+        "comment": "Button on a photo's page: go back to the photo and circle more words",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "再圈几个"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Circle more"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "再圈幾個"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "もっと丸で囲む"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "더 동그라미 치기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Rodear más"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Circular mais"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "month.empty": {
+        "comment": "Month page when nothing was picked up or studied. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这个月**还没有记录**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nothing **this month**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這個月**還沒有紀錄**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この月の**記録はなし**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이달에는 **기록이 없어요**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nada **este mes**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nada **neste mês**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "month.day": {
+        "comment": "Month page: the user was active on exactly one day",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这个月用了**一天**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**One day** this month"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這個月用了**一天**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この月は**1日**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이달에 **하루**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**Un día** este mes"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**Um dia** neste mês"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "month.days": {
+        "comment": "Month page: number of days the user picked up or studied words, like '**17 days** this month'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这个月用了 **%lld 天**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld days** this month"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這個月用了 **%lld 天**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この月は **%lld 日**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이달에 **%lld일**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld días** este mes"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld dias** neste mês"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "month.word": {
+        "comment": "Month page: exactly one new word this month",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子里多了**一个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**One word** in the bag"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子裡多了**一個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋に**1語**ふえました"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "가방에 **한 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**Una palabra** en la bolsa"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**Uma palavra** na sacola"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "month.words": {
+        "comment": "Month page: new words this month, like '**38 words** in the bag'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子里多了 **%lld 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld words** in the bag"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋子裡多了 **%lld 個單字**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋に **%lld 語** ふえました"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "가방에 **단어 %lld개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld palabras** en la bolsa"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld palavras** na sacola"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "goal.title": {
+        "comment": "Title of the daily goal sheet, e.g. 'How many **new words** a day?'. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "每天学几个**新词**？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "How many **new words** a day?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "每天學幾個**新單字**？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "1日に**新しい単語**をいくつ？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "하루에 **새 단어** 몇 개?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Cuántas **palabras nuevas** al día?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Quantas **palavras novas** por dia?"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "leveltest.title.first": {
+        "comment": "Level check title, line 1 of 2: 'Tap the ones' / '**you know**'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "点一点"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tap the ones"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "點一點"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "タップしよう"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "눌러 보세요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Toca las que"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Toque nas que"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "leveltest.title.second": {
+        "comment": "Level check title, line 2 of 2. Keep the ** **, it is drawn in handwriting",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**你认识的**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**you know**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**你認識的**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**知っている単語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**아는 단어를**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**conoces**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**você conhece**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "照片本身、录音、昵称和头像": {
+        "comment": "AI consent: what is never sent",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片本身、录音、昵称和头像"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "The photos themselves, recordings, your name and your picture"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "照片本身、錄音、暱稱和頭像"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真そのもの、録音、ニックネーム、アイコン"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진 자체, 녹음, 닉네임, 프로필 사진"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las fotos en sí, las grabaciones, tu nombre y tu imagen"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "As fotos em si, as gravações, seu nome e sua imagem"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "录音、昵称和头像": {
+        "comment": "AI consent for say-it: what is never sent",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "录音、昵称和头像"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Recordings, your name and your picture"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "錄音、暱稱和頭像"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "録音、ニックネーム、アイコン"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "녹음, 닉네임, 프로필 사진"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las grabaciones, tu nombre y tu imagen"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "As gravações, seu nome e sua imagem"
+            }
+          }
+        },
+        "extractionState": "manual"
       },
       "HTTPS 服务地址": {
         "extractionState": "manual",

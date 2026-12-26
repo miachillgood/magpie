@@ -87,6 +87,9 @@ struct ReviewView: View {
                 }
             }
             .libraryDestinations(zoom: zoom)
+            #if DEBUG
+            .task { await openDebugPage() }
+            #endif
             .onChange(of: coordinator.openWordID, initial: true) { _, id in
                 guard let id, let word = words.first(where: { $0.id == id }) else { return }
                 coordinator.openWordID = nil
@@ -110,7 +113,28 @@ struct ReviewView: View {
                 .presentationDragIndicator(.visible)
             }
         }
+        // 工具栏上的按钮都用墨色
+        .tint(pickle.ink)
     }
+
+    #if DEBUG
+    /// 截图用：-screen library / month / goal / photo / folder
+    private func openDebugPage() async {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard path.isEmpty, let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        switch arguments[index + 1] {
+        case "library": path.append(ReviewRoute.library(.all))
+        case "month": path.append(ReviewRoute.month(Date()))
+        case "goal": editingGoal = true
+        case "photo": if let scan = scans.max(by: { $0.tokens.count < $1.tokens.count }) { path.append(scan) }
+        case "mistakes": path.append(ReviewRoute.mistakes)
+        case "daysheet": pickedDay = PickedDay(date: Date())
+        case "folder": if let first = categoryCounts.first { path.append(ReviewRoute.collection(.category(first.scene))) }
+        default: break
+        }
+    }
+    #endif
 
     // MARK: - 数据
 

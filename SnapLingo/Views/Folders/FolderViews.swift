@@ -411,6 +411,7 @@ struct FolderEditorView: View {
 /// 点进一个词夹看到的列表。整理单词的方式和系统 App（照片、文件、邮件）一样：
 /// 右上角「选择」原地进入多选，底部系统工具栏放操作；长按单个词也能直接处理
 struct CollectionWordsView: View {
+    @Environment(\.pickle) private var pickle
     enum Source: Hashable {
         case folder(WordFolder)
         case category(SceneType)
@@ -474,7 +475,7 @@ struct CollectionWordsView: View {
             if words.isEmpty {
                 Text(folder == nil ? "这一类还没有词" : "还没有词。拍完照保存时选这个文件夹，或者在单词页里把词加进来。")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.homeMuted)
+                    .foregroundStyle(pickle.muted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
@@ -483,10 +484,13 @@ struct CollectionWordsView: View {
                 Section {
                     ForEach(words) { word in
                         NavigationLink { WordDetailView(word: word) } label: {
-                            WordRow(word: word, showsScene: folder != nil)
+                            WordRow(word: word)
                         }
                         .tag(word.id)
-                        .listRowBackground(Theme.card)
+                        .navigationLinkIndicatorVisibility(.hidden)
+                        .listRowBackground(selection.contains(word.id) ? pickle.block : Color.clear)
+                        .listRowInsets(EdgeInsets(top: 13, leading: 24, bottom: 13, trailing: 24))
+                        .listRowSeparatorTint(pickle.block)
                         .contextMenu { rowMenu(word) }
                         .swipeActions(edge: .trailing) {
                             if let folder {
@@ -500,9 +504,10 @@ struct CollectionWordsView: View {
             }
         }
         .environment(\.editMode, $editMode)
-        .listStyle(.insetGrouped)
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.mist.ignoresSafeArea())
+        .background(pickle.paper.ignoresSafeArea())
+        .tint(pickle.ink)
         .navigationTitle(selecting ? (selection.isEmpty ? String(localized: "选择单词", comment: "Multi-select title before anything is selected") : String(localized: "已选择 \(selection.count) 项", comment: "Multi-select title: number of selected words, like Photos")) : "")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(selecting)
@@ -512,10 +517,10 @@ struct CollectionWordsView: View {
             if let toast {
                 Text(toast)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Theme.onInk)
+                    .foregroundStyle(pickle.paper)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Theme.ink, in: .capsule)
+                    .background(pickle.ink, in: .capsule)
                     .padding(.bottom, 24)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .task {
@@ -563,27 +568,28 @@ struct CollectionWordsView: View {
     }
 
     private func header(_ words: [VocabWord]) -> some View {
-        VStack(spacing: Spacing.sm) {
-            IconImage(name: iconName, size: 64)
-                .frame(width: 96, height: 96)
-                .background(Theme.card, in: .rect(cornerRadius: 28, style: .continuous))
-            Text(title)
-                .font(.system(size: 26, weight: .heavy))
-                .multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                PickleTitle(text: PickleTitle.lastWordItalic(title), style: .serif, size: 36, lines: 2)
+                    .foregroundStyle(pickle.ink)
+                Spacer(minLength: 0)
+                IconImage(name: iconName, size: 58)
+            }
             Text("\(words.count) 个词", comment: "Folder or category page: number of words")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.homeMuted)
+                .font(.callout)
+                .foregroundStyle(pickle.muted)
+                .padding(.top, 2)
             if !words.isEmpty {
-                PrimaryButton(title: "复习这些词", symbol: "play.fill") {
+                PicklePillButton(title: String(localized: "复习这些词"), symbol: nil) {
                     coordinator.startStudy(.words(words.map(\.id)))
                 }
-                .padding(.top, Spacing.xs)
+                .padding(.top, 18)
                 .disabled(selecting)
             }
         }
-        .foregroundStyle(Theme.homeInk)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 14)
+        .listRowInsets(EdgeInsets(top: 4, leading: 24, bottom: 0, trailing: 24))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .selectionDisabled()

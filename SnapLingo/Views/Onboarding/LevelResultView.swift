@@ -2,8 +2,7 @@
 //  LevelResultView.swift
 //  SnapLingo
 //
-//  水平小测的结果：喜鹊拿着地图出场，说清楚以后拍照会重点挑哪类词，再举几个正好这个水平的例子。
-//  出场顺序：喜鹊弹出 → 等级名 → 荧光笔划过 → 手写小字 → 两张卡片。
+//  测完的结果：是什么水平、以后拍照会重点挑哪类词，再举几个正好这个水平的例子。
 //
 
 import SwiftUI
@@ -12,6 +11,7 @@ struct LevelResultView: View {
     var level: CEFRLevel
     var onContinue: () -> Void
 
+    @Environment(\.pickle) private var pickle
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
     @State private var page: Int? = 0
@@ -19,35 +19,44 @@ struct LevelResultView: View {
     private var band: LevelBand { LevelBand(level) }
 
     var body: some View {
-        GeometryReader { proxy in
-            // Pro Max 这类大屏用效果图的尺寸；普通屏收紧一点，正好一屏放下；SE 可以滚动
-            let compact = proxy.size.height < 820
-            let birdHeight: CGFloat = proxy.size.height >= 820 ? 170 : (proxy.size.height >= 700 ? 150 : 116)
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        hero(compact: compact, birdHeight: birdHeight)
-                        focusCard(compact: compact)
-                            .padding(.top, compact ? 18 : 24)
-                            .modifier(Entrance(appeared: appeared, delay: 0.45, reduceMotion: reduceMotion))
-                        exampleCard(compact: compact)
-                            .padding(.top, 14)
-                            .modifier(Entrance(appeared: appeared, delay: 0.55, reduceMotion: reduceMotion))
-                        PageDots(count: band.examples.count, selection: Binding(get: { page ?? 0 }, set: { page = $0 }))
-                            .padding(.top, 14)
-                            .opacity(appeared ? 1 : 0)
-                            .animation(motion(.easeOut(duration: 0.3), delay: 0.7), value: appeared)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 16)
-                }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                SlipsBag(words: ["small", "go far", "steps"], out: appeared)
+                    .padding(.horizontal, 30)
 
-                PrimaryButton(title: "开始探索", trailingSymbol: "arrow.right", action: onContinue)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 8)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("me.english", comment: "Me page: label before the level name, like 'My English  Intermediate'")
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
+                    PickleTitle(text: "**\(level.displayName)**", style: .serif, size: 42)
+                        .foregroundStyle(pickle.ink)
+                    Text(band.subtitle)
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 24)
+                .modifier(Entrance(appeared: appeared, delay: 0.2, reduceMotion: reduceMotion))
+
+                section("拍照时会重点学这些") {
+                    VStack(spacing: 0) {
+                        ForEach(band.focus, id: \.title) { FocusRow(item: $0) }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .modifier(Entrance(appeared: appeared, delay: 0.35, reduceMotion: reduceMotion))
+
+                section("适合你水平的例子", inset: 24) { examples }
+                    .modifier(Entrance(appeared: appeared, delay: 0.5, reduceMotion: reduceMotion))
             }
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .pickleBottomBar(over: pickle.paper) {
+            PickleBottomButton(title: String(localized: "完成"), symbol: "checkmark", action: onContinue)
         }
         .onAppear {
             guard !appeared else { return }
@@ -63,92 +72,26 @@ struct LevelResultView: View {
         .sensoryFeedback(.success, trigger: appeared)
     }
 
-    private func motion(_ animation: Animation, delay: Double) -> Animation? {
-        reduceMotion ? nil : animation.delay(delay)
-    }
-
-    // MARK: - 袋子 + 等级
-
-    private func hero(compact: Bool, birdHeight: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            SlipsBag(words: ["small", "go far", "steps"], out: appeared)
-                .frame(height: birdHeight * 1.12)
-                .frame(maxWidth: .infinity)
-                .padding(.top, compact ? 4 : 14)
-
-            Text(level.displayName)
-                .font(.system(size: compact ? 40 : 46, weight: .heavy))
-                .foregroundStyle(Theme.homeInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.top, compact ? 6 : 10)
-                .opacity(appeared ? 1 : 0)
-                .offset(y: appeared ? 0 : 10)
-                .animation(motion(.smooth(duration: 0.5), delay: 0.25), value: appeared)
+    private func section(_ title: LocalizedStringKey, inset: CGFloat = 0, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(pickle.ink)
                 .accessibilityAddTraits(.isHeader)
-
-            // 手写字体只有英文字形，所有语言都写英文，和欢迎页的口号一样
-            Text(verbatim: "You're all set.")
-                .font(.handwriting(compact ? 28 : 32))
-                .foregroundStyle(Theme.homeInk)
-                .padding(.horizontal, 22)
-                .padding(.vertical, 2)
-                .background {
-                    MarkerHighlight(drawn: appeared)
-                        .padding(.vertical, 5)
-                        .animation(motion(.easeOut(duration: 0.5), delay: 0.6), value: appeared)
-                }
-                .rotationEffect(.degrees(-3))
-                .padding(.top, 2)
-                .opacity(appeared ? 1 : 0)
-                .animation(motion(.easeOut(duration: 0.3), delay: 0.55), value: appeared)
-                .accessibilityHidden(true)
-
-            Text(band.subtitle)
-                .font(.system(size: compact ? 15 : 16.5))
-                .foregroundStyle(Theme.homeMuted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12)
-                .padding(.top, compact ? 10 : 14)
-                .opacity(appeared ? 1 : 0)
-                .animation(motion(.smooth(duration: 0.5), delay: 0.35), value: appeared)
+                .padding(.horizontal, inset)
+            content()
         }
+        .padding(.top, 34)
     }
 
-    // MARK: - 拍照时重点学什么
-
-    private func focusCard(compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 10 : 14) {
-            Text("拍照时会重点学这些")
-                .font(.callout.weight(.bold))
-                .foregroundStyle(Theme.homeInk)
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(band.focus, id: \.title) { item in
-                    FocusTile(item: item, compact: compact)
-                }
-            }
-            // 三格一样高
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(compact ? 12 : 14)
-        .background(Theme.sheet, in: .rect(cornerRadius: 24, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
-    }
-
-    // MARK: - 例子
-
-    private func exampleCard(compact: Bool) -> some View {
-        let artHeight: CGFloat = compact ? 104 : 118
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("适合你水平的例子")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.homeMuted)
-            // 横向翻页，高度跟着最高的那一页走（释义长的语言也不会被截断）
+    /// 横向翻页，高度跟着最高的那一页走（释义长的语言也不会被截断）
+    private var examples: some View {
+        VStack(spacing: 12) {
             ScrollView(.horizontal) {
-                HStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 0) {
                     ForEach(Array(band.examples.enumerated()), id: \.offset) { index, example in
-                        ExampleRow(example: example, artHeight: artHeight)
+                        ExampleRow(example: example, artHeight: 110)
+                            .padding(.horizontal, 24)
                             .containerRelativeFrame(.horizontal)
                             .id(index)
                     }
@@ -158,10 +101,9 @@ struct LevelResultView: View {
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
             .scrollPosition(id: $page)
+            PageDots(count: band.examples.count, selection: Binding(get: { page ?? 0 }, set: { page = $0 }))
+                .frame(maxWidth: .infinity)
         }
-        .padding(compact ? 12 : 14)
-        .background(Theme.sheet, in: .rect(cornerRadius: 24, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
     }
 }
 
@@ -190,27 +132,27 @@ enum LevelBand: CaseIterable {
     var focus: [LevelFocus] {
         switch self {
         case .everyday: [
-            LevelFocus(symbol: "signpost.right.and.left", tint: Pastel.peach,
+            LevelFocus(symbol: "signpost.right.and.left",
                        title: String(localized: "日常标识"), detail: String(localized: "比如停车、交通")),
-            LevelFocus(symbol: "cup.and.heat.waves", tint: Pastel.sage,
+            LevelFocus(symbol: "cup.and.heat.waves",
                        title: String(localized: "菜单"), detail: String(localized: "比如吃的、喝的")),
-            LevelFocus(symbol: "bubble.left.and.bubble.right", tint: Pastel.lavender,
+            LevelFocus(symbol: "bubble.left.and.bubble.right",
                        title: String(localized: "常用短语"), detail: String(localized: "比如日常对话"))
         ]
         case .practical: [
-            LevelFocus(symbol: "megaphone", tint: Pastel.peach,
+            LevelFocus(symbol: "megaphone",
                        title: String(localized: "通知公告"), detail: String(localized: "比如停水、施工")),
-            LevelFocus(symbol: "house", tint: Pastel.sage,
+            LevelFocus(symbol: "house",
                        title: String(localized: "租房账单"), detail: String(localized: "比如押金、水电")),
-            LevelFocus(symbol: "briefcase", tint: Pastel.lavender,
+            LevelFocus(symbol: "briefcase",
                        title: String(localized: "工作办事"), detail: String(localized: "比如预约、表格"))
         ]
         case .advanced: [
-            LevelFocus(symbol: "doc.text", tint: Pastel.peach,
+            LevelFocus(symbol: "doc.text",
                        title: String(localized: "合同条款"), detail: String(localized: "比如免责、续约")),
-            LevelFocus(symbol: "newspaper", tint: Pastel.sage,
+            LevelFocus(symbol: "newspaper",
                        title: String(localized: "新闻公文"), detail: String(localized: "比如政策、通告")),
-            LevelFocus(symbol: "quote.bubble", tint: Pastel.lavender,
+            LevelFocus(symbol: "quote.bubble",
                        title: String(localized: "地道说法"), detail: String(localized: "比如习语、俚语"))
         ]
         }
@@ -248,7 +190,6 @@ enum LevelBand: CaseIterable {
 
 struct LevelFocus {
     var symbol: String
-    var tint: Color
     var title: String
     var detail: String
 }
@@ -264,36 +205,25 @@ struct LevelExample {
 
 // MARK: - 小部件
 
-private struct FocusTile: View {
+private struct FocusRow: View {
     var item: LevelFocus
-    var compact: Bool
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
-        VStack(spacing: 0) {
+        HStack(spacing: 16) {
             Image(systemName: item.symbol)
-                .font(.system(size: compact ? 22 : 25, weight: .medium))
-                .foregroundStyle(Theme.homeInk)
-                .frame(width: compact ? 50 : 58, height: compact ? 50 : 58)
-                .background(item.tint, in: .circle)
-            Text(item.title)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(Theme.homeInk)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(.center)
-                .padding(.top, compact ? 8 : 10)
-            Text(item.detail)
-                .font(.system(size: 11.5))
-                .foregroundStyle(Theme.homeMuted)
-                .lineLimit(3)
-                .minimumScaleFactor(0.85)
-                .multilineTextAlignment(.center)
-                .padding(.top, 2)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(pickle.line)
+                .frame(width: 30)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: item.title).font(.headline).foregroundStyle(pickle.ink)
+                Text(verbatim: item.detail).font(.subheadline).foregroundStyle(pickle.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.vertical, compact ? 10 : 12)
-        .padding(.horizontal, 4)
-        .background(Theme.mist.opacity(0.6), in: .rect(cornerRadius: 16, style: .continuous))
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Rectangle().fill(pickle.block).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 }
@@ -301,28 +231,23 @@ private struct FocusTile: View {
 private struct ExampleRow: View {
     var example: LevelExample
     var artHeight: CGFloat
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(alignment: .top, spacing: 16) {
             SignArt(style: example.sign, text: example.signText)
                 .frame(width: artHeight * 1.3, height: artHeight)
                 .clipShape(.rect(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("正适合你")
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Theme.homeInk)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Pastel.butter, in: .capsule)
+            VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: example.phrase)
-                    .font(.headline.weight(.heavy))
-                    .foregroundStyle(Theme.homeInk)
-                    .lineLimit(2)
+                    .font(PickleFont.roman(for: example.phrase, size: 23))
+                    .foregroundStyle(pickle.ink)
+                    .lineLimit(3)
                     .minimumScaleFactor(0.8)
-                Text(example.meaning)
+                Text(verbatim: example.meaning)
                     .font(.subheadline)
-                    .foregroundStyle(Theme.homeMuted)
+                    .foregroundStyle(pickle.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -334,12 +259,13 @@ private struct ExampleRow: View {
 private struct PageDots: View {
     var count: Int
     @Binding var selection: Int
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
         HStack(spacing: 8) {
             ForEach(0..<count, id: \.self) { index in
                 Circle()
-                    .fill(Theme.homeInk.opacity(index == selection ? 0.85 : 0.15))
+                    .fill(index == selection ? pickle.line : pickle.block)
                     .frame(width: 8, height: 8)
                     .padding(4)
                     .contentShape(.rect)

@@ -5,8 +5,9 @@
 
 import SwiftUI
 
-/// 2 轮“点你认识的词”，完成后显示结果
+/// 2 轮“点你认识的词”，完成后显示结果。从「我的 → 测一下」进来，不想测可以不测
 struct LevelTestView: View {
+    @Environment(\.pickle) private var pickle
     var onSkip: (() -> Void)? = nil
     var onFinish: (Double) -> Void
 
@@ -57,33 +58,32 @@ struct LevelTestView: View {
 
     private var round: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            HStack(spacing: 12) {
-                HStack(spacing: 6) {
-                    ForEach(0..<LevelTest.rounds, id: \.self) { index in
-                        Capsule()
-                            .fill(index <= test.round ? Theme.homeInk : Theme.homeInk.opacity(0.12))
-                            .frame(height: 6)
-                    }
-                }
-                .animation(.smooth, value: test.round)
-                // 跳过做得不显眼：大多数人应该测一下，但不会卡住完全不会的人
+            HStack {
+                Text(verbatim: "\(test.round + 1) / \(LevelTest.rounds)")
+                    .font(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(pickle.muted)
+                    .contentTransition(.numericText())
+                Spacer()
                 if let onSkip {
                     Button("跳过", action: onSkip)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.homeMuted)
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
                 }
             }
-            .frame(minHeight: 32)
+            .animation(.smooth, value: test.round)
 
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(test.round == 0 ? "先测一下你的英语水平" : "最后一轮")
-                    .font(.system(size: 30, weight: .heavy))
-                    .contentTransition(.opacity)
+            VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: -4) {
+                    PickleTitle(text: String(localized: "leveltest.title.first", defaultValue: "点一点", comment: "Level check title, line 1 of 2: 'Tap the ones' / '**you know**'"), size: 34)
+                    PickleTitle(text: String(localized: "leveltest.title.second", defaultValue: "**你认识的**", comment: "Level check title, line 2 of 2. Keep the ** **, it is drawn in handwriting"), size: 34)
+                }
+                .foregroundStyle(pickle.ink)
                 Text(test.round == 0
                      ? "点你认识的词，大约 30 秒，一共 2 轮。不确定就别选，结果会更准。"
                      : "按刚才的结果换了一组词，还是点你认识的。")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
+                    .font(.callout)
+                    .foregroundStyle(pickle.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .modifier(Entrance(appeared: appeared, delay: 0.12, reduceMotion: reduceMotion))
             }
@@ -98,15 +98,16 @@ struct LevelTestView: View {
                             if isOn { known.remove(item.word) } else { known.insert(item.word) }
                         }
                     } label: {
-                        Text(item.word)
-                            .font(.word(27))
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 12)
-                            .foregroundStyle(isOn ? Theme.onInk : Theme.ink)
-                            .background(isOn ? Theme.ink : Theme.card, in: .capsule)
-                            .overlay(Capsule().strokeBorder(isOn ? .clear : Theme.hairline))
-                            .softShadow(isOn ? 1 : 0.5)
-                            .scaleEffect(isOn ? 1.04 : 1)
+                        Text(verbatim: item.word)
+                            .font(PickleFont.roman(for: item.word, size: 25))
+                            .kerning(-0.5)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 50)
+                            .foregroundStyle(isOn ? pickle.onAccent : pickle.ink)
+                            .background {
+                                SlipShape().fill(isOn ? pickle.accent : pickle.card)
+                                SlipShape().stroke(isOn ? pickle.line : pickle.block, style: StrokeStyle(lineWidth: isOn ? 2 : 1.4, lineCap: .round, lineJoin: .round))
+                            }
                     }
                     .buttonStyle(.pressable)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -125,14 +126,15 @@ struct LevelTestView: View {
 
             VStack(spacing: Spacing.lg) {
                 Text(known.isEmpty ? "一个都不认识也没关系" : "已选 \(known.count) 个")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.callout)
+                    .foregroundStyle(pickle.muted)
                     .frame(maxWidth: .infinity)
                     .contentTransition(.numericText())
 
-                PrimaryButton(title: test.round + 1 < LevelTest.rounds ? "下一轮" : "看结果", trailingSymbol: "arrow.right") {
+                PickleBottomButton(title: test.round + 1 < LevelTest.rounds ? String(localized: "下一轮") : String(localized: "看结果")) {
                     advance()
                 }
+                .padding(.horizontal, -20)
             }
             .modifier(Entrance(appeared: appeared, delay: 0.25, reduceMotion: reduceMotion))
         }
@@ -172,7 +174,8 @@ struct LevelTestView: View {
     /// 截图用：启动参数 -levelResult A1 直接打开结果页
     @MainActor private static var debugResultLevel: CEFRLevel? {
         #if DEBUG
-        OnboardingDebug.value(after: "-levelResult").flatMap(CEFRLevel.init(code:))
+        ProcessInfo.processInfo.arguments.contains("levelresult")
+            ? .b1 : OnboardingDebug.value(after: "-levelResult").flatMap(CEFRLevel.init(code:))
         #else
         nil
         #endif

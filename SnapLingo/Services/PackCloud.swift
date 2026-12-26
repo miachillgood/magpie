@@ -82,6 +82,9 @@ nonisolated private final class SharingTransport: NSObject, URLSessionTaskDelega
 
 @MainActor @Observable
 final class PackCloud {
+    /// 在线分享和公开词集：要有自己的服务器才能用，第一版先不出现，只能发文件
+    static let isOffered = false
+
     static let shared = PackCloud(defaults: .standard, secrets: SharingKeychain(),
                                   preview: SnapLingoApp.isDemoPreview, send: SharingTransport.send)
     private let defaults: UserDefaults

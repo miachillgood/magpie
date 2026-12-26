@@ -90,7 +90,9 @@ nonisolated enum PackParser {
 
     static func read(_ data: Data, name: String) throws -> WordPack {
         guard data.count <= 2_000_000 else { throw PackError.invalid(String(localized: "文件超过 2 MB，请拆分后导入。")) }
-        if name.lowercased().hasSuffix(".magpie") || name.lowercased().hasSuffix(".json") {
+        // .magpie 是改名以前发出去的文件
+        let file = name.lowercased()
+        if file.hasSuffix(".pickle") || file.hasSuffix(".magpie") || file.hasSuffix(".json") {
             return try JSONDecoder().decode(WordPack.self, from: data).validated()
         }
         guard let text = String(data: data, encoding: .utf8) else {
@@ -174,7 +176,7 @@ nonisolated enum PackParser {
 }
 
 extension UTType {
-    static let magpiePack = UTType(exportedAs: "name.Mia.SnapLingo.wordpack", conformingTo: .json)
+    static let picklePack = UTType(exportedAs: "name.Mia.SnapLingo.wordpack", conformingTo: .json)
 }
 
 nonisolated extension WordPack {
@@ -207,8 +209,8 @@ nonisolated extension WordPack {
 struct PackFile: Transferable {
     let pack: WordPack
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .magpiePack) { item in
-            try item.pack.file("magpie", data: item.pack.encoded())
+        FileRepresentation(exportedContentType: .picklePack) { item in
+            try item.pack.file("pickle", data: item.pack.encoded())
         }
     }
 }

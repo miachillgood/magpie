@@ -55,18 +55,8 @@ enum WordCrops {
         let size = CGSize(width: width * scale, height: height * scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             UIImage(cgImage: cropped).draw(in: CGRect(origin: .zero, size: size))
-            // 在单词上划一道荧光笔，一眼看出这张小图说的是哪个词
-            let marker = CGRect(
-                x: (word.minX - x) * scale - 4,
-                y: (word.minY - y) * scale - 2,
-                width: word.width * scale + 8,
-                height: word.height * scale + 4
-            )
-            context.cgContext.setBlendMode(.multiply)
-            UIColor(red: 1, green: 0.886, blue: 0.478, alpha: 0.75).setFill()
-            UIBezierPath(roundedRect: marker, cornerRadius: marker.height * 0.3).fill()
         }
     }
 }

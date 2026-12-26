@@ -85,7 +85,12 @@ enum DemoData {
 
     /// 几个词在照片上的位置，看圈单词和遮单词的效果用
     private static let marks: [String: [(text: String, rect: CGRect)]] = [
-        "DemoBakery": [("sourdough", CGRect(x: 0.518, y: 0.281, width: 0.13, height: 0.036))],
+        "DemoBakery": [("sourdough", CGRect(x: 0.518, y: 0.281, width: 0.13, height: 0.036)),
+                       ("glaze", CGRect(x: 0.881, y: 0.74, width: 0.04, height: 0.032)),
+                       ("leavened", CGRect(x: 0.576, y: 0.318, width: 0.064, height: 0.024)),
+                       ("savoury", CGRect(x: 0.741, y: 0.2865, width: 0.038, height: 0.02))],
+        "DemoStreet": [("detour", CGRect(x: 0.728, y: 0.638, width: 0.182, height: 0.05)),
+                       ("permit", CGRect(x: 0.545, y: 0.448, width: 0.055, height: 0.022))],
         "DemoBus": [("disruption", CGRect(x: 0.688, y: 0.462, width: 0.095, height: 0.03))],
         "DemoPharmacy": [("hayfever", CGRect(x: 0.175, y: 0.52, width: 0.09, height: 0.024))],
         "DemoClothing": [("alteration", CGRect(x: 0.638, y: 0.572, width: 0.12, height: 0.032))]

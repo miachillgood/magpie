@@ -105,7 +105,6 @@ struct RootTabView: View {
             SpeechService.shared.accent = settings.accent
             ExplanationQueue.shared.run(context: context)
             StudyReminder.refresh(context: context)
-            Task { await AppleAccount.refreshCredentialState(settings: settings, context: context) }
         }
     }
 
@@ -115,7 +114,7 @@ struct RootTabView: View {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count else { return }
         switch arguments[index + 1] {
-        case "review": coordinator.selectedTab = .review
+        case "review", "library", "month", "goal", "photo", "folder", "mistakes", "daysheet": coordinator.selectedTab = .review
         case "camera": coordinator.startScan()
         case "study": coordinator.startStudy()
         // 新词先看问题；answer 直接翻到意思那一面

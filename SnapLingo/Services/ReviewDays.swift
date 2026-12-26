@@ -82,6 +82,7 @@ enum ReviewDays {
     /// date 所在月份的每一天
     static func month(
         containing date: Date,
+        progress: [Date: Double] = [:],
         captures: [CaptureRecord],
         reviewDates: [Date],
         calendar: Calendar = .current
@@ -89,7 +90,11 @@ enum ReviewDays {
         guard let interval = calendar.dateInterval(of: .month, for: date),
               let range = calendar.range(of: .day, in: .month, for: date) else { return [] }
         let days = range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: interval.start) }
-        return build(days: days, captures: captures, reviewDates: reviewDates, calendar: calendar)
+        return build(days: days, captures: captures, reviewDates: reviewDates, calendar: calendar).map { day in
+            var day = day
+            day.planProgress = progress[day.date]
+            return day
+        }
     }
 
     /// 月历第一行前面要空几格（按日历的一周起始日）

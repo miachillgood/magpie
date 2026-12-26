@@ -110,6 +110,8 @@ struct HomeView: View {
             .task { openDebugPage() }
             #endif
         }
+        // 工具栏上的按钮都用墨色
+        .tint(pickle.ink)
     }
 
     private static let sayItID = "sayIt"
@@ -121,7 +123,7 @@ struct HomeView: View {
         guard !openedDebugPage, let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count else { return }
         openedDebugPage = true
         switch arguments[index + 1] {
-        case "me": showingMe = true
+        case "me", "mebottom", "privacy", "leveltest", "levelresult": showingMe = true
         case "feed": scroll.scrollTo(y: 640)
         case "day": path.append(HomeRoute.day(latestDayScans.first?.createdAt ?? Date()))
         case "week": path.append(HomeRoute.week)

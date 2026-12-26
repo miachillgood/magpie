@@ -63,6 +63,8 @@ struct PickleTitle: View {
     var style: Style = .hand
     /// 粗体（或衬线）那一半的字号
     var size: CGFloat = 40
+    /// 最多几行（照片的名字可能很长）
+    var lines = 1
 
     /// 跟着系统的「字体大小」放大
     @ScaledMetric(relativeTo: .largeTitle) private var typeScale: CGFloat = 1
@@ -70,10 +72,16 @@ struct PickleTitle: View {
 
     var body: some View {
         Text(attributed)
-            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+            .lineLimit(typeSize.isAccessibilitySize ? max(3, lines) : lines)
             .minimumScaleFactor(0.55)
             .accessibilityLabel(text.replacingOccurrences(of: "**", with: ""))
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 名字里最后一个词用斜体：Bakery **counter**；只有一个词就整个用斜体
+    static func lastWordItalic(_ name: String) -> String {
+        guard let space = name.lastIndex(of: " ") else { return "**\(name)**" }
+        return "\(name[..<space]) **\(name[name.index(after: space)...])**"
     }
 
     private var attributed: AttributedString {

@@ -34,7 +34,7 @@ struct SnapSceneIntent: AppIntent {
     }
 }
 
-struct MagpieShortcuts: AppShortcutsProvider {
+struct PickleShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartReviewIntent(),
