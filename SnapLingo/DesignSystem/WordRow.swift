@@ -13,6 +13,8 @@ struct WordRow: View {
     var showsScene = true
 
     @Environment(\.pickle) private var pickle
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title) private var wordSize: CGFloat = 28
     @AppStorage(AIConsent.storageKey) private var consentRaw = AIConsent.State.undecided.rawValue
 
     private var meaning: String {
@@ -26,7 +28,7 @@ struct WordRow: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: word.word)
-                    .font(PickleFont.roman(for: word.word, size: 28))
+                    .font(PickleFont.roman(for: word.word, size: wordSize))
                     .kerning(-0.8)
                     .foregroundStyle(pickle.ink)
                     .lineLimit(1)
@@ -34,7 +36,7 @@ struct WordRow: View {
                 Text(verbatim: meaning)
                     .font(.subheadline)
                     .foregroundStyle(pickle.muted)
-                    .lineLimit(1)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsScene {

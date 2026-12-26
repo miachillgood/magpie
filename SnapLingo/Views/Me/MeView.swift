@@ -42,90 +42,99 @@ struct MeView: View {
         .tint(pickle.ink)
     }
 
+    private static let footerID = "footer"
+
     private func content(_ settings: UserSettings) -> some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 0) {
-                    ProfileHeader(
-                        settings: settings,
-                        onAvatar: { showingAvatarPicker = true },
-                        onName: {
-                            nicknameDraft = settings.nickname
-                            editingNickname = true
-                        }
-                    )
-                    MeSummary(words: words.count, photos: photoCount)
-                        .padding(.top, 30)
-                    LevelLine(settings: settings) { showingLevelTest = true }
-                        .padding(.top, 28)
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ProfileHeader(
+                            settings: settings,
+                            onAvatar: { showingAvatarPicker = true },
+                            onName: {
+                                nicknameDraft = settings.nickname
+                                editingNickname = true
+                            }
+                        )
+                        MeSummary(words: words.count, photos: photoCount)
+                            .padding(.top, 30)
+                        LevelLine(settings: settings) { showingLevelTest = true }
+                            .padding(.top, 28)
+                    }
                 }
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 6, trailing: 4))
-            .listRowSeparator(.hidden)
-
-            LearningSettings(settings: settings)
-            AppSettings()
-            DataSettings(words: words)
-            HelpSettings()
-
-            Section {
-                VStack(spacing: 8) {
-                    PickleMark().frame(width: 46)
-                    Text(verbatim: "Pickle \(Bundle.main.shortVersion)")
-                        .font(.footnote)
-                        .foregroundStyle(pickle.muted)
-                }
-                .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
-            }
-        }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text(verbatim: ""))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(role: .close) { dismiss() }
-            }
-        }
-        .sheet(isPresented: $showingAvatarPicker) {
-            AvatarPickerSheet(settings: settings)
-                .presentationDetents([.height(360)])
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showingLevelTest) {
-            NavigationStack {
-                LevelTestView { score in
-                    settings.levelScore = score
-                    settings.assessmentCompleted = true
-                    try? context.save()
-                    showingLevelTest = false
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 6, trailing: 4))
+                .listRowSeparator(.hidden)
+
+                LearningSettings(settings: settings)
+                AppSettings()
+                DataSettings(words: words)
+                HelpSettings()
+
+                Section {
+                    VStack(spacing: 8) {
+                        PickleMark().frame(width: 46)
+                        Text(verbatim: "Pickle \(Bundle.main.shortVersion)")
+                            .font(.footnote)
+                            .foregroundStyle(pickle.muted)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .id(Self.footerID)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("取消") { showingLevelTest = false }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .navigationTitle(Text(verbatim: ""))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showingAvatarPicker) {
+                AvatarPickerSheet(settings: settings)
+                    .presentationDetents([.height(360)])
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showingLevelTest) {
+                NavigationStack {
+                    LevelTestView { score in
+                        settings.levelScore = score
+                        settings.assessmentCompleted = true
+                        try? context.save()
+                        showingLevelTest = false
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("取消") { showingLevelTest = false }
+                        }
                     }
                 }
             }
-        }
-        .alert("昵称", isPresented: $editingNickname) {
-            TextField("给自己起个名字", text: $nicknameDraft)
-            Button("取消", role: .cancel) {}
-            Button("保存") {
-                settings.nickname = nicknameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                try? context.save()
+            .alert("昵称", isPresented: $editingNickname) {
+                TextField("给自己起个名字", text: $nicknameDraft)
+                Button("取消", role: .cancel) {}
+                Button("保存") {
+                    settings.nickname = nicknameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    try? context.save()
+                }
             }
+            #if DEBUG
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("mebottom") else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                proxy.scrollTo(Self.footerID, anchor: .bottom)
+            }
+            .navigationDestination(isPresented: $showingPrivacy) { PrivacyPage() }
+            .onAppear {
+                showingPrivacy = ProcessInfo.processInfo.arguments.contains("privacy")
+                let arguments = ProcessInfo.processInfo.arguments
+                if arguments.contains("leveltest") || arguments.contains("levelresult") { showingLevelTest = true }
+            }
+            #endif
         }
-        #if DEBUG
-        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("mebottom") ? .bottom : .top)
-        .navigationDestination(isPresented: $showingPrivacy) { PrivacyPage() }
-        .onAppear {
-            showingPrivacy = ProcessInfo.processInfo.arguments.contains("privacy")
-            let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("leveltest") || arguments.contains("levelresult") { showingLevelTest = true }
-        }
-        #endif
     }
 }
 
@@ -187,6 +196,12 @@ private struct LevelLine: View {
                     name(level)
                     test
                 }
+                // 字调得很大的时候：等级另起一行
+                VStack(alignment: .leading, spacing: 8) {
+                    label
+                    badge(level)
+                    test
+                }
             }
             ZStack {
                 StrokeLine().stroke(pickle.block, style: StrokeStyle(lineWidth: 7, lineCap: .round))
@@ -210,17 +225,28 @@ private struct LevelLine: View {
 
     private func name(_ level: CEFRLevel) -> some View {
         HStack(spacing: 18) {
-            Text("me.english", comment: "Me page: label before the level name, like 'My English  Intermediate'")
-                .foregroundStyle(pickle.ink)
-            Text(level.displayName)
-                .foregroundStyle(pickle.onAccent)
-                .marked(true, color: pickle.accent)
+            label
+            badge(level)
         }
-        .font(.title3.weight(.semibold))
-        .lineLimit(1)
         .fixedSize()
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var label: some View {
+        Text("me.english", comment: "Me page: label before the level name, like 'My English  Intermediate'")
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(pickle.ink)
+            .lineLimit(1)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func badge(_ level: CEFRLevel) -> some View {
+        Text(level.displayName)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(pickle.onAccent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .marked(true, color: pickle.accent)
     }
 
     private var test: some View {

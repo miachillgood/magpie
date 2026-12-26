@@ -122,8 +122,8 @@ struct RootTabView: View {
         case "recall": coordinator.startStudy(.today(extraNew: 0))
         case "word":
             // -screen word -openWord dozen：直接打开单词详情（录视频用）
-            if let i = arguments.firstIndex(of: "-openWord"), i + 1 < arguments.count,
-               let word = words.first(where: { $0.word == arguments[i + 1] }) {
+            let wanted = arguments.firstIndex(of: "-openWord").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil } ?? "sourdough"
+            if let word = words.first(where: { $0.word == wanted }) {
                 coordinator.selectedTab = .review
                 coordinator.openWordID = word.id
             }

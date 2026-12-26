@@ -111,7 +111,7 @@ struct PickleTitle: View {
     /// 手写体和斜体最后一个字母会伸出字框，后面垫一个小空格，免得被裁掉一点
     private var tail: AttributedString {
         var space = AttributedString("\u{00A0}")
-        space.font = .system(size: size * 0.4)
+        space.font = .system(size: size * min(typeScale, 1.5) * (typeScale > 1.2 ? 0.8 : 0.4))
         return space
     }
 }
