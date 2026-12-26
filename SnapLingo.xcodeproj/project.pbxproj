@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0B0A7C00000000000000000C /* MagpieWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0B0A7C000000000000000001 /* MagpieWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0C1D8E000000000000000001 /* PickleWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0C1D8E000000000000000002 /* PickleWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -22,6 +23,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0C1D8E000000000000000003 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0C1D8E000000000000000001 /* PickleWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -32,12 +44,35 @@
 			);
 			target = 0B0A7C000000000000000004 /* MagpieWatch */;
 		};
+		0C1D8E000000000000000006 /* Exceptions for "SnapLingo" folder in "PickleWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DesignSystem/Pickle/PickleDrawings.swift,
+				DesignSystem/Pickle/PicklePalette.swift,
+				DesignSystem/Pickle/PickleType.swift,
+				PickleArt.xcassets,
+				"Resources/PickleFonts/PickleHand-Regular.ttf",
+				"Resources/PickleFonts/PickleSerif-BoldItalic.ttf",
+				"Resources/PickleFonts/PickleSerif-Italic.ttf",
+				"Resources/PickleFonts/PickleSerif-Regular.ttf",
+			);
+			target = 0C1D8E000000000000000005 /* PickleWidgets */;
+		};
+		0C1D8E000000000000000007 /* Exceptions for "Shared" folder in "PickleWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Phrasing.swift,
+				WatchSync.swift,
+			);
+			target = 0C1D8E000000000000000005 /* PickleWidgets */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileReference section */
 		088184362F8C782400773489 /* SnapLingo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SnapLingo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1B2C3D4E5F600000000001 /* SnapLingoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SnapLingoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0B0A7C000000000000000001 /* MagpieWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagpieWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C1D8E000000000000000002 /* PickleWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PickleWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -45,6 +80,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				0B0A7C00000000000000000F /* Exceptions for "SnapLingo" folder in "MagpieWatch" target */,
+				0C1D8E000000000000000006 /* Exceptions for "SnapLingo" folder in "PickleWidgets" target */,
 			);
 			path = SnapLingo;
 			sourceTree = "<group>";
@@ -61,7 +97,20 @@
 		};
 		0B0A7C000000000000000003 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0C1D8E000000000000000007 /* Exceptions for "Shared" folder in "PickleWidgets" target */,
+			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		0C1D8E000000000000000008 /* PickleWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PickleWidgets;
+			sourceTree = "<group>";
+		};
+		0C1D8E000000000000000009 /* WidgetShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WidgetShared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -88,6 +137,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0C1D8E00000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -98,6 +154,8 @@
 				0A1B2C3D4E5F600000000002 /* SnapLingoTests */,
 				0B0A7C000000000000000002 /* MagpieWatch */,
 				0B0A7C000000000000000003 /* Shared */,
+				0C1D8E000000000000000008 /* PickleWidgets */,
+				0C1D8E000000000000000009 /* WidgetShared */,
 				088184372F8C782400773489 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -108,6 +166,7 @@
 				088184362F8C782400773489 /* SnapLingo.app */,
 				0A1B2C3D4E5F600000000001 /* SnapLingoTests.xctest */,
 				0B0A7C000000000000000001 /* MagpieWatch.app */,
+				0C1D8E000000000000000002 /* PickleWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -123,15 +182,18 @@
 				088184332F8C782400773489 /* Frameworks */,
 				088184342F8C782400773489 /* Resources */,
 				0B0A7C00000000000000000B /* Embed Watch Content */,
+				0C1D8E000000000000000003 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				0B0A7C00000000000000000E /* PBXTargetDependency */,
+				0C1D8E00000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				088184382F8C782400773489 /* SnapLingo */,
 				0B0A7C000000000000000003 /* Shared */,
+				0C1D8E000000000000000009 /* WidgetShared */,
 			);
 			name = SnapLingo;
 			packageProductDependencies = (
@@ -186,6 +248,29 @@
 			productReference = 0B0A7C000000000000000001 /* MagpieWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
+		0C1D8E000000000000000005 /* PickleWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C1D8E00000000000000000E /* Build configuration list for PBXNativeTarget "PickleWidgets" */;
+			buildPhases = (
+				0C1D8E00000000000000000C /* Sources */,
+				0C1D8E00000000000000000A /* Frameworks */,
+				0C1D8E00000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0C1D8E000000000000000008 /* PickleWidgets */,
+				0C1D8E000000000000000009 /* WidgetShared */,
+			);
+			name = PickleWidgets;
+			packageProductDependencies = (
+			);
+			productName = PickleWidgets;
+			productReference = 0C1D8E000000000000000002 /* PickleWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -204,6 +289,9 @@
 						TestTargetID = 088184352F8C782400773489;
 					};
 					0B0A7C000000000000000004 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					0C1D8E000000000000000005 = {
 						CreatedOnToolsVersion = 26.2;
 					};
 				};
@@ -231,6 +319,7 @@
 				088184352F8C782400773489 /* SnapLingo */,
 				0A1B2C3D4E5F600000000003 /* SnapLingoTests */,
 				0B0A7C000000000000000004 /* MagpieWatch */,
+				0C1D8E000000000000000005 /* PickleWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -251,6 +340,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0B0A7C000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C1D8E00000000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -281,6 +377,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0C1D8E00000000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */
@@ -298,6 +401,13 @@
 			remoteGlobalIDString = 0B0A7C000000000000000004;
 			remoteInfo = MagpieWatch;
 		};
+		0C1D8E000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0881842E2F8C782400773489 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0C1D8E000000000000000005;
+			remoteInfo = PickleWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXTargetDependency section */
@@ -310,6 +420,11 @@
 			isa = PBXTargetDependency;
 			target = 0B0A7C000000000000000004 /* MagpieWatch */;
 			targetProxy = 0B0A7C00000000000000000D /* PBXContainerItemProxy */;
+		};
+		0C1D8E00000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0C1D8E000000000000000005 /* PickleWidgets */;
+			targetProxy = 0C1D8E000000000000000004 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -449,7 +564,7 @@
 				INFOPLIST_FILE = Configuration/Info.plist;
 				CODE_SIGN_ENTITLEMENTS = SnapLingo/SnapLingo.entitlements;
 				DEVELOPMENT_LANGUAGE = en;
-				INFOPLIST_KEY_CFBundleDisplayName = Magpie;
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Magpie 需要使用相机拍下身边的英文场景，帮你从中挑选要学的单词。";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magpie 会记下你在哪个街区拍的照片，首页会提醒你在哪里碰到这些词。地点只存在手机上。";
@@ -457,7 +572,6 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "「说一说」在手机上把你说的话转成文字，用来查词和推荐单词。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -491,7 +605,7 @@
 				INFOPLIST_FILE = Configuration/Info.plist;
 				CODE_SIGN_ENTITLEMENTS = SnapLingo/SnapLingo.entitlements;
 				DEVELOPMENT_LANGUAGE = en;
-				INFOPLIST_KEY_CFBundleDisplayName = Magpie;
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Magpie 需要使用相机拍下身边的英文场景，帮你从中挑选要学的单词。";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Magpie 会记下你在哪个街区拍的照片，首页会提醒你在哪里碰到这些词。地点只存在手机上。";
@@ -499,7 +613,6 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "「说一说」在手机上把你说的话转成文字，用来查词和推荐单词。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -576,7 +689,7 @@
 				DEVELOPMENT_TEAM = RDM6CLF45F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Magpie;
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = name.Mia.SnapLingo;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -611,7 +724,7 @@
 				DEVELOPMENT_TEAM = RDM6CLF45F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Magpie;
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = name.Mia.SnapLingo;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -632,6 +745,66 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		0C1D8E00000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/PickleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RDM6CLF45F;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Configuration/PickleWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = name.Mia.SnapLingo.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0C1D8E000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/PickleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RDM6CLF45F;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Configuration/PickleWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pickle;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = name.Mia.SnapLingo.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -670,6 +843,15 @@
 			buildConfigurations = (
 				0B0A7C000000000000000009 /* Debug */,
 				0B0A7C00000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C1D8E00000000000000000E /* Build configuration list for PBXNativeTarget "PickleWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C1D8E00000000000000000F /* Debug */,
+				0C1D8E000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

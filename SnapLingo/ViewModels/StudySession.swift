@@ -74,6 +74,11 @@ final class StudySession {
     var current: Card? { position < queue.count ? queue[position] : nil }
     var isFinished: Bool { current == nil }
     var completedCount: Int { firstRatings.count }
+    /// 这一轮评过分的词，按出现顺序，不重复
+    var practisedWords: [VocabWord] {
+        var seen = Set<UUID>()
+        return queue.map(\.word).filter { firstRatings[$0.id] != nil && seen.insert($0.id).inserted }
+    }
     private(set) var recoveredIDs: Set<UUID> = []
     var isRetrying: Bool { (current?.attempt ?? 0) > 0 }
     var retriesRemaining: Int { isRetrying ? queue.count - position : 0 }

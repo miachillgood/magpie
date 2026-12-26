@@ -88,19 +88,3 @@ struct RecordDetailView: View {
         }
     }
 }
-
-struct ExpressionEntry: View {
-    var body: some View {
-        NavigationLink { SayItView() } label: {
-            HStack {
-                Image(systemName: "mic")
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("这个怎么说？").font(.headline)
-                    Text("说一说，或打字描述").font(.caption).foregroundStyle(Theme.homeMuted)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-            }.padding(16).foregroundStyle(Theme.homeInk).background(Theme.card, in: .rect(cornerRadius: 18))
-        }.buttonStyle(.plain)
-    }
-}

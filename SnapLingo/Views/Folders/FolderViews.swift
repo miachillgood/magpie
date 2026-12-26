@@ -12,14 +12,9 @@ import SwiftData
 // MARK: - 颜色
 
 enum CollectionStyle {
-        /// 和米色底同一色系的浅杏色，换任何主题都不冲突
-    static let warmTile = Color(light: UIColor(hex: 0xF6E9D6), dark: UIColor(hex: 0x3A3127))
-
-    /// 格子交替：主题色淡色 / 浅杏色
-    static func tile(_ index: Int, theme: HomeTheme) -> Color {
-        index.isMultiple(of: 2) ? theme.tint : warmTile
-    }
-    static let selected = Color(light: UIColor(hex: 0xF6E3A8), dark: UIColor(hex: 0x5A4A1E))
+    /// 格子的底：比页面再浅一点的卡片色，全部一样，图标自己会说话
+    static func tile(_ index: Int, theme: HomeTheme) -> Color { theme.colors.card }
+    static var selected: Color { PicklePalette.following(.block) }
 }
 
 extension SceneType {
@@ -35,7 +30,7 @@ extension SceneType {
 
 /// 一个格子：先放自己建的文件夹，再放有词的自动分类，最后一格是「＋ 新建」
 struct CollectionGrid: View {
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
     var folders: [WordFolder]
     var categories: [(scene: SceneType, count: Int)]
     var sidePadding: CGFloat
@@ -67,23 +62,10 @@ struct CollectionGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("我的词夹")
-                    .font(.headline.weight(.heavy))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                NavigationLink(value: ReviewRoute.library(.all)) {
-                    HStack(spacing: 4) {
-                        Text("管理")
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.homeMuted)
-                }
-                .buttonStyle(.plain)
-            }
-            .foregroundStyle(Theme.homeInk)
+            PickleRowTitle(
+                text: String(localized: "review.folders", defaultValue: "我的**词夹**", comment: "Section title on the Review tab: folders and categories of words. The part inside ** ** is italic"),
+                arrow: false
+            )
             .padding(.horizontal, sidePadding)
 
             LazyVGrid(columns: columns, spacing: 10) {
@@ -220,7 +202,7 @@ private struct CategoryTile: View {
 // MARK: - 拍完照：改分类
 
 struct CategoryPickerSheet: View {
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
     @Binding var selection: SceneType
     @Environment(\.dismiss) private var dismiss
 
@@ -345,7 +327,6 @@ struct FolderEditorView: View {
                         IconImage(name: icon, size: 54)
                             .frame(width: 80, height: 80)
                             .background(Theme.card, in: .rect(cornerRadius: 22, style: .continuous))
-                            .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
                             .contentTransition(.opacity)
                         TextField("文件夹名字", text: $name)
                             .font(.title3.weight(.heavy))
@@ -586,7 +567,6 @@ struct CollectionWordsView: View {
             IconImage(name: iconName, size: 64)
                 .frame(width: 96, height: 96)
                 .background(Theme.card, in: .rect(cornerRadius: 28, style: .continuous))
-                .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
             Text(title)
                 .font(.system(size: 26, weight: .heavy))
                 .multilineTextAlignment(.center)
@@ -748,7 +728,7 @@ struct CollectionWordsView: View {
 // MARK: - 选目标：移到 / 复制到哪里
 
 struct MoveTargetSheet: View {
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
     enum Mode: String, Identifiable {
         case move, copy
         var id: String { rawValue }

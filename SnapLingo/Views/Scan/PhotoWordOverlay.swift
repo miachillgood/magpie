@@ -10,11 +10,11 @@ import UIKit
 enum TokenHighlight: Equatable {
     /// 不显示，但可以点
     case none
-    /// 候选词（虚线框）
+    /// 候选词（下面划一道）
     case candidate
-    /// 已选中（品牌色填充）
+    /// 已选中（圈起来）
     case selected
-    /// 已在词库（绿色描边）
+    /// 已在词库（白线）
     case saved
 }
 
@@ -55,27 +55,37 @@ struct PhotoWordOverlay: View {
     }
 }
 
+/// 选中的词用笔圈起来；挑出来还没选的在下面划一道；已经在词库里的划一道白线
 private struct TokenBox: View {
     var style: TokenHighlight
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
-        switch style {
-        case .none:
-            shape.fill(Color.white.opacity(0.001))
-        case .candidate:
-            shape
-                .fill(Color.white.opacity(0.12))
-                .overlay(shape.strokeBorder(Color.white.opacity(0.95), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])))
-                .shadow(color: .black.opacity(0.35), radius: 1)
-        case .selected:
-            shape
-                .fill(Theme.brand.opacity(0.35))
-                .overlay(shape.strokeBorder(Theme.brand, lineWidth: 2))
-        case .saved:
-            shape
-                .fill(Theme.success.opacity(0.2))
-                .overlay(shape.strokeBorder(Theme.success, lineWidth: 1.5))
-        }
+        Color.white.opacity(0.001)
+            .overlay(alignment: .bottom) {
+                switch style {
+                case .candidate: underline(pickle.accent)
+                case .saved: underline(.white)
+                case .none, .selected: EmptyView()
+                }
+            }
+            .overlay {
+                if style == .selected {
+                    WordRing(lineWidth: 2.6, onPhoto: true)
+                        .padding(.horizontal, -9)
+                        .padding(.vertical, -7)
+                        .shadow(color: .black.opacity(0.25), radius: 1)
+                }
+            }
+            .contentShape(.rect)
+    }
+
+    private func underline(_ color: Color) -> some View {
+        Capsule()
+            .fill(color)
+            .frame(height: 3)
+            .rotationEffect(.degrees(-1))
+            .offset(y: 3)
+            .shadow(color: .black.opacity(0.35), radius: 1)
     }
 }

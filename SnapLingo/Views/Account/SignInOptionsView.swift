@@ -26,21 +26,7 @@ struct SignInOptionsView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 0) {
-                    MagpieLogo(size: compact ? 60 : 84)
-                        .overlay(alignment: .topTrailing) {
-                            HStack(alignment: .top, spacing: 0) {
-                                SparkleLines()
-                                    .stroke(Theme.sparkle, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                    .frame(width: 26, height: 26)
-                                Text(verbatim: "Hi!")
-                                    .font(.handwriting(28))
-                                    .foregroundStyle(Theme.homeInk)
-                                    .rotationEffect(.degrees(-8))
-                                    .offset(y: 8)
-                            }
-                            .offset(x: 62, y: -12)
-                            .accessibilityHidden(true)
-                        }
+                    PickleLogo(size: compact ? 44 : 56)
                         .padding(.top, compact ? 12 : 28)
 
                     Text("登录后，单词不会丢")

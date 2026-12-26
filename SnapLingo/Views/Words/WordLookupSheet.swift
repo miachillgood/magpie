@@ -170,7 +170,7 @@ struct WordLookupSheet: View {
                 .padding(.top, 4)
             }
             if !explanation.sceneNote.isEmpty {
-                Text(verbatim: "💡 \(explanation.sceneNote)")
+                Text(verbatim: explanation.sceneNote)
                     .font(.subheadline)
                     .foregroundStyle(Theme.homeInk.opacity(0.8))
                     .padding(.top, 4)

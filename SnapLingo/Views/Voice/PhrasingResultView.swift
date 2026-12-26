@@ -86,7 +86,7 @@ private struct PhrasingCard: View {
                         .padding(.vertical, 3)
                         .background(toneColor, in: .capsule)
                     Text(verbatim: phrasing.text)
-                        .font(.system(.title3, design: .serif, weight: .semibold))
+                        .font(.wordBody)
                         .foregroundStyle(Theme.homeInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
@@ -100,7 +100,7 @@ private struct PhrasingCard: View {
                 SpeakButton(text: phrasing.text, size: 40)
             }
             if !phrasing.note.isEmpty {
-                Text(verbatim: "💡 \(phrasing.note)")
+                Text(verbatim: phrasing.note)
                     .font(.footnote)
                     .foregroundStyle(Theme.homeInk.opacity(0.8))
             }

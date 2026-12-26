@@ -67,25 +67,14 @@ struct LevelResultView: View {
         reduceMotion ? nil : animation.delay(delay)
     }
 
-    // MARK: - 喜鹊 + 等级
+    // MARK: - 袋子 + 等级
 
     private func hero(compact: Bool, birdHeight: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Image("MagpieMascot")
-                .resizable()
-                .scaledToFit()
-                .frame(height: birdHeight)
-                .offset(x: -14)
-                .scaleEffect(appeared ? 1 : 0.6, anchor: .bottom)
-                .opacity(appeared ? 1 : 0)
-                .animation(motion(.spring(response: 0.6, dampingFraction: 0.62), delay: 0.05), value: appeared)
+            SlipsBag(words: ["small", "go far", "steps"], out: appeared)
+                .frame(height: birdHeight * 1.12)
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .topTrailing) {
-                    SmallStepsNote(revealed: appeared, reduceMotion: reduceMotion)
-                        .offset(x: -6, y: compact ? -8 : -4)
-                }
                 .padding(.top, compact ? 4 : 14)
-                .accessibilityHidden(true)
 
             Text(level.displayName)
                 .font(.system(size: compact ? 40 : 46, weight: .heavy))
@@ -192,9 +181,9 @@ enum LevelBand: CaseIterable {
 
     var subtitle: String {
         switch self {
-        case .everyday: String(localized: "Magpie 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。")
-        case .practical: String(localized: "日常英语你已经没问题了。Magpie 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。")
-        case .advanced: String(localized: "你的英语已经很好了。Magpie 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。")
+        case .everyday: String(localized: "Pickle 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。")
+        case .practical: String(localized: "日常英语你已经没问题了。Pickle 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。")
+        case .advanced: String(localized: "你的英语已经很好了。Pickle 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。")
         }
     }
 
@@ -359,42 +348,6 @@ private struct PageDots: View {
         }
         .animation(.smooth, value: selection)
         .accessibilityHidden(true)
-    }
-}
-
-/// 右上角的手写小字，三行错开，下面一道笔画
-private struct SmallStepsNote: View {
-    var revealed: Bool
-    var reduceMotion: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: -6) {
-            Text(verbatim: "Small")
-            Text(verbatim: "steps").padding(.leading, 10)
-            Text(verbatim: "go far").padding(.leading, 22)
-            PenStroke()
-                .trim(from: 0, to: revealed ? 1 : 0)
-                .stroke(Theme.homeInk.opacity(0.8), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                .frame(width: 58, height: 8)
-                .padding(.leading, 34)
-                .padding(.top, 6)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(1.15), value: revealed)
-        }
-        .font(.handwriting(21))
-        .foregroundStyle(Theme.homeInk.opacity(0.8))
-        .rotationEffect(.degrees(-14))
-        .opacity(revealed ? 1 : 0)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.5).delay(0.9), value: revealed)
-    }
-}
-
-/// 稍微往上翘的一笔
-private struct PenStroke: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.maxY))
-        return path
     }
 }
 

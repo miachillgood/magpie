@@ -1,6 +1,3522 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+      "sayit.title": {
+        "comment": "Entry on the home page to ask how to say something in English. The part inside ** ** is handwritten",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这个**怎么说？**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "How do I **say it?**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這個**怎麼說？**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "これ、**どう言う？**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이거 **뭐라고 해요?**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Cómo **lo digo?**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Como **se diz?**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "%lld 个地点": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 个地点"
+            }
+          },
+          "en": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld place"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld places"
+                  }
+                }
+              }
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 個地點"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lldか所"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "장소 %lld곳"
+            }
+          },
+          "es": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld lugar"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld lugares"
+                  }
+                }
+              }
+            }
+          },
+          "pt-BR": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld lugar"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld lugares"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "%lld 张照片": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 张照片"
+            }
+          },
+          "en": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld photo"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld photos"
+                  }
+                }
+              }
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 張照片"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真%lld枚"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진 %lld장"
+            }
+          },
+          "es": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld foto"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld fotos"
+                  }
+                }
+              }
+            }
+          },
+          "pt-BR": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld foto"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld fotos"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "这**周**": {
+        "comment": "Section title: this week. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这**周**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "This **week**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這**週**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今**週**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이번 **주**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Esta **semana**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Esta **semana**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "上**周**": {
+        "comment": "Section title: last week. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "上**周**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Last **week**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "上**週**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先**週**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "지난 **주**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La semana **pasada**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Semana **passada**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "学这 %lld 个词": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "学这 %lld 个词"
+            }
+          },
+          "en": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Study this word"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Study these %lld"
+                  }
+                }
+              }
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "學這 %lld 個詞"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この%lld語を学ぶ"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이 단어 %lld개 배우기"
+            }
+          },
+          "es": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Aprender esta palabra"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Aprender estas %lld"
+                  }
+                }
+              }
+            }
+          },
+          "pt-BR": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Aprender esta palavra"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "Aprender estas %lld"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "%lld **个小发现**": {
+        "comment": "Title of the weekly page: number of words picked up this week. The part inside ** ** is italic, e.g. 32 **little finds.**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld **个小发现**"
+            }
+          },
+          "en": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **little find.**"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **little finds.**"
+                  }
+                }
+              }
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld **個小發現**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lldの**小さな発見**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "작은 발견 **%lld개**"
+            }
+          },
+          "es": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **pequeño hallazgo.**"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **pequeños hallazgos.**"
+                  }
+                }
+              }
+            }
+          },
+          "pt-BR": {
+            "variations": {
+              "plural": {
+                "one": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **pequeno achado.**"
+                  }
+                },
+                "other": {
+                  "stringUnit": {
+                    "state": "translated",
+                    "value": "%lld **pequenos achados.**"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "复习%@": {
+        "comment": "Button: review the words of that weekday, e.g. Review Friday",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "复习%@"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Review %@"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "複習%@"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@を復習"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ 복습하기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Repasar el %@"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Revisar %@"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "%@ 和另外 %lld 个": {
+        "comment": "After two example words: and N more, e.g. aioli, glaze and 4 more",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ 和另外 %lld 个"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ and %lld more"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ 和另外 %lld 個"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ ほか%lld語"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ 외 %lld개"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ y %lld más"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ e mais %lld"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "今天我**捡到了**": {
+        "comment": "Home title when photos were taken today. The part inside ** ** is handwritten, keep it short: Today I **picked up**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天我**捡到了**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Today I **picked up**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天我**撿到了**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日**ひろった言葉**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘 **주운 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Hoy **encontré**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Hoje eu **achei**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "%@我**捡到了**": {
+        "comment": "Home title for the last day with photos. The argument is Yesterday or a weekday: Yesterday I **picked up**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@我**捡到了**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ I **picked up**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@我**撿到了**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@に**ひろった言葉**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@에 **주운 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ **encontré**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@ eu **achei**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "上次我**捡到了**": {
+        "comment": "Home title when the last photo is over a week old: Last time I **picked up**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "上次我**捡到了**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Last time I **picked up**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "上次我**撿到了**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "前回**ひろった言葉**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "지난번에 **주운 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La última vez **encontré**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Da última vez eu **achei**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "去捡**一个词**": {
+        "comment": "Home title before the first photo: Pick up **a word**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去捡**一个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pick up **a word**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去撿**一個詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "言葉を**ひろおう**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "단어 **주우러 가기**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Encuentra **una palabra**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Encontre **uma palavra**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "或者试试示例": {
+        "comment": "Small text next to the camera button on an empty home page; sample scenes are listed above it",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "或者试试示例"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "or try a sample"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "或者試試示例"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "またはサンプルで"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "또는 예시로 해보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "o prueba un ejemplo"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ou teste um exemplo"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "这周还没有捡到词，出去逛逛？": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这周还没有捡到词，出去逛逛？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No words yet this week. Go for a walk?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這週還沒有撿到詞，出去逛逛？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今週はまだ言葉がありません。出かけてみませんか？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이번 주엔 아직 단어가 없어요. 산책해 볼까요?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Aún no hay palabras esta semana. ¿Sales a dar una vuelta?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ainda sem palavras esta semana. Que tal dar uma volta?"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "给你**一个词**": {
+        "comment": "Title of a review card. The part inside ** ** is italic: A word **for you.**",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "给你**一个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "A word **for you.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "給你**一個詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "あなたへの**ひとこと**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "당신을 위한 **단어 하나**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Una palabra **para ti.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Uma palavra **para você.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "再问一个": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "再问一个"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ask another"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "再問一個"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "もう一つ聞く"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "하나 더 물어보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Otra pregunta"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Perguntar outra"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "还可以这样说": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "还可以这样说"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "You can also say"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "還可以這樣說"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "こんな言い方も"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이렇게도 말해요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "También puedes decir"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Você também pode dizer"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "收下这句": {
+        "comment": "Button: save the suggested English phrase to the library",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "收下这句"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Save phrase"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "收下這句"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "このフレーズを保存"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이 표현 저장"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Guardar frase"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Salvar frase"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "看这一天的全部照片": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "看这一天的全部照片"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "See all photos from this day"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "看這一天的全部照片"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この日の写真をすべて見る"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이날 사진 모두 보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ver todas las fotos de este día"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ver todas as fotos deste dia"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "朗读": {
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "朗读"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Read aloud"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "朗讀"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "読み上げる"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "읽어주기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Leer en voz alta"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ler em voz alta"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "welcome.title": {
+        "comment": "Tagline on the first welcome page. The part inside ** ** is handwritten",
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "走到哪，**捡到哪**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pick up words **as you go**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "走到哪，**撿到哪**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "歩きながら、**ことば拾い**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "걷다가 **단어 줍기**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Recoge palabras **al paso**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Colha palavras **no caminho**"
+            }
+          }
+        }
+      },
+      "language.title": {
+        "comment": "Title of the native language page, like \"I speak English\"; the argument is a language name in that language. The part inside ** ** is handwritten",
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我说**%@**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "I speak **%@**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我說**%@**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "話すことばは**%@**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "제 언어는 **%@**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Hablo **%@**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Eu falo **%@**"
+            }
+          }
+        }
+      },
+      "language.note": {
+        "comment": "Small note under the \"I speak ...\" title on a welcome page",
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "会用这种语言给你解释单词。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "We’ll explain words in this language."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "會用這種語言給你解釋單字。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "この言語で単語を説明します。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이 언어로 단어를 설명해 드려요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Te explicaremos las palabras en este idioma."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Vamos explicar as palavras neste idioma."
+            }
+          }
+        }
+      },
+      "colour.title": {
+        "comment": "Title of the theme color page in the welcome flow. The part inside ** ** is handwritten",
+        "extractionState": "manual",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "挑一个**颜色**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pick **a color**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "挑一個**顏色**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "色を**えらぶ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "색을 **골라요**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Elige **un color**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Escolha **uma cor**"
+            }
+          }
+        }
+      },
+      "review.title.empty": {
+        "comment": "Review tab title before any word is saved. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先从**一张照片**开始"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Start with **one photo.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先從**一張照片**開始"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "まずは**写真を一枚**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**사진 한 장**부터"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Empieza con **una foto.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Comece com **uma foto.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.title.one": {
+        "comment": "Review tab title when exactly one word is due today. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天有**一个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "One word **for today.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天有**一個詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日は**1語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘은 **한 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Una palabra **para hoy.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Uma palavra **para hoje.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.title.many": {
+        "comment": "Review tab title: how many words are due today, like \"8 words for today.\". The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天有**%lld 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld words **for today.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天有**%lld 個詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日は**%lld語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘은 **단어 %lld개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld palabras **para hoy.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld palavras **para hoje.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.title.done": {
+        "comment": "Title when today's words are all studied. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天**学完了**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "All done **for today.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天**學完了**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日は**おしまい**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘은 **끝!**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Todo listo **por hoy.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tudo pronto **por hoje.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.title.none": {
+        "comment": "Review tab title when nothing is due today. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天**不用复习**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nothing due **today.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天**不用複習**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日は**復習なし**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘은 **복습 없음**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nada pendiente **hoy.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Nada para **hoje.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.summary.new": {
+        "comment": "Review tab, one line under the drawing: number of new words left today",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 个新词"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld new"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 個新詞"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "新しい単語 %lld"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "새 단어 %lld개"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld nuevas"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld novas"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.summary.due": {
+        "comment": "Review tab, one line under the drawing: number of words to go over again today",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 个要复习"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld to go over"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 個要複習"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "復習 %lld"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "복습 %lld개"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld por repasar"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld para revisar"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.minutes %lld": {
+        "comment": "Next to the start button: about how many minutes today's review takes",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "约 %lld 分钟"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "About %lld min"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "約 %lld 分鐘"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "約%lld分"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "약 %lld분"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Unos %lld min"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Cerca de %lld min"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.tricky": {
+        "comment": "Section title on the Review tab: words the user keeps getting wrong. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "老是**记不住的**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tricky **ones**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "老是**記不住的**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "なかなか**覚えられない**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "자꾸 **까먹는 단어**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las **difíciles**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "As **difíceis**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.folders": {
+        "comment": "Section title on the Review tab: folders and categories of words. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的**词夹**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "My **folders**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "我的**詞夾**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "わたしの**フォルダ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "내 **폴더**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Mis **carpetas**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Minhas **pastas**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.all": {
+        "comment": "Row that opens the word library, like \"All 40 words\". The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "全部**%lld 个词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "All **%lld words**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "全部**%lld 個詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ぜんぶで**%lld語**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "전체 **단어 %lld개**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las **%lld palabras**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Todas as **%lld palavras**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "review.mastered": {
+        "comment": "Small note on the row that opens the word library: how many words are mastered",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 个已掌握"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld mastered"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 個已掌握"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld 習得"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld개 익힘"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld dominadas"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld dominadas"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "更多": {
+        "comment": "Toolbar menu on the Review tab with less common actions",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "更多"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "More"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "更多"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "その他"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "더 보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Más"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Mais"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "complete.title.one": {
+        "comment": "Title of the page after a study round of exactly one word. The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**一个词**，收好了"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "One word, **in the bag.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**一個詞**，收好了"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "1語、**袋の中へ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "한 단어, **가방에 쏙**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Una palabra, **a la bolsa.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Uma palavra, **na sacola.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "complete.title.many": {
+        "comment": "Title of the page after a study round, like \"8 words, in the bag.\". The part inside ** ** is italic",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld 个词**，收好了"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld words, **in the bag.**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**%lld 個詞**，收好了"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld語、**袋の中へ**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "단어 %lld개, **가방에 쏙**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld palabras, **a la bolsa.**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld palavras, **na sacola.**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "怎么说？": {
+        "comment": "Name of the shortcut, control and widget action that opens the How do I say it page",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "怎么说？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "How do I say it?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "怎麼說？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "なんて言う？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "뭐라고 해요?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Cómo se dice?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Como se diz?"
+            }
+          }
+        }
+      },
+      "直接打开「怎么说」，说出你想表达的意思。": {
+        "comment": "Shortcut description",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "直接打开「怎么说」，说出你想表达的意思。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Opens “How do I say it?” so you can say what you mean."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "直接打開「怎麼說」，說出你想表達的意思。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "「なんて言う？」を開いて、言いたいことを話します。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "‘뭐라고 해요?’를 열고 하고 싶은 말을 하세요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Abre «¿Cómo se dice?» para que digas lo que quieres expresar."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Abre “Como se diz?” para você dizer o que quer expressar."
+            }
+          }
+        }
+      },
+      "捡一个词": {
+        "comment": "Name of the control that opens the camera to pick up a word",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "捡一个词"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pick up a word"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "撿一個詞"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "単語をひろう"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "단어 줍기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Recoger una palabra"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pegar uma palavra"
+            }
+          }
+        }
+      },
+      "打开相机，拍下身边的英文。": {
+        "comment": "Description of the camera control",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "打开相机，拍下身边的英文。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Opens the camera to snap the English around you."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "打開相機，拍下身邊的英文。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "カメラを開いて、身のまわりの英語を撮ります。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "카메라를 열어 주변의 영어를 찍어요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Abre la cámara para fotografiar el inglés que te rodea."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Abre a câmera para fotografar o inglês ao seu redor."
+            }
+          }
+        }
+      },
+      "看意思": {
+        "comment": "Review widget button: show the meaning",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "看意思"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Show meaning"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "看意思"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "意味を見る"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "뜻 보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ver significado"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Ver significado"
+            }
+          }
+        }
+      },
+      "忘了 / 记得": {
+        "comment": "Name of the widget action that records whether a word was remembered",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "忘了 / 记得"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Forgot / Got it"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "忘了 / 記得"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "忘れた / 覚えてた"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "잊음 / 기억남"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No / Sí"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Esqueci / Lembrei"
+            }
+          }
+        }
+      },
+      "记得": {
+        "comment": "Review widget button: I remember this word",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "记得"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Got it"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "記得"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "覚えてた"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "기억남"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "La sé"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Lembrei"
+            }
+          }
+        }
+      },
+      "去捡一个词": {
+        "comment": "Widget before any word has been saved",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去捡一个词"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pick up a word"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去撿一個詞"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "単語をひろおう"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "단어를 주워 봐요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Recoge una palabra"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pegue uma palavra"
+            }
+          }
+        }
+      },
+      "还剩 %lld 个": {
+        "comment": "Review widget: how many words are left today",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "还剩 %lld 个"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld left"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "還剩 %lld 個"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "あと%lld語"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld개 남음"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Quedan %lld"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Faltam %lld"
+            }
+          }
+        }
+      },
+      "今天学完了": {
+        "comment": "Review widget when nothing is left to study today",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天学完了"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "All done for today"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天學完了"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日はおしまい"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘은 끝!"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Todo listo por hoy"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tudo pronto por hoje"
+            }
+          }
+        }
+      },
+      "单词": {
+        "comment": "Parameter name: a word",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "单词"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Word"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "單字"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "単語"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "단어"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Palabra"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Palavra"
+            }
+          }
+        }
+      },
+      "点照片上的词，把它圈起来": {
+        "comment": "Hint under the photo on the word picking page: tapping a word on the photo circles it with a pen and adds it",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "点照片上的词，把它圈起来"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tap a word in the photo to circle it"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "點照片上的詞，把它圈起來"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "写真の単語をタップして、まるで囲もう"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "사진 속 단어를 눌러 동그라미를 치세요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Toca una palabra de la foto para rodearla"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Toque em uma palavra da foto para circular"
+            }
+          }
+        }
+      },
+      "%@。你可以直接点照片上的词来添加。": {
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@. You can still tap words on the photo to add them."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@. Puedes tocar las palabras de la foto para agregarlas."
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@。写真の単語をタップして直接追加できます。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@. 사진 속 단어를 직접 눌러서 추가할 수 있어요."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@. Você pode tocar nas palavras da foto para adicioná-las."
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@。你可以直接点照片上的词来添加。"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%@。你可以直接點照片上的單字來新增。"
+            }
+          }
+        }
+      },
+      "解释生成失败": {
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Couldn't write the explanation"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "No se pudo generar la explicación"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "解説を作成できませんでした"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "설명을 만들지 못했어요"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Não deu para gerar a explicação"
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "解释生成失败"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "解釋產生失敗"
+            }
+          }
+        }
+      },
+      "一个都不认识也没关系": {
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "It's fine if you don't know any"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Si no conoces ninguna, no pasa nada"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ひとつもわからなくても大丈夫"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "하나도 몰라도 괜찮아요"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tudo bem não conhecer nenhuma"
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "一个都不认识也没关系"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "一個都不認識也沒關係"
+            }
+          }
+        }
+      },
+      "circle.title.first": {
+        "comment": "First line of the title \"Circle what / you don't know\" on a welcome page",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "圈出你"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Circle what"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "圈出你"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "知らない単語を"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "모르는 단어에"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Rodea lo que"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Circule o que"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "circle.title.second": {
+        "comment": "Second line of the title \"Circle what / you don't know\" on a welcome page. Handwritten, keep the ** **",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**不认识的词**"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**you don’t know**"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**不認識的詞**"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**まるで囲もう**"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**동그라미!**"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**no conoces**"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "**você não sabe**"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "circle.save.one": {
+        "comment": "Button on the welcome page: put the circled word in the bag",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "收进袋子"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Put it in the bag"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "收進袋子"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "袋に入れる"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "가방에 넣기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "A la bolsa"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pôr na sacola"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "circle.save.many": {
+        "comment": "Button on the welcome page: put the N circled words in the bag",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "把 %lld 个收进袋子"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Put %lld in the bag"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "把 %lld 個收進袋子"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld語を袋に入れる"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld개를 가방에 넣기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "%lld a la bolsa"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pôr %lld na sacola"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "circle.done": {
+        "comment": "Text after the user circled their first words on a welcome page",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "就这么简单。下次看到路牌、菜单、标签，拍下来就行。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "That’s all there is to it. Next time you see a sign, a menu or a label, snap it."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "就這麼簡單。下次看到路牌、菜單、標籤，拍下來就行。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "使い方はこれだけ。看板やメニュー、ラベルを見かけたら、写真を撮ってみてください。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이게 전부예요. 다음에 표지판, 메뉴, 라벨을 보면 찍어 보세요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Así de fácil. La próxima vez que veas un cartel, un menú o una etiqueta, hazle una foto."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "É só isso. Da próxima vez que vir uma placa, um cardápio ou um rótulo, fotografe."
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "circle.camera": {
+        "comment": "Last page of the welcome flow: open the camera to take the first photo",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去拍第一张"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Snap my first photo"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "去拍第一張"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "最初の一枚を撮る"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "첫 사진 찍기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Hacer mi primera foto"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tirar minha primeira foto"
+            }
+          }
+        },
+        "extractionState": "manual"
+      },
+      "这些我都认识": {
+        "comment": "Text button on the welcome page where the user circles unknown words: I know all of these words",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这些我都认识"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "I know them all"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這些我都認識"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ぜんぶ知ってる"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "다 아는 단어예요"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Las conozco todas"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Conheço todas"
+            }
+          }
+        }
+      },
+      "先看看": {
+        "comment": "Last page of the welcome flow: look around the app first instead of taking a photo",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先看看"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Look around first"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先看看"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "先にアプリを見る"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "먼저 둘러보기"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Primero echar un vistazo"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Dar uma olhada antes"
+            }
+          }
+        }
+      },
+      "发酵过的": {
+        "comment": "Meaning of the sample word 'leavened'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "发酵过的"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "made with yeast so it rises"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "發酵過的"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "発酵させた"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "발효시킨"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "fermentado con levadura"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "fermentado"
+            }
+          }
+        }
+      },
+      "这个面包是发酵过的吗？": {
+        "comment": "Translation of 'Is this bread leavened?'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "这个面包是发酵过的吗？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Is this bread leavened?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "這個麵包是發酵過的嗎？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "このパンは発酵させていますか？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "이 빵은 발효한 건가요?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Este pan lleva levadura?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Este pão é fermentado?"
+            }
+          }
+        }
+      },
+      "咸味的": {
+        "comment": "Meaning of the sample word 'savoury'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "咸味的"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "salty, not sweet"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "鹹味的"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "甘くない、塩味の"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "짭짤한"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "salado, no dulce"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "salgado, não doce"
+            }
+          }
+        }
+      },
+      "有咸的吗？": {
+        "comment": "Translation of 'Do you have anything savoury?'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "有咸的吗？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Do you have anything savoury?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "有鹹的嗎？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "甘くないものはありますか？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "짭짤한 거 있나요?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Tienes algo salado?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Tem alguma coisa salgada?"
+            }
+          }
+        }
+      },
+      "当季的": {
+        "comment": "Meaning of the sample word 'seasonal'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "当季的"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "made with what's in season"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "當季的"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "季節限定の"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "제철의"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "de temporada"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "da estação"
+            }
+          }
+        }
+      },
+      "今天的当季玛芬是什么口味？": {
+        "comment": "Translation of 'What's the seasonal muffin today?'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天的当季玛芬是什么口味？"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "What's the seasonal muffin today?"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今天的當季瑪芬是什麼口味？"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "今日の季節のマフィンは何ですか？"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "오늘 시즌 머핀은 뭐예요?"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "¿Cuál es el muffin de temporada de hoy?"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Qual é o muffin da estação hoje?"
+            }
+          }
+        }
+      },
+      "蓝莓": {
+        "comment": "Meaning of the sample word 'blueberry'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "蓝莓"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "a small dark blue berry"
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "藍莓"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ブルーベリー"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "블루베리"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "arándano"
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "mirtilo"
+            }
+          }
+        }
+      },
+      "请给我一个蓝莓玛芬。": {
+        "comment": "Translation of 'One blueberry muffin, please.'",
+        "localizations": {
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "请给我一个蓝莓玛芬。"
+            }
+          },
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "One blueberry muffin, please."
+            }
+          },
+          "zh-Hant": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "請給我一個藍莓瑪芬。"
+            }
+          },
+          "ja": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "ブルーベリーマフィンを一つください。"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "블루베리 머핀 하나 주세요."
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Un muffin de arándanos, por favor."
+            }
+          },
+          "pt-BR": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Um muffin de mirtilo, por favor."
+            }
+          }
+        }
+      },
       "HTTPS 服务地址": {
         "extractionState": "manual",
         "localizations": {
@@ -1787,49 +5303,49 @@
           }
         }
       },
-      "请在 Apple Watch 上安装 Magpie": {
+      "请在 Apple Watch 上安装 Pickle": {
         "extractionState": "manual",
         "localizations": {
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "请在 Apple Watch 上安装 Magpie"
+              "value": "请在 Apple Watch 上安装 Pickle"
             }
           },
           "en": {
             "stringUnit": {
               "state": "translated",
-              "value": "Install Magpie on your Apple Watch"
+              "value": "Install Pickle on your Apple Watch"
             }
           },
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "請在 Apple Watch 上安裝 Magpie"
+              "value": "請在 Apple Watch 上安裝 Pickle"
             }
           },
           "ja": {
             "stringUnit": {
               "state": "translated",
-              "value": "Apple Watch に Magpie をインストールしてください"
+              "value": "Apple Watch に Pickle をインストールしてください"
             }
           },
           "ko": {
             "stringUnit": {
               "state": "translated",
-              "value": "Apple Watch에 Magpie를 설치하세요"
+              "value": "Apple Watch에 Pickle을 설치하세요"
             }
           },
           "es": {
             "stringUnit": {
               "state": "translated",
-              "value": "Instala Magpie en el Apple Watch"
+              "value": "Instala Pickle en el Apple Watch"
             }
           },
           "pt-BR": {
             "stringUnit": {
               "state": "translated",
-              "value": "Instale o Magpie no Apple Watch"
+              "value": "Instale o Pickle no Apple Watch"
             }
           }
         }
@@ -2163,49 +5679,49 @@
           }
         }
       },
-      "这个词集版本暂不支持，请更新 Magpie。": {
+      "这个词集版本暂不支持，请更新 Pickle。": {
         "extractionState": "manual",
         "localizations": {
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "这个词集版本暂不支持，请更新 Magpie。"
+              "value": "这个词集版本暂不支持，请更新 Pickle。"
             }
           },
           "en": {
             "stringUnit": {
               "state": "translated",
-              "value": "Update Magpie to open this version."
+              "value": "Update Pickle to open this version."
             }
           },
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "此版本需要更新 Magpie。"
+              "value": "此版本需要更新 Pickle。"
             }
           },
           "ja": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie を更新してください。"
+              "value": "Pickle を更新してください。"
             }
           },
           "ko": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie를 업데이트하세요."
+              "value": "Pickle을 업데이트하세요."
             }
           },
           "es": {
             "stringUnit": {
               "state": "translated",
-              "value": "Actualiza Magpie para abrir esta versión."
+              "value": "Actualiza Pickle para abrir esta versión."
             }
           },
           "pt-BR": {
             "stringUnit": {
               "state": "translated",
-              "value": "Atualize o Magpie para abrir esta versão."
+              "value": "Atualize o Pickle para abrir esta versão."
             }
           }
         }
@@ -2727,49 +6243,49 @@
           }
         }
       },
-      "Magpie 入门精选": {
+      "Pickle 入门精选": {
         "extractionState": "manual",
         "localizations": {
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie 入门精选"
+              "value": "Pickle 入门精选"
             }
           },
           "en": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie starter packs"
+              "value": "Pickle starter packs"
             }
           },
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie 入門精選"
+              "value": "Pickle 入門精選"
             }
           },
           "ja": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie おすすめ"
+              "value": "Pickle おすすめ"
             }
           },
           "ko": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie 추천 단어 모음"
+              "value": "Pickle 추천 단어 모음"
             }
           },
           "es": {
             "stringUnit": {
               "state": "translated",
-              "value": "Selección de Magpie"
+              "value": "Selección de Pickle"
             }
           },
           "pt-BR": {
             "stringUnit": {
               "state": "translated",
-              "value": "Seleção do Magpie"
+              "value": "Seleção do Pickle"
             }
           }
         }
@@ -3338,49 +6854,49 @@
           }
         }
       },
-      "选择 CSV 或 Magpie 词集文件": {
+      "选择 CSV 或 Pickle 词集文件": {
         "extractionState": "manual",
         "localizations": {
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "选择 CSV 或 Magpie 词集文件"
+              "value": "选择 CSV 或 Pickle 词集文件"
             }
           },
           "en": {
             "stringUnit": {
               "state": "translated",
-              "value": "Choose a CSV or Magpie file"
+              "value": "Choose a CSV or Pickle file"
             }
           },
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "選擇 CSV 或 Magpie 詞集檔案"
+              "value": "選擇 CSV 或 Pickle 詞集檔案"
             }
           },
           "ja": {
             "stringUnit": {
               "state": "translated",
-              "value": "CSVまたはMagpieファイルを選択"
+              "value": "CSVまたはPickleファイルを選択"
             }
           },
           "ko": {
             "stringUnit": {
               "state": "translated",
-              "value": "CSV 또는 Magpie 파일 선택"
+              "value": "CSV 또는 Pickle 파일 선택"
             }
           },
           "es": {
             "stringUnit": {
               "state": "translated",
-              "value": "Elegir archivo CSV o Magpie"
+              "value": "Elegir archivo CSV o Pickle"
             }
           },
           "pt-BR": {
             "stringUnit": {
               "state": "translated",
-              "value": "Escolher arquivo CSV ou Magpie"
+              "value": "Escolher arquivo CSV ou Pickle"
             }
           }
         }
@@ -4466,49 +7982,49 @@
           }
         }
       },
-      "分享 Magpie 词集": {
+      "分享 Pickle 词集": {
         "extractionState": "manual",
         "localizations": {
           "zh-Hans": {
             "stringUnit": {
               "state": "translated",
-              "value": "分享 Magpie 词集"
+              "value": "分享 Pickle 词集"
             }
           },
           "en": {
             "stringUnit": {
               "state": "translated",
-              "value": "Share Magpie pack"
+              "value": "Share Pickle pack"
             }
           },
           "zh-Hant": {
             "stringUnit": {
               "state": "translated",
-              "value": "分享 Magpie 詞集"
+              "value": "分享 Pickle 詞集"
             }
           },
           "ja": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie単語集を共有"
+              "value": "Pickle単語集を共有"
             }
           },
           "ko": {
             "stringUnit": {
               "state": "translated",
-              "value": "Magpie 단어 모음 공유"
+              "value": "Pickle 단어 모음 공유"
             }
           },
           "es": {
             "stringUnit": {
               "state": "translated",
-              "value": "Compartir colección Magpie"
+              "value": "Compartir colección Pickle"
             }
           },
           "pt-BR": {
             "stringUnit": {
               "state": "translated",
-              "value": "Compartilhar coleção Magpie"
+              "value": "Compartilhar coleção Pickle"
             }
           }
         }
@@ -13902,235 +17418,235 @@
         }
       }
     },
-    "Magpie" : {
+    "Pickle" : {
       "shouldTranslate" : false
     },
-    "Magpie %@ · 把生活里遇见的英文变成每天几分钟的复习" : {
+    "Pickle %@ · 把生活里遇见的英文变成每天几分钟的复习" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · Turn the English you meet every day into a few minutes of review"
+            "value" : "Pickle %@ · Turn the English you meet every day into a few minutes of review"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · El inglés de tu día a día, convertido en unos minutos de repaso diario"
+            "value" : "Pickle %@ · El inglés de tu día a día, convertido en unos minutos de repaso diario"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · 暮らしで出会った英語を、毎日数分の復習に"
+            "value" : "Pickle %@ · 暮らしで出会った英語を、毎日数分の復習に"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · 일상에서 만난 영어를 하루 몇 분 복습으로"
+            "value" : "Pickle %@ · 일상에서 만난 영어를 하루 몇 분 복습으로"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · Transforma o inglês do seu dia a dia em poucos minutos de revisão por dia"
+            "value" : "Pickle %@ · Transforma o inglês do seu dia a dia em poucos minutos de revisão por dia"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · 把生活里遇见的英文变成每天几分钟的复习"
+            "value" : "Pickle %@ · 把生活里遇见的英文变成每天几分钟的复习"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie %@ · 把生活中遇見的英文，變成每天幾分鐘的複習"
+            "value" : "Pickle %@ · 把生活中遇見的英文，變成每天幾分鐘的複習"
           }
         }
       }
     },
-    "Magpie 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。" : {
+    "Pickle 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie will start with everyday English and add harder expressions as you improve."
+            "value" : "Pickle will start with everyday English and add harder expressions as you improve."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie empezará con inglés cotidiano e irá sumando expresiones más difíciles a medida que mejores."
+            "value" : "Pickle empezará con inglés cotidiano e irá sumando expresiones más difíciles a medida que mejores."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie はまず日常の英語から始めて、上達に合わせて少しずつ難しい表現を増やしていきます。"
+            "value" : "Pickle はまず日常の英語から始めて、上達に合わせて少しずつ難しい表現を増やしていきます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie는 일상 영어부터 시작해서, 실력이 늘면 조금씩 더 어려운 표현을 넣어 드려요."
+            "value" : "Pickle은 일상 영어부터 시작해서, 실력이 늘면 조금씩 더 어려운 표현을 넣어 드려요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Magpie começa com inglês do dia a dia e vai trazendo expressões mais difíceis conforme você melhora."
+            "value" : "O Pickle começa com inglês do dia a dia e vai trazendo expressões mais difíceis conforme você melhora."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。"
+            "value" : "Pickle 会先从日常英语开始，等你进步了，再慢慢加入更难的表达。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 會先從日常英文開始，等你進步了，再慢慢加入更難的說法。"
+            "value" : "Pickle 會先從日常英文開始，等你進步了，再慢慢加入更難的說法。"
           }
         }
       }
     },
-    "Magpie 单词" : {
+    "Pickle 单词" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie words"
+            "value" : "Pickle words"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palabras de Magpie"
+            "value" : "Palabras de Pickle"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 単語"
+            "value" : "Pickle 単語"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 단어"
+            "value" : "Pickle 단어"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palavras do Magpie"
+            "value" : "Palavras do Pickle"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 单词"
+            "value" : "Pickle 单词"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 單字"
+            "value" : "Pickle 單字"
           }
         }
       }
     },
-    "Magpie 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。" : {
+    "Pickle 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie uses Claude by Anthropic to pick words that suit you from the text in your photos, then writes meanings and examples in your native language."
+            "value" : "Pickle uses Claude by Anthropic to pick words that suit you from the text in your photos, then writes meanings and examples in your native language."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie usa Claude, de Anthropic, para elegir del texto de tus fotos las palabras que te convienen y escribir significados y ejemplos en tu lengua materna."
+            "value" : "Pickle usa Claude, de Anthropic, para elegir del texto de tus fotos las palabras que te convienen y escribir significados y ejemplos en tu lengua materna."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MagpieはAnthropicのClaudeを使って、写真の文字からあなたに合った単語を選び、母語で意味と例文を作ります。"
+            "value" : "PickleはAnthropicのClaudeを使って、写真の文字からあなたに合った単語を選び、母語で意味と例文を作ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie는 Anthropic의 Claude로 사진 속 글자에서 나에게 맞는 단어를 고르고, 모국어로 뜻과 예문을 만들어요."
+            "value" : "Pickle은 Anthropic의 Claude로 사진 속 글자에서 나에게 맞는 단어를 고르고, 모국어로 뜻과 예문을 만들어요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Magpie usa o Claude, da Anthropic, para escolher no texto das suas fotos as palavras certas para você e escrever significados e exemplos na sua língua materna."
+            "value" : "O Pickle usa o Claude, da Anthropic, para escolher no texto das suas fotos as palavras certas para você e escrever significados e exemplos na sua língua materna."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。"
+            "value" : "Pickle 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 用 Anthropic 的 Claude 從照片文字裡挑出適合你的單字，再用你的母語寫釋義和例句。"
+            "value" : "Pickle 用 Anthropic 的 Claude 從照片文字裡挑出適合你的單字，再用你的母語寫釋義和例句。"
           }
         }
       }
     },
-    "Magpie 需要使用相机，帮你在生活里发现英语。" : {
+    "Pickle 需要使用相机，帮你在生活里发现英语。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie needs camera access to help you discover English in the real world."
+            "value" : "Pickle needs camera access to help you discover English in the real world."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie necesita acceso a la cámara para ayudarte a descubrir el inglés en el mundo real."
+            "value" : "Pickle necesita acceso a la cámara para ayudarte a descubrir el inglés en el mundo real."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "身の回りの英語を見つけるために、Magpie はカメラを使います。"
+            "value" : "身の回りの英語を見つけるために、Pickle はカメラを使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie가 일상 속 영어를 찾을 수 있도록 카메라 접근이 필요해요."
+            "value" : "Pickle이 일상 속 영어를 찾을 수 있도록 카메라 접근이 필요해요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Magpie precisa da câmera para ajudar você a descobrir o inglês no dia a dia."
+            "value" : "O Pickle precisa da câmera para ajudar você a descobrir o inglês no dia a dia."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 需要使用相机，帮你在生活里发现英语。"
+            "value" : "Pickle 需要使用相机，帮你在生活里发现英语。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 需要使用相機，幫你在生活裡發現英文。"
+            "value" : "Pickle 需要使用相機，幫你在生活裡發現英文。"
           }
         }
       }
@@ -14139,7 +17655,7 @@
       "shouldTranslate" : false
     },
     "Pick up words\nas you go." : {
-      "comment" : "Handwritten welcome tagline under the Magpie wordmark; keep the line break",
+      "comment" : "Handwritten welcome tagline under the Pickle wordmark; keep the line break",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17315,49 +20831,49 @@
         }
       }
     },
-    "会打开 iPhone 设置，点「语言」选%@，Magpie 会用新语言重新打开。" : {
+    "会打开 iPhone 设置，点「语言」选%@，Pickle 会用新语言重新打开。" : {
       "comment" : "Alert message explaining how to switch the app's interface language; the argument is a language name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This opens iPhone Settings. Tap Language and choose %@, and Magpie will reopen in that language."
+            "value" : "This opens iPhone Settings. Tap Language and choose %@, and Pickle will reopen in that language."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se abrirá Ajustes del iPhone. Toca Idioma y elige %@; Magpie se volverá a abrir en ese idioma."
+            "value" : "Se abrirá Ajustes del iPhone. Toca Idioma y elige %@; Pickle se volverá a abrir en ese idioma."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone の設定が開きます。「言語」で%@を選ぶと、Magpie がその言語で開き直します。"
+            "value" : "iPhone の設定が開きます。「言語」で%@を選ぶと、Pickle がその言語で開き直します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 설정이 열려요. '언어'에서 %@을(를) 고르면 Magpie가 그 언어로 다시 열려요."
+            "value" : "iPhone 설정이 열려요. '언어'에서 %@을(를) 고르면 Pickle이 그 언어로 다시 열려요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso abre os Ajustes do iPhone. Toque em Idioma e escolha %@, e o Magpie vai reabrir nesse idioma."
+            "value" : "Isso abre os Ajustes do iPhone. Toque em Idioma e escolha %@, e o Pickle vai reabrir nesse idioma."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会打开 iPhone 设置，点「语言」选%@，Magpie 会用新语言重新打开。"
+            "value" : "会打开 iPhone 设置，点「语言」选%@，Pickle 会用新语言重新打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "會打開 iPhone 設定，點「語言」選%@，Magpie 會用新語言重新打開。"
+            "value" : "會打開 iPhone 設定，點「語言」選%@，Pickle 會用新語言重新打開。"
           }
         }
       }
@@ -17685,48 +21201,48 @@
         }
       }
     },
-    "你的英语已经很好了。Magpie 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。" : {
+    "你的英语已经很好了。Pickle 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your English is already great. Magpie will go for the hard words in contracts, news and idiomatic English, and skip the common ones."
+            "value" : "Your English is already great. Pickle will go for the hard words in contracts, news and idiomatic English, and skip the common ones."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu inglés ya es muy bueno. Magpie buscará las palabras difíciles de contratos, noticias y expresiones idiomáticas, y se saltará las comunes."
+            "value" : "Tu inglés ya es muy bueno. Pickle buscará las palabras difíciles de contratos, noticias y expresiones idiomáticas, y se saltará las comunes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "英語はもうかなりのレベルです。Magpie は契約書、ニュース、こなれた言い回しの難しい単語を中心に選び、よく見る単語は省きます。"
+            "value" : "英語はもうかなりのレベルです。Pickle は契約書、ニュース、こなれた言い回しの難しい単語を中心に選び、よく見る単語は省きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영어 실력이 이미 훌륭해요. Magpie는 계약서, 뉴스, 자연스러운 표현 속 어려운 단어만 골라 드리고, 흔한 단어는 건너뛰어요."
+            "value" : "영어 실력이 이미 훌륭해요. Pickle은 계약서, 뉴스, 자연스러운 표현 속 어려운 단어만 골라 드리고, 흔한 단어는 건너뛰어요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu inglês já é muito bom. O Magpie vai atrás das palavras difíceis de contratos, notícias e expressões idiomáticas, e pula as comuns."
+            "value" : "Seu inglês já é muito bom. O Pickle vai atrás das palavras difíceis de contratos, notícias e expressões idiomáticas, e pula as comuns."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的英语已经很好了。Magpie 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。"
+            "value" : "你的英语已经很好了。Pickle 会专挑合同、新闻和地道说法里的难词，常见的词就不打扰你了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的英文已經很好了。Magpie 會專挑合約、新聞和道地說法裡的難字，常見的單字就不打擾你了。"
+            "value" : "你的英文已經很好了。Pickle 會專挑合約、新聞和道地說法裡的難字，常見的單字就不打擾你了。"
           }
         }
       }
@@ -21905,48 +25421,48 @@
         }
       }
     },
-    "在设置中允许 Magpie 使用相机，就能实时识别身边的英文。" : {
+    "在设置中允许 Pickle 使用相机，就能实时识别身边的英文。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Magpie to use the camera in Settings to spot English around you live."
+            "value" : "Allow Pickle to use the camera in Settings to spot English around you live."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que Magpie use la cámara en Ajustes para detectar el inglés a tu alrededor en directo."
+            "value" : "Permite que Pickle use la cámara en Ajustes para detectar el inglés a tu alrededor en directo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定でMagpieにカメラを許可すると、身の回りの英語をリアルタイムで認識できます。"
+            "value" : "設定でPickleにカメラを許可すると、身の回りの英語をリアルタイムで認識できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정에서 Magpie의 카메라 사용을 허용하면 주변의 영어를 실시간으로 인식할 수 있습니다."
+            "value" : "설정에서 Pickle의 카메라 사용을 허용하면 주변의 영어를 실시간으로 인식할 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita que o Magpie use a câmera nos Ajustes para reconhecer o inglês ao seu redor em tempo real."
+            "value" : "Permita que o Pickle use a câmera nos Ajustes para reconhecer o inglês ao seu redor em tempo real."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在设置中允许 Magpie 使用相机，就能实时识别身边的英文。"
+            "value" : "在设置中允许 Pickle 使用相机，就能实时识别身边的英文。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在設定中允許 Magpie 使用相機，就能即時辨識身邊的英文。"
+            "value" : "在設定中允許 Pickle 使用相機，就能即時辨識身邊的英文。"
           }
         }
       }
@@ -26622,94 +30138,94 @@
         }
       }
     },
-    "打开 Magpie 的相机，拍下身边的英文。" : {
+    "打开 Pickle 的相机，拍下身边的英文。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Magpie's camera to capture English around you."
+            "value" : "Open Pickle's camera to capture English around you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la cámara de Magpie para capturar el inglés a tu alrededor."
+            "value" : "Abre la cámara de Pickle para capturar el inglés a tu alrededor."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpieのカメラを開いて、身の回りの英語を撮ります。"
+            "value" : "Pickleのカメラを開いて、身の回りの英語を撮ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 카메라를 열어 주변의 영어를 찍습니다."
+            "value" : "Pickle 카메라를 열어 주변의 영어를 찍습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre a câmera do Magpie para fotografar o inglês ao seu redor."
+            "value" : "Abre a câmera do Pickle para fotografar o inglês ao seu redor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Magpie 的相机，拍下身边的英文。"
+            "value" : "打开 Pickle 的相机，拍下身边的英文。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 Magpie 的相機，拍下身邊的英文。"
+            "value" : "打開 Pickle 的相機，拍下身邊的英文。"
           }
         }
       }
     },
-    "打开 Magpie，直接开始今天要学和要复习的词。" : {
+    "打开 Pickle，直接开始今天要学和要复习的词。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Magpie and start today's new and review words."
+            "value" : "Open Pickle and start today's new and review words."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Magpie y empieza las palabras nuevas y de repaso de hoy."
+            "value" : "Abre Pickle y empieza las palabras nuevas y de repaso de hoy."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpieを開いて、今日の新しい単語と復習を始めます。"
+            "value" : "Pickleを開いて、今日の新しい単語と復習を始めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie를 열고 오늘 배울 단어와 복습할 단어를 바로 시작합니다."
+            "value" : "Pickle을 열고 오늘 배울 단어와 복습할 단어를 바로 시작합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre o Magpie e começa as palavras novas e de revisão de hoje."
+            "value" : "Abre o Pickle e começa as palavras novas e de revisão de hoje."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Magpie，直接开始今天要学和要复习的词。"
+            "value" : "打开 Pickle，直接开始今天要学和要复习的词。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 Magpie，直接開始今天要學和要複習的詞。"
+            "value" : "打開 Pickle，直接開始今天要學和要複習的詞。"
           }
         }
       }
@@ -29398,48 +32914,48 @@
         }
       }
     },
-    "日常英语你已经没问题了。Magpie 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。" : {
+    "日常英语你已经没问题了。Pickle 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyday English is no problem for you. Magpie will pick more words from notices, renting and errands, so you can read more formal English."
+            "value" : "Everyday English is no problem for you. Pickle will pick more words from notices, renting and errands, so you can read more formal English."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El inglés cotidiano ya no es problema para ti. Magpie elegirá más palabras de avisos, alquileres y trámites para que entiendas un inglés más formal."
+            "value" : "El inglés cotidiano ya no es problema para ti. Pickle elegirá más palabras de avisos, alquileres y trámites para que entiendas un inglés más formal."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日常の英語はもう大丈夫。Magpie はお知らせ、賃貸、手続きの単語を多めに選んで、よりフォーマルな英語も読めるようにします。"
+            "value" : "日常の英語はもう大丈夫。Pickle はお知らせ、賃貸、手続きの単語を多めに選んで、よりフォーマルな英語も読めるようにします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일상 영어는 이미 문제없어요. Magpie가 안내문, 집 구하기, 각종 업무에 나오는 단어를 더 골라서 격식 있는 영어도 읽을 수 있게 도와드려요."
+            "value" : "일상 영어는 이미 문제없어요. Pickle이 안내문, 집 구하기, 각종 업무에 나오는 단어를 더 골라서 격식 있는 영어도 읽을 수 있게 도와드려요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O inglês do dia a dia já não é problema. O Magpie vai escolher mais palavras de avisos, aluguel e burocracias para você entender um inglês mais formal."
+            "value" : "O inglês do dia a dia já não é problema. O Pickle vai escolher mais palavras de avisos, aluguel e burocracias para você entender um inglês mais formal."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日常英语你已经没问题了。Magpie 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。"
+            "value" : "日常英语你已经没问题了。Pickle 会多挑通知、租房和办事里的词，帮你读懂更正式的英语。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日常英文你已經沒問題了。Magpie 會多挑通知、租屋和辦事裡的單字，幫你看懂更正式的英文。"
+            "value" : "日常英文你已經沒問題了。Pickle 會多挑通知、租屋和辦事裡的單字，幫你看懂更正式的英文。"
           }
         }
       }
@@ -36592,49 +40108,49 @@
         }
       }
     },
-    "要把 Magpie 的界面也换成%@吗？" : {
+    "要把 Pickle 的界面也换成%@吗？" : {
       "comment" : "Alert after picking a native language that differs from the app's interface language; the argument is a language name like 简体中文",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switch Magpie's interface to %@ too?"
+            "value" : "Switch Pickle's interface to %@ too?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cambiar también la interfaz de Magpie a %@?"
+            "value" : "¿Cambiar también la interfaz de Pickle a %@?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie の表示も%@にしますか？"
+            "value" : "Pickle の表示も%@にしますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magpie 화면도 %@(으)로 바꿀까요?"
+            "value" : "Pickle 화면도 %@(으)로 바꿀까요?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mudar a interface do Magpie para %@ também?"
+            "value" : "Mudar a interface do Pickle para %@ também?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要把 Magpie 的界面也换成%@吗？"
+            "value" : "要把 Pickle 的界面也换成%@吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要把 Magpie 的介面也換成%@嗎？"
+            "value" : "要把 Pickle 的介面也換成%@嗎？"
           }
         }
       }

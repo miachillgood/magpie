@@ -45,6 +45,7 @@ enum StudyReminder {
             words: words,
             logs: StudyStore.logs(since: startOfToday, context)
         )
+        WidgetBridge.update(plan: plan, words: words)
         WatchBridge.shared.push(plan: plan, words: words, accent: settings.accent.rawValue, nativeName: settings.nativeLanguage.promptName)
 
         guard settings.reminderEnabled else {

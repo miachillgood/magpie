@@ -34,7 +34,8 @@ enum DemoData {
             UserSettings.current(in: context).nativeLanguage = language
             try? context.save()
         }
-        if !arguments.contains("-emptyPreview") {
+        // -screen empty：截图用，等于一个刚装好的 App
+        if !arguments.contains("-emptyPreview") && !arguments.contains("empty") {
             let count = (try? context.fetchCount(FetchDescriptor<Scan>())) ?? 0
             if count == 0 { seed(into: context) }
         }
@@ -75,6 +76,32 @@ enum DemoData {
         var words: [DemoWord]
     }
 
+    /// 几点拍的（同一天去了几个地方时能分出先后）；今天的两张按现在往前推
+    private static let times: [String: (hour: Int, minute: Int)] = [
+        "DemoBus": (8, 10), "DemoJuice": (12, 30), "DemoPharmacy": (17, 45),
+        "DemoLaundromat": (11, 5), "DemoClothing": (16, 20), "DemoAirbnb": (9, 15),
+        "DemoParking": (14, 40), "DemoStreet": (15, 10)
+    ]
+
+    /// 几个词在照片上的位置，看圈单词和遮单词的效果用
+    private static let marks: [String: [(text: String, rect: CGRect)]] = [
+        "DemoBakery": [("sourdough", CGRect(x: 0.518, y: 0.281, width: 0.13, height: 0.036))],
+        "DemoBus": [("disruption", CGRect(x: 0.688, y: 0.462, width: 0.095, height: 0.03))],
+        "DemoPharmacy": [("hayfever", CGRect(x: 0.175, y: 0.52, width: 0.09, height: 0.024))],
+        "DemoClothing": [("alteration", CGRect(x: 0.638, y: 0.572, width: 0.12, height: 0.032))]
+    ]
+
+    private static func date(for demo: DemoScene, calendar: Calendar) -> Date {
+        let now = Date()
+        guard demo.daysAgo > 0 else {
+            let earlier = now.addingTimeInterval(demo.imageName == "DemoBakery" ? -2 * 3600 : -600)
+            return max(earlier, calendar.startOfDay(for: now).addingTimeInterval(demo.imageName == "DemoBakery" ? 1 : 2))
+        }
+        let day = calendar.date(byAdding: .day, value: -demo.daysAgo, to: now) ?? now
+        guard let time = times[demo.imageName] else { return day }
+        return calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: day) ?? day
+    }
+
     private static let scenes: [DemoScene] = [
         DemoScene(
             title: "The Oyster Inn " + String(localized: "菜单", comment: "Demo scene title noun after the restaurant name The Oyster Inn"),
@@ -109,7 +136,7 @@ enum DemoData {
             title: "Countdown " + String(localized: "果汁货架", comment: "Demo scene title noun after the supermarket name Countdown"),
             placeName: "Countdown",
             scene: .shopping,
-            daysAgo: 1,
+            daysAgo: 4,
             imageName: "DemoJuice",
             lines: ["100% ORANGE JUICE", "A blend of orange juice from concentrate", "No added sugar. Unsweetened.", "Keep refrigerated below 4°C.", "Consume within 5 days of opening."],
             words: [
@@ -122,7 +149,7 @@ enum DemoData {
         DemoScene(
             title: String(localized: "药房货架", comment: "Demo scene title: pharmacy shelf"),
             scene: .medical,
-            daysAgo: 2,
+            daysAgo: 4,
             imageName: "DemoPharmacy",
             lines: ["Pharmacy", "Panadol  Paracetamol 500 mg", "Benadryl Hayfever Relief  Once a day", "Drixne Decongestant Nasal Spray", "Savlon Antiseptic Cream  For cuts, grazes and minor burns"],
             words: [
@@ -135,7 +162,7 @@ enum DemoData {
         DemoScene(
             title: String(localized: "服装店吊牌", comment: "Demo scene title: clothing store tags"),
             scene: .shopping,
-            daysAgo: 3,
+            daysAgo: 1,
             imageName: "DemoClothing",
             lines: ["100% Linen  Breathable.", "Shell: 100% Linen  Lining: 100% Cotton", "Tumble dry low", "Fitting Room  Please take up to 5 items at a time.", "Our team can help with hemming, resizing and other alterations."],
             words: [
@@ -148,7 +175,7 @@ enum DemoData {
         DemoScene(
             title: String(localized: "自助洗衣店", comment: "Demo scene title: a laundromat"),
             scene: .housing,
-            daysAgo: 5,
+            daysAgo: 1,
             imageName: "DemoLaundromat",
             lines: ["How to Use Our Washers", "Load laundry  Do not overload the machine.", "Add detergent (and fabric softener if desired)", "Rinse + Spin  Rinse and spin only", "Delicate  Gentle care for delicate fabrics"],
             words: [
@@ -162,7 +189,7 @@ enum DemoData {
             title: "Airbnb " + String(localized: "房屋须知", comment: "Demo scene title noun after the name Airbnb: house rules"),
             placeName: "Airbnb",
             scene: .housing,
-            daysAgo: 8,
+            daysAgo: 3,
             imageName: "DemoAirbnb",
             lines: ["House Rules", "Keep noise to a minimum after 10pm.", "Fire Evacuation Plan  Do not use the lifts.", "Proceed to the assembly point.", "Food scraps only. No plastic please."],
             words: [
@@ -176,7 +203,7 @@ enum DemoData {
             title: String(localized: "街头路牌", comment: "Demo scene title: street signs"),
             neighborhood: "Auckland CBD",
             scene: .signage,
-            daysAgo: 12,
+            daysAgo: 6,
             imageName: "DemoStreet",
             lines: ["Queen St  27 - 53", "LOADING ZONE  8am - 6pm", "PERMIT HOLDERS ONLY", "Victoria St Intersection", "DETOUR"],
             words: [
@@ -202,7 +229,7 @@ enum DemoData {
         DemoScene(
             title: String(localized: "停车场缴费机", comment: "Demo scene title: a car park pay machine"),
             scene: .transport,
-            daysAgo: 10,
+            daysAgo: 6,
             imageName: "DemoParking",
             lines: ["Pay Here for Parking", "Validation  Scan your validation ticket", "Maximum stay  3 hours unless otherwise signed.", "Spaces marked as reserved are for authorised vehicles only.", "Vehicles in breach of these conditions may receive a parking infringement."],
             words: [
@@ -283,7 +310,7 @@ enum DemoData {
         let skipped = arguments.firstIndex(of: "-demoSkipScene").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
 
         for demo in scenes where demo.imageName != skipped {
-            let date = calendar.date(byAdding: .day, value: -demo.daysAgo, to: Date()) ?? Date()
+            let date = date(for: demo, calendar: calendar)
             guard let image = UIImage(named: demo.imageName) else { continue }
             let scan = Scan(createdAt: date)
             scan.title = demo.title
@@ -298,11 +325,14 @@ enum DemoData {
             scan.candidates = demo.words.map {
                 WordCandidate(word: $0.word, lemma: $0.word, partOfSpeech: $0.pos, cefrRaw: $0.cefr.rawValue, gloss: $0.gloss)
             }
+            scan.tokens = (marks[demo.imageName] ?? []).enumerated().map { index, mark in
+                OCRToken(id: index, text: mark.text, rect: mark.rect, lineIndex: 0)
+            }
             context.insert(scan)
 
-            for item in demo.words {
+            for (order, item) in demo.words.enumerated() {
                 let local = demoLanguage.flatMap { translations[item.word]?[$0] }
-                let word = VocabWord(word: item.word, partOfSpeech: item.pos, cefr: item.cefr, gloss: local?.gloss ?? item.gloss, contextSnippet: item.context, addedAt: date)
+                let word = VocabWord(word: item.word, partOfSpeech: item.pos, cefr: item.cefr, gloss: local?.gloss ?? item.gloss, contextSnippet: item.context, addedAt: date.addingTimeInterval(Double(order)))
                 word.phonetic = item.phonetic
                 word.explanation = local?.explanation ?? item.explanation
                 word.exampleSentence = item.example

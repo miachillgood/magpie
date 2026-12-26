@@ -99,7 +99,7 @@ struct LevelTestView: View {
                         }
                     } label: {
                         Text(item.word)
-                            .font(.word(22, weight: .bold))
+                            .font(.word(27))
                             .padding(.horizontal, 18)
                             .padding(.vertical, 12)
                             .foregroundStyle(isOn ? Theme.onInk : Theme.ink)
@@ -124,7 +124,7 @@ struct LevelTestView: View {
             Spacer()
 
             VStack(spacing: Spacing.lg) {
-                Text(known.isEmpty ? "一个都不认识也没关系 🙂" : "已选 \(known.count) 个")
+                Text(known.isEmpty ? "一个都不认识也没关系" : "已选 \(known.count) 个")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)

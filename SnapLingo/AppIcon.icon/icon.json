@@ -1,53 +1,91 @@
 {
-  "fill": {
-    "solid": "srgb:0.98824,0.96863,0.91765,1.00000"
-  },
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.96863,0.94118,0.89804,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.12157,0.07843,0.05490,1.00000"
+      }
+    }
+  ],
   "groups": [
     {
       "layers": [
         {
-          "image-name": "eye.png",
-          "name": "eye"
-        },
-        {
-          "image-name": "wing.png",
-          "name": "wing"
-        },
-        {
-          "image-name": "body.png",
-          "name": "body"
-        },
-        {
-          "image-name": "belly.png",
-          "name": "belly"
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      },
-      "specular": false
-    },
-    {
-      "layers": [
-        {
-          "image-name": "background.png",
-          "name": "background"
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.21176,0.33333,0.59608,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.54902,0.69020,0.98431,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "glass": false,
+          "image-name": "line.svg",
+          "name": "line"
         }
       ],
       "shadow": {
         "kind": "none",
         "opacity": 0
       },
+      "specular": false,
       "translucency": {
         "enabled": false,
-        "value": 0
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:1.00000,0.66667,0.34510,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:1.00000,0.66667,0.34510,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:0.46667,0.46667,0.49412,1.00000"
+              }
+            }
+          ],
+          "glass": false,
+          "image-name": "fill.svg",
+          "name": "fill"
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
       },
-      "specular": false
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
     }
   ],
   "supported-platforms": {

@@ -97,7 +97,6 @@ struct MonthCalendarView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 18)
         .background(Theme.sheet, in: .rect(cornerRadius: 24, style: .continuous))
-        .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
     }
 
     @ViewBuilder

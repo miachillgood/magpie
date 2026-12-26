@@ -20,7 +20,6 @@ private struct MeCard<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.sheet, in: .rect(cornerRadius: 22, style: .continuous))
-            .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
     }
 }
 
@@ -173,7 +172,7 @@ struct SettingsCard: View {
     @Bindable var settings: UserSettings
 
     @Environment(\.modelContext) private var context
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
     @State private var notificationsDenied = false
 
     var body: some View {
@@ -250,11 +249,15 @@ struct SettingsCard: View {
                 }
             }
             .foregroundStyle(Theme.homeInk)
-            VStack(alignment: .leading, spacing: 10) {
-                Label("主题色", systemImage: "paintpalette")
-                ThemePicker(selection: $themeRaw)
+            NavigationLink {
+                ThemePage()
+            } label: {
+                HStack {
+                    Label("主题色", systemImage: "paintpalette")
+                    Spacer(minLength: 8)
+                    ThemeBlob(theme: HomeTheme(storedValue: themeRaw), side: 28, selected: false)
+                }
             }
-            .padding(.vertical, 4)
         } header: {
             Text("设置")
         }
@@ -347,7 +350,7 @@ struct DataCard: View {
                     Image(systemName: "sparkles")
                 }
             }
-            ShareLink(item: WordExportFile(rows: WordExport.rows(from: words)), preview: SharePreview(Text("Magpie 单词"))) {
+            ShareLink(item: WordExportFile(rows: WordExport.rows(from: words)), preview: SharePreview(Text("Pickle 单词"))) {
                 Label {
                     Text("导出单词")
                     Text("表格文件，可以导入 Anki")
@@ -393,41 +396,22 @@ struct DataCard: View {
 
 // MARK: - 主题色
 
-/// 一排斑点小圆：点一下换首页和复习页顶部底纹的颜色
-struct ThemePicker: View {
-    @Binding var selection: String
+/// 一个主题的小样：色块中间一点线条的颜色
+struct ThemeBlob: View {
+    var theme: HomeTheme
+    var side: CGFloat
+    var selected: Bool
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(HomeTheme.allCases) { theme in
-                let selected = HomeTheme(storedValue: selection) == theme
-                Button {
-                    withAnimation(.snappy) { selection = theme.rawValue }
-                } label: {
-                    VStack(spacing: 6) {
-                        SpeckleBackground(base: theme.base, areaPerSpeck: 30)
-                            .frame(width: 38, height: 38)
-                            .clipShape(.circle)
-                            .overlay(Circle().strokeBorder(Theme.homeInk.opacity(0.08)))
-                            .padding(3)
-                            .overlay {
-                                Circle().stroke(selected ? Theme.homeInk : .clear, lineWidth: 2)
-                            }
-                        Text(theme.title)
-                            .font(.caption2.weight(selected ? .bold : .medium))
-                            .foregroundStyle(selected ? Theme.homeInk : Theme.homeMuted)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(theme.title)
-                .accessibilityAddTraits(selected ? .isSelected : [])
+        ZStack {
+            PickleDrawing(name: "PickleBlob").foregroundStyle(theme.colors.block)
+            Circle().fill(theme.colors.line).frame(width: side * 0.31, height: side * 0.31)
+        }
+        .frame(width: side, height: side)
+        .overlay {
+            if selected {
+                WordRing(lineWidth: side > 60 ? 3.2 : 2.2).padding(-side * 0.14)
             }
         }
-        .sensoryFeedback(.selection, trigger: selection)
     }
 }

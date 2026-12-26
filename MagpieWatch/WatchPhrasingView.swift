@@ -93,7 +93,7 @@ struct WatchPhrasingView: View {
     private func load() async {
         let snapshot = WatchStore.shared.snapshot
         guard snapshot?.aiAllowed == true else {
-            phase = .failed("先在 iPhone 上的 Magpie 打开 AI 功能")
+            phase = .failed("先在 iPhone 上的 Pickle 打开 AI 功能")
             return
         }
         phase = .loading

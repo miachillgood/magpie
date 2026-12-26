@@ -21,6 +21,7 @@ struct WordPickerView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(AppCoordinator.self) private var coordinator
+    @Environment(\.pickle) private var pickle
 
     @State private var candidates: [WordCandidate] = []
     @State private var classified: [ClassifiedCandidate] = []
@@ -109,6 +110,11 @@ struct WordPickerView: View {
         return nil
     }
 
+    /// 保存成功时写在纸条上的词
+    private var savedSlips: [String] {
+        Array(classified.filter { selected.contains($0.id) && $0.group != .saved }.map(\.candidate.displayWord).filter { $0.count <= 11 }.prefix(3))
+    }
+
     private var newSelectionCount: Int {
         selected.subtracting(savedKeys).count
     }
@@ -122,7 +128,7 @@ struct WordPickerView: View {
                         .padding(.top, Spacing.xs)
                 }
                 if let aiError {
-                    Text("😕 \(aiError)。你可以直接点照片上的词来添加。")
+                    Text("\(aiError)。你可以直接点照片上的词来添加。")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .card()
@@ -166,14 +172,14 @@ struct WordPickerView: View {
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, Spacing.lg)
         }
-        .background(PaperBackground())
+        .background(pickle.paper.ignoresSafeArea())
         .safeAreaBar(edge: .bottom) { bottomBar }
         .navigationTitle(onReview != nil ? "示例" : (isNewScan ? "选词" : "再选几个词"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .overlay {
             if let savedCount {
-                SavedHUD(count: savedCount, queued: queuedCount)
+                SavedHUD(count: savedCount, queued: queuedCount, words: savedSlips)
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
         }
@@ -209,23 +215,15 @@ struct WordPickerView: View {
     @ViewBuilder
     private var photo: some View {
         if let image {
-            PhotoWordOverlay(image: image, tokens: tokens, highlight: highlight, onTap: tap)
-                .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
-                .padding(8)
-                .background(Theme.card, in: .rect(cornerRadius: Radius.hero, style: .continuous))
-                .softShadow()
-                .overlay(alignment: .bottomLeading) {
-                    if !tokens.isEmpty {
-                        Text("👆 点照片上的词也能加入")
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, 7)
-                            .background(Theme.card, in: .capsule)
-                            .softShadow()
-                            .padding(Spacing.md)
-                    }
+            VStack(alignment: .leading, spacing: 10) {
+                PhotoWordOverlay(image: image, tokens: tokens, highlight: highlight, onTap: tap)
+                    .clipShape(.rect(cornerRadius: 22, style: .continuous))
+                if !tokens.isEmpty {
+                    Text("点照片上的词，把它圈起来", comment: "Hint under the photo on the word picking page: tapping a word on the photo circles it with a pen and adds it")
+                        .font(.footnote)
+                        .foregroundStyle(pickle.muted)
                 }
+            }
                 .frame(maxWidth: .infinity)
                 .padding(.top, Spacing.xs)
         }
@@ -236,8 +234,8 @@ struct WordPickerView: View {
             // 点图标改分类
             Button { choosingCategory = true } label: {
                 IconImage(name: scene.iconName, size: 34)
-                    .frame(width: 52, height: 52)
-                    .background(scene.pastel, in: .rect(cornerRadius: 16, style: .continuous))
+                    .frame(width: 56, height: 56)
+                    .background { PickleDrawing(name: "PickleBlob").foregroundStyle(pickle.block) }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "chevron.down.circle.fill")
                             .font(.system(size: 15))
@@ -256,18 +254,17 @@ struct WordPickerView: View {
                     Text("·")
                     Text("你的水平：\(level.displayName)")
                 }
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
+                .font(.footnote)
+                .foregroundStyle(pickle.muted)
             }
         }
-        .card(padding: Spacing.sm + 2)
     }
 
     // MARK: - 分组
 
     private func groupSection(_ group: CandidateGroup, items: [ClassifiedCandidate]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader(title: LocalizedStringKey(group.title), emoji: group.emoji, subtitle: subtitle(for: group)) {
+            SectionHeader(title: LocalizedStringKey(group.title), subtitle: subtitle(for: group)) {
                 if group == .recommended || group == .advanced || group == .known {
                     let keys = Set(items.map(\.id))
                     let allOn = keys.isSubset(of: selected)
@@ -701,7 +698,9 @@ private struct TranscriptCard: View {
 
 // MARK: - 候选词芯片
 
+/// 一张写着单词的纸条：选中的变成亮色
 private struct CandidateChip: View {
+    @Environment(\.pickle) private var pickle
     var candidate: WordCandidate
     var isSelected: Bool
     var isSaved: Bool
@@ -714,11 +713,11 @@ private struct CandidateChip: View {
                 // 图标宽度固定，选中时不会挤动其他芯片
                 Image(systemName: markedKnown ? "checkmark.seal.fill" : (isSaved ? "tray.full.fill" : (isSelected ? "checkmark.circle.fill" : "plus.circle")))
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(isSelected && !isSaved ? Color.white : Theme.ink.opacity(0.35))
+                    .foregroundStyle(isOn ? pickle.onAccent : pickle.muted)
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(candidate.displayWord)
-                        .font(.word(17, weight: .bold))
+                        .font(.word(22))
                     if markedKnown {
                         Text("我已认识").font(.caption2.weight(.semibold))
                     } else if !candidate.gloss.isEmpty {
@@ -733,34 +732,21 @@ private struct CandidateChip: View {
                 }
             }
             .padding(.leading, 12)
-            .padding(.trailing, 14)
+            .padding(.trailing, 16)
             .padding(.vertical, 9)
-            .foregroundStyle(isSelected && !isSaved ? Color.white : Theme.ink)
-            .background(background, in: .capsule)
-            .overlay(Capsule().strokeBorder(isSelected || isSaved ? .clear : Theme.hairline))
-            .softShadow(isSelected && !isSaved ? 0.8 : 0.4)
-            .contentShape(.capsule)
+            .foregroundStyle(isOn ? pickle.onAccent : pickle.ink)
+            .background {
+                SlipShape().fill(isOn ? pickle.accent : isSaved ? .clear : pickle.card)
+                SlipShape().stroke(isOn ? pickle.line : pickle.muted.opacity(0.35), style: StrokeStyle(lineWidth: isOn ? 1.8 : 1.2, lineJoin: .round))
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.pressable)
         .opacity(isSaved ? 0.65 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private var background: Color {
-        if isSaved { return Theme.insetFill }
-        return isSelected ? Theme.brand : Theme.card
-    }
-}
-
-extension CandidateGroup {
-    var emoji: String {
-        switch self {
-        case .recommended: "✨"
-        case .advanced:    "🔥"
-        case .known:       "👌"
-        case .saved:       "📥"
-        }
-    }
+    private var isOn: Bool { isSelected && !isSaved }
 }
 
 // MARK: - 保存成功
@@ -768,26 +754,30 @@ extension CandidateGroup {
 private struct SavedHUD: View {
     var count: Int
     var queued: Int
-    @State private var pop = false
+    /// 刚存进去的几个词，写在纸条上收进袋子
+    var words: [String]
+    @Environment(\.pickle) private var pickle
+    @State private var tucked = false
 
     var body: some View {
-        VStack(spacing: Spacing.sm) {
-            Text("🎉")
-                .font(.system(size: 60))
-                .scaleEffect(pop ? 1 : 0.4)
+        VStack(spacing: 6) {
+            SlipsBag(words: words, tucked: tucked)
+                .frame(width: 250)
             Text(count > 0 ? "已保存 \(count) 个词" : "已保存")
-                .font(.title3.weight(.heavy))
+                .font(.title3.weight(.bold))
+                .foregroundStyle(pickle.ink)
             if count > 0 {
                 Text("今日计划 \(count - queued) · 排队中 \(queued)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(pickle.muted)
             }
         }
-        .padding(Spacing.xl)
-        .background(Theme.card, in: .rect(cornerRadius: Radius.hero, style: .continuous))
-        .softShadow(2)
-        .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.5)) { pop = true }
+        .padding(22)
+        .background(pickle.paper, in: .rect(cornerRadius: 32, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 30, y: 12)
+        .task {
+            try? await Task.sleep(for: .milliseconds(350))
+            tucked = true
         }
     }
 }

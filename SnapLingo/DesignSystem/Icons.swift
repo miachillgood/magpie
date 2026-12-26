@@ -28,12 +28,15 @@ enum IconLibrary {
 struct IconImage: View {
     var name: String
     var size: CGFloat
+    @Environment(\.pickle) private var pickle
 
     var body: some View {
         Image(name)
+            .renderingMode(.template)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
+            .foregroundStyle(pickle.line)
             .accessibilityHidden(true)
     }
 }

@@ -19,7 +19,10 @@ struct SnapLingoApp: App {
         _coordinator = State(initialValue: coordinator)
         // 点每日提醒直接打开复习页
         NotificationRouter.shared.coordinator = coordinator
+        // 控制中心、操作按钮、Siri 的动作由这里带到对应的页面
+        PickleIntentRouter.open = { [weak coordinator] link in coordinator?.open(link) }
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+        PickleFont.register()
         Typography.configureNavigationBar()
         _container = State(initialValue: try? Self.makeContainer())
     }

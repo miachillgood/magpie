@@ -26,6 +26,8 @@ struct ExpressionCards: View {
     var saved: Set<Int>
     @Binding var selected: Set<Int>
     var enabled: Bool
+    /// 前几条已经在上面放大显示了，这里跳过
+    var skipping = 0
     var onCollect: (Set<Int>) -> Void
     @State private var frames: [Int: CGRect] = [:]
     @State private var previous: CGPoint?
@@ -40,7 +42,7 @@ struct ExpressionCards: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(items.indices, id: \.self) { index in
+            ForEach(items.indices.dropFirst(skipping), id: \.self) { index in
                 HStack(alignment: .top, spacing: 8) {
                     // 从左侧选择区开始划，卡片正文留给滚动手势。
                     Image(systemName: saved.contains(index) || selected.contains(index) ? "checkmark.circle.fill" : "plus.circle")
@@ -83,6 +85,7 @@ struct ExpressionCards: View {
                     .buttonStyle(.plain).padding(.top, 6)
                     .accessibilityLabel("朗读 \(items[index].phrase)")
                 }
+                .foregroundStyle(Theme.ink)
                 .background(selected.contains(index) || saved.contains(index) ? CollectionStyle.selected : Theme.card, in: .rect(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected.contains(index) ? Theme.brand : .clear, lineWidth: 2))
             }

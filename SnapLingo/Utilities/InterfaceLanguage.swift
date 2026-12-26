@@ -29,7 +29,7 @@ extension View {
     /// `language` 不为空就弹出；选「换」先跑 onDecide 再跳设置（引导里要先把进度存好，App 重开后才不会从头来）
     func interfaceLanguagePrompt(_ language: Binding<NativeLanguage?>, onDecide: @escaping () -> Void = {}) -> some View {
         alert(
-            Text("要把 Magpie 的界面也换成\(language.wrappedValue?.endonym ?? "")吗？", comment: "Alert after picking a native language that differs from the app's interface language; the argument is a language name like 简体中文"),
+            Text("要把 Pickle 的界面也换成\(language.wrappedValue?.endonym ?? "")吗？", comment: "Alert after picking a native language that differs from the app's interface language; the argument is a language name like 简体中文"),
             isPresented: Binding(get: { language.wrappedValue != nil }, set: { if !$0 { language.wrappedValue = nil } }),
             presenting: language.wrappedValue
         ) { target in
@@ -39,7 +39,7 @@ extension View {
             }
             Button("保持现在的界面", role: .cancel) { onDecide() }
         } message: { target in
-            Text("会打开 iPhone 设置，点「语言」选\(target.endonym)，Magpie 会用新语言重新打开。", comment: "Alert message explaining how to switch the app's interface language; the argument is a language name")
+            Text("会打开 iPhone 设置，点「语言」选\(target.endonym)，Pickle 会用新语言重新打开。", comment: "Alert message explaining how to switch the app's interface language; the argument is a language name")
         }
     }
 }

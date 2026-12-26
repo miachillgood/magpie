@@ -69,6 +69,11 @@ nonisolated enum NativeLanguage: String, CaseIterable, Identifiable, Codable, Se
         self = .english
     }
 
+    /// 手机界面是英文的人，母语不一定是英文：语言列表里要是还加了别的语言，先猜那一种
+    static func likelyNative(preferredLanguages: [String] = Locale.preferredLanguages) -> NativeLanguage {
+        preferredLanguages.lazy.compactMap(match).first { $0 != .english } ?? .english
+    }
+
     private static func match(_ identifier: String) -> NativeLanguage? {
         let locale = Locale(identifier: identifier)
         let language = locale.language.languageCode?.identifier ?? identifier

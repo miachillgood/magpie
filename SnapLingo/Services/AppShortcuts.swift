@@ -2,14 +2,14 @@
 //  AppShortcuts.swift
 //  SnapLingo
 //
-//  快捷指令 / Siri / Spotlight 里的两个动作：开始今天的复习、拍一个新场景
+//  快捷指令 / Siri / Spotlight / 操作按钮里的三个动作：开始今天的复习、怎么说、拍一个新场景
 //
 
 import AppIntents
 
 struct StartReviewIntent: AppIntent {
     static let title: LocalizedStringResource = "开始今天的复习"
-    static let description = IntentDescription("打开 Magpie，直接开始今天要学和要复习的词。")
+    static let description = IntentDescription("打开 Pickle，直接开始今天要学和要复习的词。")
     static let openAppWhenRun = true
 
     @MainActor
@@ -24,7 +24,7 @@ struct StartReviewIntent: AppIntent {
 
 struct SnapSceneIntent: AppIntent {
     static let title: LocalizedStringResource = "拍一个新场景"
-    static let description = IntentDescription("打开 Magpie 的相机，拍下身边的英文。")
+    static let description = IntentDescription("打开 Pickle 的相机，拍下身边的英文。")
     static let openAppWhenRun = true
 
     @MainActor
@@ -44,6 +44,15 @@ struct MagpieShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "开始复习",
             systemImageName: "rectangle.on.rectangle.angled"
+        )
+        AppShortcut(
+            intent: SayItIntent(),
+            phrases: [
+                "How do I say it in \(.applicationName)",
+                "用\(.applicationName)问怎么说"
+            ],
+            shortTitle: "怎么说？",
+            systemImageName: "waveform"
         )
         AppShortcut(
             intent: SnapSceneIntent(),

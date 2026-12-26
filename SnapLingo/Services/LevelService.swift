@@ -51,6 +51,30 @@ enum LevelService {
     static let knownConfidence = 0.7
     static let unknownConfidence = 0.3
 
+    // MARK: - 第一次的水平
+
+    /// 从第一张照片上圈出来的词估一个起点：圈得越多、圈的词越简单，起点越低。
+    /// 一个都没圈可能是都认识，也可能是懒得圈，先从中间开始。之后复习和选词会慢慢校准。
+    static func firstLevel(circled: [CEFRLevel], shown: [CEFRLevel]) -> CEFRLevel {
+        // 不认识简单的词，比不认识难的词更能说明问题
+        func weight(_ level: CEFRLevel) -> Double {
+            switch level {
+            case .a1, .a2: 3
+            case .b1: 2
+            case .b2: 1.5
+            case .c1, .c2: 1
+            }
+        }
+        let all = shown.map(weight).reduce(0, +)
+        guard !circled.isEmpty, all > 0 else { return .b1 }
+        switch circled.map(weight).reduce(0, +) / all {
+        case ..<0.25: return .b2
+        case ..<0.5: return .b1
+        case ..<0.8: return .a2
+        default: return .a1
+        }
+    }
+
     // MARK: - 推荐（i+1）
 
     static func classify(

@@ -4,17 +4,19 @@
 //
 
 import AVFoundation
+import AVKit
 import PhotosUI
 import SwiftUI
 import VisionKit
 
-/// 取景页：黑底 + 日期 + 取景框 + 底部三个按钮（关闭 / 黄色快门 / 相册）。
+/// 取景页：黑底 + 日期 + 取景框 + 底部三个按钮（关闭 / 快门 / 相册）。
 /// 支持的设备用 VisionKit 实时高亮文字；不支持时按快门打开系统相机，没有相机就打开相册
 struct ScanCameraView: View {
     /// 第二个参数：是不是相机现拍的（相册里选的是 false，不定位）
     var onCapture: (UIImage, _ fromCamera: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pickle) private var pickle
     @State private var scanner = LiveScannerController()
     @State private var photoItem: PhotosPickerItem?
     @State private var isCapturing = false
@@ -45,7 +47,7 @@ struct ScanCameraView: View {
             }
             VStack(spacing: 0) {
                 Text(HomeDates.dateText(for: Date()))
-                    .font(.system(size: 30, weight: .regular, design: .serif))
+                    .font(.word(33))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28)
@@ -65,6 +67,10 @@ struct ScanCameraView: View {
         .onChange(of: scenePhase) { _, phase in
             // 从设置里打开权限回来
             if phase == .active, showsDeniedNotice { Task { await checkCamera() } }
+        }
+        // 音量键和「相机控制」按钮也能当快门
+        .onCameraCaptureEvent(isEnabled: liveScanAvailable && !isCapturing) { event in
+            if event.phase == .ended { capture() }
         }
         .toolbarVisibility(.hidden, for: .navigationBar)
         .environment(\.colorScheme, .dark)
@@ -123,7 +129,7 @@ struct ScanCameraView: View {
             Text("相机权限已关闭")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
-            Text("在设置中允许 Magpie 使用相机，就能实时识别身边的英文。")
+            Text("在设置中允许 Pickle 使用相机，就能实时识别身边的英文。")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -182,22 +188,22 @@ struct ScanCameraView: View {
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: 56, height: 56)
-            .background(Color.white.opacity(0.12), in: .circle)
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
-    /// 黄色快门（和底部导航同一张图）；黄色色块是偏的，按黑色圆的圆心居中
+    /// 快门：和首页的相机同一个亮色，外面一圈白
     private var shutter: some View {
-        let width: CGFloat = 118
-        let height = width * 778 / 864
-        return Button { shutterTapped() } label: {
-            Image("TabShutter")
-                .resizable()
-                .frame(width: width, height: height)
-                .offset(x: (0.5 - 0.4711) * width, y: (0.5 - 0.5495) * height)
-                .scaleEffect(isCapturing ? 0.9 : 1)
-                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isCapturing)
-                .frame(width: 84, height: 84)
-                .contentShape(.circle)
+        Button { shutterTapped() } label: {
+            ZStack {
+                Circle().stroke(.white, lineWidth: 3.5)
+                PickleDrawing(name: "PickleBlob")
+                    .foregroundStyle(pickle.accent)
+                    .padding(6)
+                    .scaleEffect(isCapturing ? 0.86 : 1)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isCapturing)
+            }
+            .frame(width: 84, height: 84)
+            .contentShape(.circle)
         }
         .buttonStyle(.pressable)
         .disabled(isCapturing)

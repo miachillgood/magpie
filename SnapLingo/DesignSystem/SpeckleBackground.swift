@@ -45,29 +45,28 @@ struct SpeckleBackground: View {
     }
 }
 
-/// 页面顶部的主题色斑点底纹，往下很快过渡成透明（露出下面的浅灰）；复习页和「我的」共用
+/// 页面顶部的一片主题色，往下很快过渡成页面底色；复习页和「我的」共用
 struct ThemeWash: View {
     var height: CGFloat = 560
     /// 指定时不跟随用户选的主题色（引导页固定用暖沙，和欢迎页一致）
     var theme: HomeTheme? = nil
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
 
     var body: some View {
-        SpeckleBackground(base: (theme ?? HomeTheme(storedValue: themeRaw)).base)
-            .frame(height: height)
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 0.82)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .padding(.top, -160)
-            .allowsHitTesting(false)
+        let colors = (theme ?? HomeTheme(storedValue: themeRaw)).colors
+        LinearGradient(
+            stops: [
+                .init(color: colors.paper, location: 0),
+                .init(color: colors.paper, location: 0.6),
+                .init(color: colors.paper.opacity(0), location: 1)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .frame(height: height)
+        .padding(.top, -160)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -83,14 +82,17 @@ private struct SeededRandom {
     }
 }
 
-/// 首页顶部斑点底纹的主题色，在「我的」里选；默认灰蓝
+/// 整个 App 的主题色，在「我的」里选；默认米色。颜色本身在 PicklePalette 里
 enum HomeTheme: String, CaseIterable, Identifiable {
-    case sky
-    case sand
-    case lilac
-    case sage
-    case blush
     case stone
+    case sand
+    case blush
+    case sage
+    case lilac
+    case sky
+
+    /// 新用户第一次打开时的颜色
+    static let standard = HomeTheme.stone
 
     static let storageKey = "homeTheme"
 
@@ -107,19 +109,13 @@ enum HomeTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    var base: Color {
-        switch self {
-        case .sky: Color(light: UIColor(hex: 0xCED9DE), dark: UIColor(hex: 0x32393A))
-        case .sand: Color(light: UIColor(hex: 0xE4D2C0), dark: UIColor(hex: 0x433526))
-        case .lilac: Color(light: UIColor(hex: 0xDDD0D2), dark: UIColor(hex: 0x312221))
-        case .sage: Color(light: UIColor(hex: 0xCDD2C8), dark: UIColor(hex: 0x363830))
-        case .blush: Color(light: UIColor(hex: 0xE8D2D0), dark: UIColor(hex: 0x463733))
-        case .stone: Color(light: UIColor(hex: 0xEEE7D8), dark: UIColor(hex: 0x383530))
-        }
-    }
+    var colors: PickleColors { PickleColors(theme: rawValue) }
+
+    /// 深一档的色块
+    var base: Color { PicklePalette.named(rawValue).color(.block) }
 
     init(storedValue: String) {
-        self = HomeTheme(rawValue: storedValue) ?? .sky
+        self = HomeTheme(rawValue: storedValue) ?? .standard
     }
 
     /// 主题色调淡：和页面米色底按比例混合，复习页的词夹格子用它，和顶部的斑点底是同一个颜色

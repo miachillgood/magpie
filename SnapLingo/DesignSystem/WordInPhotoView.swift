@@ -6,7 +6,7 @@
 import SwiftUI
 import UIKit
 
-/// 把照片裁到这个词出现的位置，并框出这个词 —— “你是在这里见到它的”
+/// 把照片裁到这个词出现的位置，并用笔圈出这个词 —— “你是在这里见到它的”
 struct WordInPhotoView: View {
     var word: VocabWord
     var scan: Scan
@@ -58,14 +58,11 @@ struct WordInPhotoView: View {
             y: crop.highlight.minY * imageSize.height * scale + offsetY,
             width: crop.highlight.width * imageSize.width * scale,
             height: crop.highlight.height * imageSize.height * scale
-        ).insetBy(dx: -5, dy: -4)
+        ).insetBy(dx: -16, dy: -13)
 
-        return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .strokeBorder(Theme.brand, lineWidth: 2.5)
-            .background(Theme.brand.opacity(0.15), in: .rect(cornerRadius: 6, style: .continuous))
+        return WordRing(onPhoto: true)
             .frame(width: rect.width, height: rect.height)
             .position(x: rect.midX, y: rect.midY)
-            .shadow(color: .black.opacity(0.25), radius: 3)
     }
 
     // MARK: - 计算裁切区域

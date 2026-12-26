@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Magpie Word Collection</string>
+			<string>Pickle Word Collection</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -28,7 +28,7 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Magpie Word Collection</string>
+			<string>Pickle Word Collection</string>
 			<key>UTTypeIdentifier</key>
 			<string>name.Mia.SnapLingo.wordpack</string>
 			<key>UTTypeTagSpecification</key>
@@ -42,5 +42,10 @@
 			</dict>
 		</dict>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 </dict>
 </plist>

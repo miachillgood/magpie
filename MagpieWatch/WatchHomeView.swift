@@ -24,7 +24,7 @@ struct WatchHomeView: View {
                     Text(verbatim: folder).font(.headline).lineLimit(2)
                 }
                 if !store.hasTodaysPlan {
-                    message(symbol: "iphone", text: "打开 iPhone 上的 Magpie 同步今天的词")
+                    message(symbol: "iphone", text: "打开 iPhone 上的 Pickle 同步今天的词")
                 } else if store.snapshot?.folderID != nil && store.snapshot?.cards.isEmpty == true {
                     message(symbol: "folder", text: "词夹里没有可复习的词")
                 } else if store.remaining.isEmpty {
@@ -54,7 +54,7 @@ struct WatchHomeView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Magpie")
+        .navigationTitle("Pickle")
         .toolbar {
             // 右上角的麦克风：想说一句话不会说，点开系统听写，说完问 AI
             ToolbarItem(placement: .topBarTrailing) {

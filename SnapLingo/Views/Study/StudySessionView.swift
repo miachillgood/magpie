@@ -11,16 +11,12 @@ struct StudySessionView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pickle) private var pickle
     @State private var session: StudySession?
 
     var body: some View {
         ZStack {
-            PaperBackground()
-            MeshBackdrop(colors: backdropColors)
-                .frame(maxHeight: .infinity, alignment: .top)
-                // 结算页是干净的米色底，和效果图一致
-                .opacity(session?.isFinished == true ? 0 : 0.9)
-                .animation(.easeInOut(duration: 0.6), value: session?.current?.id)
+            pickle.paper.ignoresSafeArea()
             if let session {
                 if session.isFinished {
                     SessionCompleteView(session: session, onContinue: { continueToday() }, onMore: { learnMore() }, onDone: { finish() })
@@ -33,13 +29,16 @@ struct StudySessionView: View {
         }
         .animation(.smooth, value: session?.isFinished)
         .task {
-            session = StudySession.make(scope: request.scope, context: context)
+            let made = StudySession.make(scope: request.scope, context: context)
+            #if DEBUG
+            // 截图用：-screen answer 直接翻到意思那一面
+            if ProcessInfo.processInfo.arguments.contains("answer") {
+                made.missedCurrent = true
+                made.revealed = true
+            }
+            #endif
+            session = made
         }
-    }
-
-    private var backdropColors: [Color] {
-        let scene = session?.current?.word.latestScan?.scene ?? .general
-        return [scene.pastel, Pastel.pink, Pastel.lavender]
     }
 
     /// 今天的计划还没学完：再开一轮（从照片、某一天进来的也回到今日计划）
@@ -64,112 +63,137 @@ struct StudySessionView: View {
 
 // MARK: - 卡片学习
 
+/// 先想一想（正面），再看意思（背面）。单词从布袋里掉出来，是同一张纸条一直留在上面
 private struct StudyCardsView: View {
     @Bindable var session: StudySession
     var onClose: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.pickle) private var pickle
+    /// 复习学过的词时，照片上的单词先遮住；准备好了才显示
+    @State private var recall: PhotoRecall?
+    @State private var preparedID: UUID?
+    @State private var dropped = false
 
     var body: some View {
-        VStack(spacing: Spacing.md) {
+        VStack(spacing: 0) {
             topBar
             if let card = session.current {
-                FlipCard(flipped: session.revealed) {
-                    CardFront(card: card)
-                } back: {
-                    CardBack(word: card.word)
-                }
-                .id(card.id)
-                .transition(.asymmetric(
-                    insertion: .move(edge: .trailing).combined(with: .opacity),
-                    removal: .move(edge: .leading).combined(with: .opacity)
-                ))
-                .onTapGesture { reveal() }
-                .accessibilityAction(named: session.revealed ? "看正面" : "显示释义") { reveal() }
-
+                page(card)
+                    .id(card.id)
+                    .transition(.push(from: .trailing))
                 controls
+                    .padding(.top, 10)
             }
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.bottom, Spacing.xs)
+        .frame(maxWidth: 640)
+        .task(id: session.current?.id) { prepare() }
         .sensoryFeedback(trigger: session.ratingCount) { _, _ in
             session.lastRating == .again ? .impact(weight: .light) : .impact(flexibility: .soft)
         }
+        .sensoryFeedback(.selection, trigger: session.revealed)
     }
 
+    private func prepare() {
+        dropped = false
+        guard let card = session.current else { return }
+        recall = card.isNew && card.attempt == 0 ? nil : PhotoRecall(word: card.word)
+        preparedID = card.id
+        dropped = true
+    }
+
+    // MARK: 顶部
+
     private var topBar: some View {
-        HStack(spacing: Spacing.sm) {
-            CircleIconButton(symbol: "xmark", size: 40, action: onClose)
-                .accessibilityLabel("结束学习")
+        HStack(spacing: 10) {
+            Button("结束学习", systemImage: "xmark", action: onClose)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
 
             if let undo = session.pendingUndo {
-                CircleIconButton(symbol: "arrow.uturn.backward", size: 40) {
+                Button("撤销上次评分", systemImage: "arrow.uturn.backward") {
                     withAnimation(.smooth) { session.undoLast(context: context) }
                 }
-                .accessibilityLabel("撤销上次评分")
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 .accessibilityValue(undo.word.word)
             }
 
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.card.opacity(0.8))
-                    Capsule()
-                        .fill(Theme.brand)
-                        .frame(width: max(proxy.size.width * session.progress, session.progress > 0 ? 12 : 0))
-                }
-            }
-            .frame(height: 12)
-            .animation(.spring(response: 0.5, dampingFraction: 0.8), value: session.progress)
-            .accessibilityElement()
-            .accessibilityHidden(true)
+            Spacer()
 
             Group {
                 if session.isRetrying {
                     Text("重练 · 还剩 \(session.retriesRemaining)")
                 } else {
-                    Text("\(session.completedCount)/\(session.initialCount)")
+                    Text(verbatim: "\(min(session.completedCount + 1, session.initialCount)) / \(session.initialCount)")
                         .accessibilityLabel("进度 \(session.completedCount) / \(session.initialCount)")
                 }
             }
-                .font(.subheadline.weight(.heavy).monospacedDigit())
-                .foregroundStyle(Theme.ink.opacity(0.7))
-                .contentTransition(.numericText())
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(pickle.muted)
+            .contentTransition(.numericText())
         }
-        .padding(.top, Spacing.xs)
+        .labelStyle(.iconOnly)
+        .controlSize(.large)
+        .tint(pickle.ink)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
 
-    /// 先问会不会：会 / 简单直接下一张；不会就翻过来看意思，看完点“下一个”
+    // MARK: 一张卡
+
+    private func page(_ card: StudySession.Card) -> some View {
+        let hidesWord = !session.revealed && (preparedID != card.id || recall != nil)
+        return VStack(alignment: .leading, spacing: 0) {
+            if !session.revealed {
+                PickleTitle(text: String(localized: "给你**一个词**", comment: "Title of a review card. The part inside ** ** is italic: A word **for you.**"), style: .serif)
+                    .foregroundStyle(pickle.ink)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 14)
+                    .transition(.blurReplace)
+            }
+            WordSlipBag(word: hidesWord ? nil : card.word.word, appeared: dropped)
+                .padding(.top, 10)
+
+            if session.revealed {
+                AnswerSide(word: card.word)
+                    .transition(.blurReplace)
+            } else {
+                QuestionSide(word: card.word, recall: recall, isPrepared: preparedID == card.id)
+                    .transition(.blurReplace)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .contentShape(.rect)
+        .onTapGesture { reveal() }
+        .accessibilityAction(named: session.revealed ? "看正面" : "显示释义") { reveal() }
+    }
+
+    // MARK: 按钮
+
+    /// 先问会不会：会 / 简单直接下一张；不会就看意思，看完点“下一个”
     @ViewBuilder
     private var controls: some View {
         if session.missedCurrent {
-            HStack(spacing: Spacing.sm) {
-                Button {
+            VStack(spacing: 2) {
+                Button("重新评分") {
                     withAnimation(.smooth) {
                         session.missedCurrent = false
                         session.revealed = false
                     }
-                } label: {
-                    Label("重新评分", systemImage: "arrow.uturn.backward")
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, Spacing.md)
-                        .frame(height: 56)
-                        .background(Theme.card, in: .capsule)
-                        .overlay(Capsule().strokeBorder(Theme.hairline))
-                        .contentShape(.capsule)
                 }
-                .buttonStyle(.pressable)
-                .fixedSize()
-
-                PrimaryButton(title: "下一个", trailingSymbol: "chevron.right") {
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(pickle.ink)
+                .frame(minHeight: 44)
+                PickleBottomButton(title: String(localized: "下一个")) {
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                         session.rate(.again, context: context)
                     }
                 }
             }
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.blurReplace)
         } else {
-            HStack(spacing: Spacing.sm) {
+            HStack(spacing: 8) {
                 ForEach(ReviewRating.buttons) { rating in
                     RatingButton(rating: rating, interval: session.previewInterval(for: rating)) {
                         choose(rating)
@@ -177,13 +201,15 @@ private struct StudyCardsView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .transition(.opacity)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
+            .transition(.blurReplace)
         }
     }
 
     private func choose(_ rating: ReviewRating) {
         if rating == .again {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+            withAnimation(.smooth(duration: 0.4)) {
                 session.missedCurrent = true
                 session.revealed = true
             }
@@ -194,158 +220,134 @@ private struct StudyCardsView: View {
         }
     }
 
-    /// 点卡片可以翻过来看一眼、再翻回去；评分还是用下面的按钮
+    /// 点一下可以先看一眼意思、再点回来；评分还是用下面的按钮
     private func reveal() {
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
-            session.revealed.toggle()
-        }
+        guard !session.missedCurrent else { return }
+        withAnimation(.smooth(duration: 0.4)) { session.revealed.toggle() }
     }
 }
 
-// MARK: - 翻牌
+// MARK: - 先想一想
 
-/// 3D 翻牌：角度过半时切换正反面
-private struct FlipCard<Front: View, Back: View>: View {
-    var flipped: Bool
-    @ViewBuilder var front: Front
-    @ViewBuilder var back: Back
+private struct QuestionSide: View {
+    let word: VocabWord
+    var recall: PhotoRecall?
+    var isPrepared: Bool
 
-    var body: some View {
-        FlipContainer(angle: flipped ? 180 : 0, front: front, back: back)
-    }
-}
-
-private struct FlipContainer<Front: View, Back: View>: View, Animatable {
-    var angle: Double
-    var front: Front
-    var back: Back
-
-    var animatableData: Double {
-        get { angle }
-        set { angle = newValue }
-    }
-
-    var body: some View {
-        ZStack {
-            if angle < 90 {
-                front
-            } else {
-                back.rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.card, in: .rect(cornerRadius: Radius.hero, style: .continuous))
-        .clipShape(.rect(cornerRadius: Radius.hero, style: .continuous))
-        .softShadow(1.3)
-        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
-    }
-}
-
-// MARK: - 正面
-
-private struct CardFront: View {
-    let card: StudySession.Card
-
+    @Environment(\.pickle) private var pickle
     @State private var showingPhoto = false
-    @State private var recall: PhotoRecall?
-    @State private var checkedPhoto = false
 
     var body: some View {
-        if let recall {
-            PhotoRecallView(prompt: recall)
-        } else if checkedPhoto || (card.isNew && card.attempt == 0) {
-            standardFront
-        } else {
-            ProgressView().task {
-                recall = PhotoRecall(word: card.word)
-                checkedPhoto = true
+        VStack(alignment: .leading, spacing: 0) {
+            photo
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 120, maxHeight: 320)
+                .clipShape(.rect(cornerRadius: 24, style: .continuous))
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+
+            if let recall {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(recall.hint)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(pickle.ink)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.75)
+                    Text("遮住的是哪个英文？", tableName: "PhotoLearning")
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
+                }
+                .padding(.horizontal, 26)
+                .padding(.top, 14)
+            } else {
+                HStack(spacing: 2) {
+                    if !word.phonetic.isEmpty {
+                        Text(word.phonetic).font(.body).foregroundStyle(pickle.ink)
+                    }
+                    PickleSpeakButton(text: word.word)
+                    Spacer(minLength: 8)
+                    place
+                }
+                .padding(.horizontal, 26)
+                .padding(.top, 8)
+                .opacity(isPrepared ? 1 : 0)
             }
+        }
+        .fullScreenCover(isPresented: $showingPhoto) {
+            if let scan = word.latestScan { FullPhotoView(scan: scan) }
         }
     }
 
-    private var standardFront: some View {
-        let word = card.word
-        return VStack(spacing: 0) {
-            if let scan = word.latestScan, scan.isVoice {
-                // 说一说的场景没有照片：只标一下是在哪个场景里学的
-                Label { Text(scan.displayTitle) } icon: { IconImage(name: scan.scene.iconName, size: 18) }
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, 7)
-                    .background(scan.scene.pastel, in: .capsule)
-                    .padding(.top, Spacing.lg)
-            } else if let scan = word.latestScan {
-                WordInPhotoView(word: word, scan: scan)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 240)
-                    .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
-                    .overlay(alignment: .bottomLeading) {
-                        Label { Text(scan.displayTitle) } icon: { IconImage(name: scan.scene.iconName, size: 18) }
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, 7)
-                            .background(Theme.card, in: .capsule)
-                            .softShadow()
-                            .padding(Spacing.sm)
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        // 看整张照片
-                        Button { showingPhoto = true } label: {
-                            Image(systemName: "viewfinder")
-                                .font(.system(size: 17, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 40, height: 40)
-                                .background(.black.opacity(0.45), in: .circle)
-                        }
-                        .buttonStyle(.pressable)
-                        .padding(Spacing.sm)
-                        .accessibilityLabel("查看整张照片")
-                    }
-                    .padding(10)
-                    .accessibilityLabel("在「\(scan.displayTitle)」里看到的词")
-                    .fullScreenCover(isPresented: $showingPhoto) {
-                        FullPhotoView(scan: scan)
-                    }
-            }
-
-            Spacer(minLength: Spacing.md)
-
-            VStack(spacing: Spacing.sm) {
-                // 「怎么说」存下来的整句比单词长得多：字小一点，多给几行
-                let isSentence = word.word.split(separator: " ").count > 3
-                Text(word.word)
-                    .font(.system(size: isSentence ? 30 : 46, weight: .bold, design: .serif))
-                    .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(isSentence ? 4 : 2)
-                if !word.phonetic.isEmpty {
-                    Text(word.phonetic)
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(.secondary)
+    @ViewBuilder
+    private var photo: some View {
+        if let recall {
+            MaskedPhoto(prompt: recall)
+        } else if let scan = word.latestScan, !scan.isVoice {
+            WordInPhotoView(word: word, scan: scan, aspectRatio: 1.12)
+                .opacity(isPrepared ? 1 : 0)
+                .overlay(alignment: .topTrailing) {
+                    Button("查看整张照片", systemImage: "arrow.up.left.and.arrow.down.right") { showingPhoto = true }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .padding(12)
                 }
-                SpeakButton(text: word.word)
-                    .padding(.top, Spacing.xs)
-            }
-            .padding(.horizontal, Spacing.lg)
-
-            Spacer(minLength: Spacing.md)
-
-            Text(card.isNew ? "认识这个词吗？" : "还记得它的意思吗？")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.bottom, Spacing.lg)
+                .accessibilityLabel("在「\(scan.displayTitle)」里看到的词")
+        } else {
+            // 说一说、查词存下来的词没有照片
+            PickleVoice()
+                .padding(.vertical, 20)
         }
+    }
+
+    private var place: some View {
+        Text(word.latestScan?.displayTitle ?? "")
+            .font(.subheadline)
+            .foregroundStyle(pickle.muted)
+            .lineLimit(1)
     }
 }
 
-// MARK: - 背面
+/// 照片上把要考的词遮住。照片按宽度铺满，挪到能看见遮住的地方
+private struct MaskedPhoto: View {
+    let prompt: PhotoRecall
+    @Environment(\.pickle) private var pickle
 
-private struct CardBack: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let image = prompt.image.size
+            let scale = max(size.width / max(image.width, 1), size.height / max(image.height, 1))
+            let fitted = CGSize(width: image.width * scale, height: image.height * scale)
+            let focus = prompt.masks.first ?? CGRect(x: 0.5, y: 0.5, width: 0, height: 0)
+            let x = min(0, max(size.width - fitted.width, size.width / 2 - focus.midX * fitted.width))
+            let y = min(0, max(size.height - fitted.height, size.height / 2 - focus.midY * fitted.height))
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: prompt.image)
+                    .resizable()
+                    .frame(width: fitted.width, height: fitted.height)
+                ForEach(prompt.masks.indices, id: \.self) { index in
+                    let rect = prompt.masks[index]
+                    MarkerShape()
+                        .fill(pickle.accent)
+                        .frame(width: rect.width * fitted.width + 18, height: rect.height * fitted.height + 14)
+                        .position(x: rect.midX * fitted.width, y: rect.midY * fitted.height)
+                }
+            }
+            .frame(width: fitted.width, height: fitted.height)
+            .offset(x: x, y: y)
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - 再看意思
+
+private struct AnswerSide: View {
     let word: VocabWord
 
+    @Environment(\.pickle) private var pickle
     @AppStorage(AIConsent.storageKey) private var consentRaw = AIConsent.State.undecided.rawValue
 
     private var pendingText: String {
@@ -354,63 +356,91 @@ private struct CardBack: View {
             : String(localized: "AI 释义已关闭")
     }
 
+    /// 大字放短的意思，解释放下面一行
+    private var headline: String {
+        if !word.gloss.isEmpty { return word.gloss }
+        if word.explanationStatus == .ready { return word.meaning.isEmpty ? String(localized: "暂无释义") : word.meaning }
+        return pendingText
+    }
+
+    private var details: String {
+        guard word.explanationStatus == .ready, word.meaning != headline else { return "" }
+        return word.meaning
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                WordHeader(word: word, compact: true)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(headline)
+                        .font(.largeTitle.weight(.bold))
+                        .foregroundStyle(pickle.ink)
+                        .minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                }
+                HStack(spacing: 2) {
+                    if !word.phonetic.isEmpty {
+                        Text(word.phonetic).font(.body).foregroundStyle(pickle.ink)
+                    }
+                    PickleSpeakButton(text: word.word)
+                }
+                .padding(.leading, word.phonetic.isEmpty ? -12 : 0)
 
-                Text(word.explanationStatus == .ready ? (word.meaning.isEmpty ? String(localized: "暂无释义") : word.meaning) : (word.gloss.isEmpty ? pendingText : word.gloss))
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Theme.ink)
+                if !details.isEmpty {
+                    Text(details)
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
+                        .padding(.bottom, 14)
+                }
 
                 if !word.exampleSentence.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HighlightedText(text: word.exampleSentence, highlight: word.word)
-                            .font(.word(18, weight: .medium))
-                        Text(word.exampleTranslation)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(Spacing.md)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.insetFill, in: .rect(cornerRadius: Radius.small, style: .continuous))
+                    Text(marked(word.exampleSentence))
+                        .font(PickleFont.roman(for: word.exampleSentence, size: 26))
+                        .foregroundStyle(pickle.ink)
+                        .lineSpacing(5)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(word.exampleTranslation)
+                        .font(.callout)
+                        .foregroundStyle(pickle.muted)
+                        .padding(.top, 5)
                 }
 
                 if !word.sceneNote.isEmpty {
-                    Text("💡 \(word.sceneNote)")
-                        .font(.subheadline)
-                        .padding(Spacing.md)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Pastel.butter, in: .rect(cornerRadius: Radius.small, style: .continuous))
+                    Label(word.sceneNote, systemImage: "lightbulb")
+                        .font(.callout)
+                        .foregroundStyle(pickle.ink)
+                        .padding(.top, 14)
                 }
 
-                if !word.contextSnippet.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("📷 在照片里")
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(.secondary)
-                        HighlightedText(text: word.contextSnippet, highlight: word.word)
-                            .font(.word(16, weight: .regular))
-                    }
+                if let scan = word.latestScan, !scan.isVoice {
+                    WordInPhotoView(word: word, scan: scan, aspectRatio: 1.5)
+                        .frame(height: 220)
+                        .clipShape(.rect(cornerRadius: 24, style: .continuous))
+                        .padding(.top, 20)
+                        .accessibilityLabel("在「\(scan.displayTitle)」里看到的词")
+                    Text(scan.displayTitle)
+                        .font(.subheadline)
+                        .foregroundStyle(pickle.muted)
+                        .padding(.top, 9)
                 }
             }
-            .padding(Spacing.lg)
+            .padding(.horizontal, 24)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
     }
-}
 
-// MARK: - 评分按钮
-
-private extension ReviewRating {
-    /// 按钮上的喜鹊
-    var mascot: String {
-        switch self {
-        case .again: "RatingAgain"
-        case .easy:  "RatingEasy"
-        default:     "RatingGood"
+    /// 例句里这个词用亮色标出来
+    private func marked(_ sentence: String) -> AttributedString {
+        var result = AttributedString(sentence)
+        if let range = result.range(of: word.word, options: .caseInsensitive) {
+            result[range].backgroundColor = pickle.accent
+            result[range].foregroundColor = pickle.onAccent
         }
+        return result
     }
 }
 
@@ -452,6 +482,7 @@ private struct RatingButton: View {
     var rating: ReviewRating
     var interval: Int?
     var action: () -> Void
+    @Environment(\.pickle) private var pickle
 
     private var hint: String {
         guard rating != .again else { return String(localized: "查看提示") }
@@ -460,30 +491,32 @@ private struct RatingButton: View {
         return next.formatted(.relative(presentation: .named))
     }
 
+    private var isMain: Bool { rating != .again && rating != .easy }
+
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Image(rating.mascot)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 58)
-                    .padding(.bottom, 6)
-                Text(rating.title)
-                    .font(.headline.weight(.heavy))
-                    .foregroundStyle(Theme.ink)
-                Text(hint)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.ink.opacity(0.55))
+        Group {
+            // 「会」是最常点的那个，用实色玻璃；另外两个用透明玻璃
+            if isMain {
+                Button(action: action) { label(pickle.paper) }
+                    .buttonStyle(.glassProminent)
+                    .tint(pickle.ink)
+            } else {
+                Button(action: action) { label(pickle.ink) }
+                    .buttonStyle(.glass)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(rating.pastel, in: .rect(cornerRadius: Radius.card - 2, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card - 2, style: .continuous)
-                    .strokeBorder(rating.tint.opacity(0.25), lineWidth: 1)
-            )
         }
-        .buttonStyle(.pressable)
+        .buttonBorderShape(.roundedRectangle(radius: 24))
         .accessibilityLabel("\(rating.title)，\(hint)")
+    }
+
+    private func label(_ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(rating.title).font(.headline)
+            Text(hint).font(.footnote)
+        }
+        .foregroundStyle(color)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, minHeight: 50)
     }
 }

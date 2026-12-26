@@ -20,10 +20,10 @@ struct AIConsentView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(forImport ? "AI 补充所选词的空白释义" : forExpressions ? "这个怎么说？" : "让 AI 帮你挑词、写释义")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
+                    .font(.title2.weight(.bold))
                     .foregroundStyle(Theme.homeInk)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(forImport ? "已有词保留原释义和进度。点 AI 补充时，只发送选中且缺少释义的新词和语言设置给 Anthropic Claude。" : forExpressions ? "生成时会将输入或修订后的文字发送给 Anthropic Claude。" : "Magpie 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。")
+                Text(forImport ? "已有词保留原释义和进度。点 AI 补充时，只发送选中且缺少释义的新词和语言设置给 Anthropic Claude。" : forExpressions ? "生成时会将输入或修订后的文字发送给 Anthropic Claude。" : "Pickle 用 Anthropic 的 Claude 从照片文字里挑出适合你的词，再用你的母语写释义和例句。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -24,7 +24,7 @@ struct LearningToolsView: View {
                     }
                 }
             } header: {
-                Text("Magpie 入门精选")
+                Text("Pickle 入门精选")
             } footer: {
                 Text("收藏不会增加复习任务。打开词集后，可以只选想学的词。")
             }
@@ -104,7 +104,7 @@ struct PackImportView: View {
                 }.disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             Section {
-                Button("选择 CSV 或 Magpie 词集文件", systemImage: "doc") { filePicker = true }
+                Button("选择 CSV 或 Pickle 词集文件", systemImage: "doc") { filePicker = true }
                 Text("最多 1000 个词、2 MB。先预览，再保存；已有词的释义和复习进度保持不变。")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -296,12 +296,12 @@ struct PackShareView: View {
                 Section("发送文件") {
                     if (try? pack.encoded()) != nil {
                         ShareLink(item: PackFile(pack: pack), preview: SharePreview(pack.title)) {
-                            Label("分享 Magpie 词集", systemImage: "square.and.arrow.up")
+                            Label("分享 Pickle 词集", systemImage: "square.and.arrow.up")
                         }
                     } else {
                         Text("词集过大或内容过长，请分批分享。").foregroundStyle(.secondary)
                     }
-                    ShareLink(item: PackCSV(pack: pack), preview: SharePreview("Magpie CSV")) {
+                    ShareLink(item: PackCSV(pack: pack), preview: SharePreview("Pickle CSV")) {
                         Label("导出 CSV 表格", systemImage: "tablecells")
                     }
                 }

@@ -33,7 +33,7 @@ nonisolated struct WordPack: Codable, Hashable, Sendable {
     }
 
     func validated() throws -> WordPack {
-        guard version == 1 else { throw PackError.invalid(String(localized: "这个词集版本暂不支持，请更新 Magpie。")) }
+        guard version == 1 else { throw PackError.invalid(String(localized: "这个词集版本暂不支持，请更新 Pickle。")) }
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               title.count <= 100, summary.count <= 1000, author.count <= 100,
               !words.isEmpty, words.count <= 1000 else {

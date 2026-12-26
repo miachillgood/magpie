@@ -22,6 +22,9 @@ struct SessionCompleteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var celebrate = 0
     @State private var appeared = false
+    /// 纸条收进袋子了
+    @State private var tucked = false
+    @Environment(\.pickle) private var pickle
     /// 这一屏里刚回答过「节奏合适吗？」，显示调整后的结果
     @State private var paceAnswered = false
 
@@ -39,9 +42,9 @@ struct SessionCompleteView: View {
     }
 
     /// 主按钮：还有要学的就继续，计划学完了还有新词就多学几个，都没有就不放
-    private var primary: (title: LocalizedStringKey, action: () -> Void)? {
-        if plan.hasWork { return ("继续复习", onContinue) }
-        if backlog > 0 { return ("再学 5 个新词", onMore) }
+    private var primary: (title: String, action: () -> Void)? {
+        if plan.hasWork { return (String(localized: "继续复习"), onContinue) }
+        if backlog > 0 { return (String(localized: "再学 5 个新词"), onMore) }
         return nil
     }
 
@@ -52,114 +55,104 @@ struct SessionCompleteView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .pickleBottomBar(over: pickle.paper) { buttons }
+    }
+
+    /// 这一轮练过的词，写在纸条上收进袋子
+    private var slipWords: [String] {
+        Array(session.practisedWords.map(\.word).filter { $0.count <= 11 }.prefix(3))
+    }
+
+    private var title: String {
+        guard session.completedCount > 0 else {
+            return String(localized: "review.title.none", defaultValue: "今天**不用复习**", comment: "Review tab title when nothing is due today. The part inside ** ** is italic")
+        }
+        return session.completedCount == 1
+            ? String(localized: "complete.title.one", defaultValue: "**一个词**，收好了", comment: "Title of the page after a study round of exactly one word. The part inside ** ** is italic")
+            : String(localized: "complete.title.many", defaultValue: "**\(session.completedCount) 个词**，收好了", comment: "Title of the page after a study round, like \"8 words, in the bag.\". The part inside ** ** is italic")
     }
 
     private var result: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: Spacing.md)
+        VStack(alignment: .leading, spacing: 0) {
+            PickleTitle(text: title, style: .serif)
+                .foregroundStyle(pickle.ink)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .modifier(Entrance(appeared: appeared, delay: 0, reduceMotion: reduceMotion))
 
-            // 和介绍页一样，手写字所有语言都用英文
-            Text(verbatim: session.completedCount > 0 ? "Nice!" : "All clear!")
-                .font(.custom("ChalkboardSE-Bold", size: 46))
-                .foregroundStyle(Theme.homeInk)
-                .rotationEffect(.degrees(-5))
-                .opacity(appeared ? 1 : 0)
-                .offset(y: appeared ? 0 : -12)
-                .animation(motion(.spring(response: 0.5, dampingFraction: 0.6), delay: 0.05), value: appeared)
-                .accessibilityAddTraits(.isHeader)
+            // 先看见纸条，再一张张收进袋子
+            SlipsBag(words: slipWords, tucked: tucked)
+                .padding(.top, 14)
 
-            Image("CelebrateMagpie")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: showsPaceCheck ? 140 : 220)
-                .scaleEffect(appeared ? 1 : 0.5, anchor: .bottom)
-                .rotationEffect(.degrees(appeared ? 0 : -12), anchor: .bottom)
-                .opacity(appeared ? 1 : 0)
-                .animation(motion(.spring(response: 0.6, dampingFraction: 0.5), delay: 0.15), value: appeared)
-                .padding(.top, Spacing.sm)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 if session.completedCount > 0 {
-                    Text("这轮共练习")
-                        .font(.headline.weight(.bold))
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(appeared ? session.completedCount : 0, format: .number)
-                            .font(.system(size: 52, weight: .heavy, design: .rounded))
-                            .contentTransition(.numericText())
-                            .animation(motion(.smooth(duration: 0.8), delay: 0.35), value: appeared)
-                        // 英文等语言要分单复数（1 word / 8 words），数字单独显示，所以按数量选两条字符串
-                        Group {
-                            if session.completedCount == 1 {
-                                Text("session.wordsUnit.one", comment: "Unit after the big number 1 on the session complete page (1 word)")
-                            } else {
-                                Text("session.wordsUnit.other", comment: "Unit after the big number on the session complete page when it isn't 1 (8 words)")
-                            }
-                        }
-                        .font(.title3.weight(.bold))
+                    HStack(alignment: .top, spacing: 12) {
+                        count(session.rememberedCount, label: "首次答对")
+                        count(session.recoveredIDs.count, label: "重练答对")
+                        count(session.needsPracticeCount, label: "还需练习", marked: session.needsPracticeCount > 0)
                     }
-                } else {
-                    Text("今天没有要学的词")
-                        .font(.title3.weight(.bold))
+                    .padding(.top, 14)
+                    .modifier(Entrance(appeared: appeared, delay: 0.3, reduceMotion: reduceMotion))
+                }
+
+                Text("今日累计 · 新学 \(plan.newDone) · 复习 \(plan.reviewsDone)")
+                    .font(.subheadline)
+                    .foregroundStyle(pickle.muted)
+                    .padding(.top, 22)
+
+                if let undo = session.pendingUndo {
+                    Button {
+                        withAnimation(.smooth) { session.undoLast(context: context) }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Label("撤销上次评分", systemImage: "arrow.uturn.backward")
+                            Text(verbatim: undo.word.word).lineLimit(1)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(pickle.ink)
+                    .frame(minHeight: 44)
+                }
+
+                if showsPaceCheck, let settings = settingsRows.first {
+                    PaceCheckCard(settings: settings, newDone: plan.newDone, backlog: backlog, answered: paceAnswered) { step in
+                        answerPace(settings: settings, step: step)
+                    }
+                    .padding(.top, 18)
+                    .modifier(Entrance(appeared: appeared, delay: 0.45, reduceMotion: reduceMotion))
                 }
             }
-            .foregroundStyle(Theme.homeInk)
-            .padding(.top, Spacing.sm)
-            .modifier(Entrance(appeared: appeared, delay: 0.3, reduceMotion: reduceMotion))
-
-            if session.completedCount > 0 {
-                HStack(spacing: Spacing.sm) {
-                    tile(session.rememberedCount, label: "首次答对", color: Color(UIColor(hex: 0x4A8FD8)))
-                    tile(session.recoveredIDs.count, label: "重练答对", color: Color(UIColor(hex: 0xF0A12E)))
-                    tile(session.needsPracticeCount, label: "还需练习", color: Color(UIColor(hex: 0xE05A4E)))
-                }
-                .padding(.top, Spacing.lg)
-                .modifier(Entrance(appeared: appeared, delay: 0.45, reduceMotion: reduceMotion))
-            }
-
-            Text("今日累计 · 新学 \(plan.newDone) · 复习 \(plan.reviewsDone)")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.homeMuted)
-                .multilineTextAlignment(.center)
-                .padding(.top, Spacing.md)
-
-            if let undo = session.pendingUndo {
-                Button {
-                    withAnimation(.smooth) { session.undoLast(context: context) }
-                } label: {
-                    Label("撤销上次评分", systemImage: "arrow.uturn.backward")
-                    Text(verbatim: undo.word.word).lineLimit(1)
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
-            }
-
-            if showsPaceCheck, let settings = settingsRows.first {
-                PaceCheckCard(settings: settings, newDone: plan.newDone, backlog: backlog, answered: paceAnswered) { step in
-                    answerPace(settings: settings, step: step)
-                }
-                .padding(.top, Spacing.md)
-                .modifier(Entrance(appeared: appeared, delay: 0.55, reduceMotion: reduceMotion))
-            }
+            .padding(.horizontal, 24)
 
             Spacer(minLength: Spacing.md)
-
-            VStack(spacing: Spacing.sm) {
-                if let primary {
-                    PrimaryButton(title: primary.title, action: primary.action)
-                    SecondaryButton(title: "回到首页", action: onDone)
-                } else {
-                    PrimaryButton(title: "回到首页", action: onDone)
-                }
-            }
-            .modifier(Entrance(appeared: appeared, delay: 0.6, reduceMotion: reduceMotion))
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.bottom, Spacing.md)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
         .sensoryFeedback(.success, trigger: celebrate)
-        .onAppear {
-            celebrate += 1
+        .task {
+            guard !appeared else { return }
             appeared = true
+            guard session.completedCount > 0 else { return }
+            if !reduceMotion { try? await Task.sleep(for: .milliseconds(900)) }
+            tucked = true
+            celebrate += 1
+        }
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 2) {
+            if let primary {
+                PickleBottomButton(title: primary.title, action: primary.action)
+                Button("回到首页", action: onDone)
+                    .buttonStyle(.plain)
+                    .font(.headline)
+                    .foregroundStyle(pickle.ink)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(.rect)
+            } else {
+                PickleBottomButton(title: String(localized: "回到首页"), symbol: nil, action: onDone)
+            }
         }
     }
 
@@ -173,24 +166,21 @@ struct SessionCompleteView: View {
         StudyReminder.refresh(context: context)
     }
 
-    private func motion(_ animation: Animation, delay: Double) -> Animation? {
-        reduceMotion ? nil : animation.delay(delay)
-    }
-
-    private func tile(_ value: Int, label: LocalizedStringKey, color: Color) -> some View {
-        VStack(spacing: 4) {
+    /// 一个大数字，下面写它是什么；要再练的那一个用马克笔标出来
+    private func count(_ value: Int, label: LocalizedStringKey, marked: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value, format: .number)
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundStyle(color)
+                .font(.custom(PickleFont.serif, fixedSize: 44))
+                .foregroundStyle(marked ? pickle.onAccent : pickle.ink)
+                .contentTransition(.numericText())
+                .marked(marked, color: pickle.accent)
+                .padding(.leading, marked ? 9 : 0)
             Text(label)
-                .font(.footnote.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.homeInk.opacity(0.6))
+                .font(.footnote)
+                .foregroundStyle(pickle.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.md + 2)
-        .background(Theme.card, in: .rect(cornerRadius: 18, style: .continuous))
-        .shadow(color: .black.opacity(0.04), radius: 8, y: 3)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -232,7 +222,6 @@ private struct PaceCheckCard: View {
         .frame(maxWidth: .infinity)
         .padding(Spacing.md)
         .background(Theme.sheet, in: .rect(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 10, y: 4)
     }
 
     private func choice(_ title: LocalizedStringKey, step: Int) -> some View {

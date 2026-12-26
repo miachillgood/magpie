@@ -512,48 +512,48 @@
         }
       }
     },
-    "先在 iPhone 上的 Magpie 打开 AI 功能" : {
+    "先在 iPhone 上的 Pickle 打开 AI 功能" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on AI in Magpie on your iPhone first"
+            "value" : "Turn on AI in Pickle on your iPhone first"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero activa la IA en Magpie en tu iPhone"
+            "value" : "Primero activa la IA en Pickle en tu iPhone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先にiPhoneのMagpieでAIをオンにしてね"
+            "value" : "先にiPhoneのPickleでAIをオンにしてね"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 iPhone의 Magpie에서 AI를 켜 주세요"
+            "value" : "먼저 iPhone의 Pickle에서 AI를 켜 주세요"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ative a IA no Magpie do iPhone primeiro"
+            "value" : "Ative a IA no Pickle do iPhone primeiro"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先在 iPhone 上的 Magpie 打开 AI 功能"
+            "value" : "先在 iPhone 上的 Pickle 打开 AI 功能"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先在 iPhone 上的 Magpie 打開 AI 功能"
+            "value" : "先在 iPhone 上的 Pickle 打開 AI 功能"
           }
         }
       }
@@ -926,48 +926,48 @@
         }
       }
     },
-    "打开 iPhone 上的 Magpie 同步今天的词" : {
+    "打开 iPhone 上的 Pickle 同步今天的词" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Magpie on your iPhone to sync today's words"
+            "value" : "Open Pickle on your iPhone to sync today's words"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Magpie en tu iPhone para sincronizar las palabras de hoy"
+            "value" : "Abre Pickle en tu iPhone para sincronizar las palabras de hoy"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhoneでMagpieを開いて今日の単語を同期してね"
+            "value" : "iPhoneでPickleを開いて今日の単語を同期してね"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone에서 Magpie를 열어 오늘의 단어를 동기화하세요"
+            "value" : "iPhone에서 Pickle을 열어 오늘의 단어를 동기화하세요"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o Magpie no iPhone para sincronizar as palavras de hoje"
+            "value" : "Abra o Pickle no iPhone para sincronizar as palavras de hoje"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 iPhone 上的 Magpie 同步今天的词"
+            "value" : "打开 iPhone 上的 Pickle 同步今天的词"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 iPhone 上的 Magpie 同步今天的詞"
+            "value" : "打開 iPhone 上的 Pickle 同步今天的詞"
           }
         }
       }

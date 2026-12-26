@@ -95,15 +95,14 @@ struct ScanThumbnail: View {
 
     var body: some View {
         Rectangle()
-            .fill(scan?.scene.pastel ?? Theme.insetFill)
+            .fill(Theme.placeChip)
             .overlay {
                 if let image = scan?.thumbnailImage {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Text(scan?.scene.emoji ?? "📷")
-                        .font(.largeTitle)
+                    IconImage(name: scan?.scene.iconName ?? "icon-camera", size: 40)
                 }
             }
             .clipped()

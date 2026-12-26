@@ -11,7 +11,9 @@ struct RootTabView: View {
     @Environment(AppCoordinator.self) private var coordinator
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.pickle) private var pickle
     @State private var sampleToReview: StudyScope?
+    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.standard.rawValue
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]
@@ -37,11 +39,11 @@ struct RootTabView: View {
         )) {
             Tab("记录", systemImage: "photo.on.rectangle.angled", value: AppTab.home) {
                 HomeView().hidingSystemTabBar()
-                    .tint(Theme.brand)
+                    .tint(pickle.line)
             }
             Tab("复习", systemImage: "rectangle.on.rectangle.angled", value: AppTab.review) {
                 ReviewView().hidingSystemTabBar()
-                    .tint(Theme.brand)
+                    .tint(pickle.line)
             }
             if AppTabBar.usesSystemTabBar {
                 // role: .search 让系统把它放成标签栏右边独立的圆形玻璃按钮
@@ -52,7 +54,7 @@ struct RootTabView: View {
             }
         }
         // 选中的标签用墨色（页面内容在上面单独设回品牌色）
-        .tint(AppTabBar.usesSystemTabBar ? Theme.homeInk : Theme.brand)
+        .tint(AppTabBar.usesSystemTabBar ? pickle.ink : pickle.line)
         .modifier(SystemTabBarChrome())
         .fullScreenCover(isPresented: $coordinator.showingScan) {
             ScanFlowView()
@@ -74,6 +76,7 @@ struct RootTabView: View {
         }
         .onChange(of: todayPlan, initial: true) { _, plan in
             coordinator.reviewPending = plan.hasWork
+            WidgetBridge.update(plan: plan, words: words)
             // 也覆盖当天新增词、改目标、撤销评分及手表同步引起的计划变化。
             if plan.doneToday > 0, let latest = logs.last, Calendar.current.isDateInToday(latest.reviewedAt),
                latest.dayProgress != plan.overallProgress {
@@ -83,6 +86,7 @@ struct RootTabView: View {
         #if DEBUG
         .task { openDebugScreen() }
         #endif
+        .onChange(of: themeRaw) { WidgetBridge.update(plan: todayPlan, words: words) }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             guard let id = SpotlightIndexer.wordID(from: activity) else { return }
             coordinator.showingScan = false
@@ -94,6 +98,8 @@ struct RootTabView: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active, !SnapLingoApp.isDemoPreview else { return }
+            // 先收下小组件上评的分，再把新的计划写回去
+            WidgetBridge.importRatings(context: context)
             SpotlightIndexer.reindex(words)
             let settings = UserSettings.current(in: context)
             SpeechService.shared.accent = settings.accent
@@ -112,6 +118,9 @@ struct RootTabView: View {
         case "review": coordinator.selectedTab = .review
         case "camera": coordinator.startScan()
         case "study": coordinator.startStudy()
+        // 新词先看问题；answer 直接翻到意思那一面
+        case "question", "answer": coordinator.startStudy(.day(Date()))
+        case "recall": coordinator.startStudy(.today(extraNew: 0))
         case "word":
             // -screen word -openWord dozen：直接打开单词详情（录视频用）
             if let i = arguments.firstIndex(of: "-openWord"), i + 1 < arguments.count,

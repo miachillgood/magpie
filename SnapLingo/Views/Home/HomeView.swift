@@ -2,8 +2,8 @@
 //  HomeView.swift
 //  SnapLingo
 //
-//  首页 = 照片墙。上半部分是最近一次拍照那天的照片墙 + 一句话 + 单词胶囊 + 按钮，
-//  文字跟着那天离现在多久变化（见 HomeMood）；下半部分是白色底板，按天排出拍过的照片。
+//  首页分三块：最近一次捡到了什么（布袋）→ 怎么说 → 每天的记录。
+//  标题跟着那天离现在多久变化（见 HomeMood）。
 //
 
 import SwiftUI
@@ -12,112 +12,159 @@ import SwiftData
 struct HomeView: View {
     @Environment(AppCoordinator.self) private var coordinator
     @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
-    private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
+    /// 自己的照片；一张都没有时，先放圈过词的示例照片（欢迎页里那张），首页不会空着
+    private var scans: [Scan] {
+        let own = allScans.filter { !$0.isSamplePhoto }
+        return own.isEmpty ? allScans.filter { $0.isSamplePhoto && !$0.words.isEmpty } : own
+    }
     @Query(sort: \LearningRecord.createdAt, order: .reverse) private var records: [LearningRecord]
     @Query private var words: [VocabWord]
     @Query(sort: \ReviewLog.reviewedAt) private var logs: [ReviewLog]
     @Query(sort: \UserSettings.createdAt) private var settingsRows: [UserSettings]
     @State private var path = NavigationPath()
-    #if DEBUG
-    @State private var showingExpressionDemo = false
-    @State private var openedExpressionDemo = false
-    #endif
+    @State private var openedDebugPage = false
+    @State private var scroll = ScrollPosition()
     @State private var showingMe = false
-    @AppStorage(HomeTheme.storageKey) private var themeRaw = HomeTheme.sky.rawValue
+    @Environment(\.pickle) private var pickle
     @Namespace private var zoom
 
     var body: some View {
+        let hero = hero
         NavigationStack(path: $path) {
-            GeometryReader { proxy in
-                let content = hero
-                let metrics = HomeMetrics(size: proxy.size, firstScreen: HomeMetrics.firstScreenHeight(for: content))
-                ScrollViewReader { reader in
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            if latestDayScans.isEmpty, let recent = records.first(where: { !$0.words.isEmpty }) {
-                                VStack(alignment: .leading, spacing: Spacing.md) {
-                                    Text("最近收下的词").font(.title2.bold())
-                                    FlowLayout(spacing: Spacing.xs) {
-                                        ForEach(recent.words.prefix(5)) { word in
-                                            NavigationLink { WordDetailView(word: word) } label: {
-                                                Text(verbatim: word.word).font(.headline)
-                                                    .padding(12).background(Theme.card, in: .capsule)
-                                            }
-                                        }
-                                    }
-                                    PrimaryButton(title: "拍张照片", symbol: "camera") { coordinator.startScan() }
-                                }
-                                .foregroundStyle(Theme.homeInk)
-                                .padding(Spacing.lg).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(theme.base)
+            ScrollView {
+                VStack(spacing: 0) {
+                    PickupHero(
+                        title: title,
+                        photos: hero.photos.filter { !$0.isVoice },
+                        chips: hero.chips,
+                        action: hero.action,
+                        actionTitle: hero.actionTitle,
+                        actionSymbol: hero.symbolLeads ? hero.actionSymbol : nil,
+                        note: note(for: hero),
+                        zoom: zoom,
+                        onAction: perform,
+                        onOpenBag: {
+                            if let sample = hero.photos.first, sample.isSamplePhoto {
+                                path.append(sample)
+                            } else if let day = hero.photos.first?.createdAt {
+                                path.append(HomeRoute.day(day))
                             } else {
-                                HomeHero(
-                                    content: content,
-                                    background: theme.base,
-                                    minHeight: metrics.heroMinHeight,
-                                    metrics: metrics,
-                                    onAction: { perform($0, scroll: reader) }
-                                )
-                                .id(content.mood)
+                                coordinator.startScan()
                             }
+                        }
+                    )
+                    .id(hero.mood)
 
-                            timeline(metrics: metrics)
-                                .id(Self.timelineID)
-                        }
+                    NavigationLink(value: HomeRoute.sayIt) {
+                        SayItDoor()
+                            .matchedTransitionSource(id: Self.sayItID, in: zoom)
                     }
-                    .scrollIndicators(.hidden)
-                    .background {
-                        // 往下拉过头时露出白色，往上拉过头时露出顶部的底色
-                        VStack(spacing: 0) {
-                            theme.base
-                            Theme.sheet
-                        }
-                        .ignoresSafeArea()
-                    }
+                    .buttonStyle(.pressable)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 28)
+
+                    DayTimeline(days: earlierDays(than: hero), showsWeekLink: !scans.isEmpty || !records.isEmpty, zoom: zoom)
                 }
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
+            .scrollIndicators(.hidden)
+            .scrollPosition($scroll)
+            // 标题栏后面用实一点的边缘，滚过去的字不会和字标叠在一起
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .background(pickle.paper.ignoresSafeArea())
             .appTabBar()
-            // 字标和「我的」放进系统导航栏：右上角是 iOS 26 的玻璃按钮
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    // 手写字标图（模板渲染，跟着墨色变，深色模式下也看得清）
-                    Image("HomeWordmark")
-                        .resizable()
-                        // 导航栏会把图往小里压，宽高都写死（原图 1468 × 518）
-                        .frame(width: 30 * 1468 / 518, height: 30)
-                        .foregroundStyle(Theme.homeInk)
-                        .accessibilityLabel(Text(verbatim: "Magpie"))
-                        .accessibilityAddTraits(.isHeader)
-                }
-                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarLeading) { PickleWordmark() }
+                    .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
+                    // 系统的玻璃按钮
                     Button("我的", systemImage: "person") { showingMe = true }
-                    .tint(Theme.homeInk)
+                        .tint(pickle.ink)
                 }
             }
             .libraryDestinations(zoom: zoom)
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .sayIt:
+                    // 从那一块原地放大成整页，往下拖或从左边滑都能收回去
+                    SayItView()
+                        .navigationTransition(.zoom(sourceID: Self.sayItID, in: zoom))
+                case .day(let day):
+                    DayPageView(day: day, zoom: zoom)
+                case .week:
+                    WeekPageView(zoom: zoom)
+                }
+            }
+            .onChange(of: coordinator.sayItRequest, initial: true) { _, request in
+                guard request != nil else { return }
+                coordinator.sayItRequest = nil
+                showingMe = false
+                path = NavigationPath([HomeRoute.sayIt])
+            }
             .sheet(isPresented: $showingMe) {
                 MeView()
             }
             #if DEBUG
-            .navigationDestination(isPresented: $showingExpressionDemo) { SayItView() }
-            .task {
-                // 截图用：-screen me 直接打开「我的」
-                let arguments = ProcessInfo.processInfo.arguments
-                if let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count, arguments[index + 1] == "me" {
-                    showingMe = true
-                }
-                if !openedExpressionDemo, SnapLingoApp.isDemoPreview, arguments.contains("-expressionFixture") {
-                    openedExpressionDemo = true
-                    showingExpressionDemo = true
-                }
-            }
+            .task { openDebugPage() }
             #endif
         }
     }
 
-    private static let timelineID = "timeline"
+    private static let sayItID = "sayIt"
+
+    #if DEBUG
+    /// 截图用：-screen me / feed / day / week / say / sayresult 直接打开对应页面
+    private func openDebugPage() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !openedDebugPage, let index = arguments.firstIndex(of: "-screen"), index + 1 < arguments.count else { return }
+        openedDebugPage = true
+        switch arguments[index + 1] {
+        case "me": showingMe = true
+        case "feed": scroll.scrollTo(y: 640)
+        case "day": path.append(HomeRoute.day(latestDayScans.first?.createdAt ?? Date()))
+        case "week": path.append(HomeRoute.week)
+        case "say", "sayresult": path.append(HomeRoute.sayIt)
+        default: break
+        }
+    }
+    #endif
+
+    // MARK: - 标题
+
+    /// 今天我**捡到了** / 昨天我**捡到了** / 周六我**捡到了** / 上次我**捡到了**
+    private var title: String {
+        switch mood {
+        case .today:
+            String(localized: "今天我**捡到了**", comment: "Home title when photos were taken today. The part inside ** ** is handwritten, keep it short: Today I **picked up**")
+        case .recent:
+            String(localized: "\(HomeDates.whenPhrase(for: latestDayScans.first?.createdAt ?? Date()))我**捡到了**", comment: "Home title for the last day with photos. The argument is Yesterday or a weekday: Yesterday I **picked up**")
+        case .away:
+            String(localized: "上次我**捡到了**", comment: "Home title when the last photo is over a week old: Last time I **picked up**")
+        case .empty:
+            String(localized: "去捡**一个词**", comment: "Home title before the first photo: Pick up **a word**")
+        }
+    }
+
+    /// 按钮右边：照片多就写几张，去了几个地方就写几个地点
+    private func note(for hero: HomeHeroContent) -> String? {
+        guard !hero.photos.isEmpty else { return String(localized: "或者试试示例", comment: "Small text next to the camera button on an empty home page; sample scenes are listed above it") }
+        let places = PickleDay.places(of: hero.photos.filter { !$0.isVoice }).count
+        if hero.photos.count > 3 { return String(localized: "\(hero.photos.count) 张照片") }
+        return places > 1 ? String(localized: "\(places) 个地点") : String(localized: "\(hero.photos.count) 张照片")
+    }
+
+    /// 布袋里已经是最近那一天，下面从再前一天开始
+    private func earlierDays(than hero: HomeHeroContent) -> [PickleDay] {
+        let calendar = Calendar.current
+        return PickleDay.all(scans: scans, records: records).compactMap { day in
+            guard let shown = hero.photos.first?.createdAt, calendar.isDate(day.day, inSameDayAs: shown) else { return day }
+            // 照片已经在布袋里了；那天要是还问过「怎么说」、查过词，这几条仍然列出来
+            guard !day.voiceScans.isEmpty || !day.records.isEmpty else { return nil }
+            return PickleDay(day: day.day, scans: day.voiceScans, records: day.records)
+        }
+    }
 
     // MARK: - 数据
 
@@ -147,8 +194,6 @@ struct HomeView: View {
         guard let settings = settingsRows.first else { return .empty }
         return StudyStore.plan(settings: settings, words: words, logs: logs)
     }
-
-    private var theme: HomeTheme { HomeTheme(storedValue: themeRaw) }
 
     private var mood: HomeMood {
         #if DEBUG
@@ -204,15 +249,15 @@ struct HomeView: View {
     /// 今天在 [公交站] 捡到 [5 个词]
     private func todayHero(_ day: [Scan]) -> HomeHeroContent {
         let dayWords = Self.words(of: day)
-        let single = day.count == 1
         return HomeHeroContent(
             mood: .today,
             label: "Nice find!",
             lines: [[Self.whereCaption(day)], Self.placeLine(day), Self.pickedUp(dayWords.count)],
             chips: dayWords.prefix(4).map { .word($0) },
             chipsNote: nil,
-            action: single ? .openScan(day[0]) : .studyDay(day[0].createdAt),
-            actionTitle: single ? String(localized: "看看新词") : String(localized: "学这些词", comment: "Home button: study the words picked up that day"),
+            // 示例照片不算进某一天的记录，直接学这张照片上的词
+            action: day[0].isSamplePhoto ? .studyScan(day[0].id) : .studyDay(day[0].createdAt),
+            actionTitle: String(localized: "学这 \(dayWords.count) 个词"),
             actionSymbol: "arrow.right",
             photos: day
         )
@@ -348,112 +393,15 @@ struct HomeView: View {
 
     // MARK: - 动作
 
-    private func perform(_ action: HomeHeroAction, scroll: ScrollViewProxy) {
+    private func perform(_ action: HomeHeroAction) {
         switch action {
         case .openScan(let scan): path.append(scan)
         case .openWord(let word): path.append(word)
         case .study: coordinator.startStudy()
         case .studyDay(let day): coordinator.startStudy(.day(day))
+        case .studyScan(let id): coordinator.startStudy(.scan(id))
         case .scan: coordinator.startScan()
         case .openSample(let sample): coordinator.sampleScene = sample
-        case .showTimeline:
-            withAnimation(.smooth) { scroll.scrollTo(Self.timelineID, anchor: .top) }
         }
     }
-
-    // MARK: - 下方的照片时间线
-
-    private func timeline(metrics: HomeMetrics) -> some View {
-        let entries = TimelineEntry.merged(scans: scans, records: records)
-        let groups = HomeDates.groupByDay(entries) { $0.date }
-        return LazyVStack(alignment: .leading, spacing: 0) {
-            ExpressionEntry()
-                .padding(.horizontal, metrics.sidePadding)
-                .padding(.bottom, Spacing.lg)
-            ForEach(Array(groups.enumerated()), id: \.element.day) { index, group in
-                if index > 0 {
-                    DayDivider(index: index - 1, sidePadding: metrics.sidePadding)
-                }
-                let dayScans = group.items.compactMap { item -> Scan? in
-                    if case .photo(let scan) = item { return scan }
-                    return nil
-                }
-                let dayRecords = group.items.compactMap { item -> LearningRecord? in
-                    if case .text(let record) = item { return record }
-                    return nil
-                }
-                DayGroupSection(group: DayGroup(day: group.day, scans: dayScans, records: dayRecords),
-                                index: index, width: metrics.width, scale: metrics.width / 390,
-                                sidePadding: metrics.sidePadding, zoom: zoom)
-                ForEach(dayRecords) { record in
-                    NavigationLink { RecordDetailView(record: record) } label: { RecordCard(record: record) }
-                        .buttonStyle(.pressable)
-                        .padding(.horizontal, metrics.sidePadding)
-                        .padding(.top, 12)
-                }
-            }
-        }
-        .padding(.top, 26)
-        .padding(.bottom, 40)
-        .frame(maxWidth: .infinity, minHeight: metrics.height * 0.5, alignment: .top)
-        .background(
-            Theme.sheet,
-            in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous)
-        )
-        .shadow(color: .black.opacity(0.05), radius: 16, y: -8)
-    }
-}
-
-// MARK: - 屏幕适配
-
-/// 设计稿按 390pt 宽画。宽度决定整体缩放；矮屏幕（SE、mini）再压缩照片堆和留白，保证按钮在第一屏
-struct HomeMetrics {
-    var width: CGFloat
-    var height: CGFloat
-    /// 这一屏内容在设计稿（390pt 宽）里的高度
-    var firstScreen: CGFloat
-
-    init(size: CGSize, firstScreen: CGFloat = 650) {
-        width = max(size.width, 320)
-        height = max(size.height, 480)
-        self.firstScreen = firstScreen
-    }
-
-    /// 第一屏（标题、照片堆、句子、胶囊、按钮）的设计稿高度：随句子行数、有没有提示语变化。
-    /// 按 iPhone 17 Pro 实测校准（三行句子、两行胶囊约 640pt），再留一点余量
-    static func firstScreenHeight(for content: HomeHeroContent) -> CGFloat {
-        let fixed: CGFloat = 48 + PhotoWall.designHeight(photoCount: min(content.photos.count, PhotoWall.maxPhotos)) + 14 + 16 + 38 + 22 + 48 + 26
-        let headline = content.lines.reduce(CGFloat(0)) { total, line in
-            total + (line.contains(where: \.isCaption) ? 22 : 40)
-        }
-        let note: CGFloat = content.chipsNote == nil ? 0 : 22
-        // 再留出白色底板露出的一截（日期 + 照片的上沿），让人知道下面还有照片墙
-        return fixed + headline + note + 12 + Self.sheetPeek
-    }
-
-    /// 第一屏底部，白色照片墙露出的高度
-    static let sheetPeek: CGFloat = 104
-
-    /// 顶部斑点底纹至少占多高（屏幕够高时，底纹占掉第一屏的大部分）
-    var heroMinHeight: CGFloat { height - Self.sheetPeek }
-
-    /// 横向缩放
-    var widthScale: CGFloat { min(max(width / 390, 0.86), 1.15) }
-
-    private var designedFirstScreen: CGFloat { firstScreen * widthScale }
-
-    /// 纵向压缩：放不下时按比例压，最多压到 0.74
-    var heightScale: CGFloat { min(1, max(0.74, height / designedFirstScreen)) }
-
-    /// 矮屏幕上单词胶囊只放一行
-    var maxChips: Int { isCompact ? 3 : 4 }
-
-    var isCompact: Bool { heightScale < 0.97 }
-
-    var stackScale: CGFloat { width / 390 * heightScale }
-    var headlineSize: CGFloat { 25 * widthScale * (isCompact ? max(heightScale, 0.9) : 1) }
-    var chipSize: CGFloat { 15 * min(widthScale, 1.06) }
-    var sidePadding: CGFloat { width < 380 ? 20 : 24 }
-    /// 纵向留白
-    func gap(_ value: CGFloat) -> CGFloat { value * heightScale }
 }

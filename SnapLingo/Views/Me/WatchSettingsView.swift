@@ -35,7 +35,7 @@ struct WatchSettingsView: View {
                 switch SnapLingoApp.isDemoPreview ? .unpaired : bridge.status {
                 case .connecting: Text("正在连接手表…")
                 case .unpaired: Text("未配对 Apple Watch")
-                case .missingApp: Text("请在 Apple Watch 上安装 Magpie")
+                case .missingApp: Text("请在 Apple Watch 上安装 Pickle")
                 case .pending: Text("等待手表确认")
                 case .failed: Text("同步失败，请重试")
                 case .confirmed(let date, let count):

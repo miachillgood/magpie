@@ -56,8 +56,8 @@ import Testing
         let imported = try #require(RecordLibrary.recordImport(title: "Cafe", source: "words.csv",
             words: [words[1], words[2]], createdIDs: [words[2].id], folder: nil, in: context))
         try context.save()
-        let group = DayGroup(day: scan.createdAt, scans: [scan], records: [expression, imported])
-        #expect(group.wordCount == 3)
+        let day = PickleDay(day: scan.createdAt, scans: [scan], records: [expression, imported])
+        #expect(day.words.count == 3)
         let session = StudySession.make(scope: .day(scan.createdAt), context: context)
         #expect(session.queue.count == 3)
         #expect(Set(session.queue.map(\.word.id)) == Set(words.map(\.id)))

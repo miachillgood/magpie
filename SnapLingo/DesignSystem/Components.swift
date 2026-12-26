@@ -10,7 +10,6 @@ import SwiftUI
 // MARK: - 卡片
 
 struct CardModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
     var padding: CGFloat = Spacing.md
     var radius: CGFloat = Radius.card
     var fill: Color = Theme.card
@@ -20,7 +19,7 @@ struct CardModifier: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(fill, in: .rect(cornerRadius: radius, style: .continuous))
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.06), radius: 14, y: 6)
+            
     }
 }
 
@@ -100,12 +99,13 @@ struct MeshBackdrop: View {
 
 // MARK: - 按钮
 
-/// 主按钮：墨黑胶囊
+/// 主按钮：整条，系统玻璃，墨色
 struct PrimaryButton: View {
     var title: LocalizedStringKey
     var symbol: String?
     var trailingSymbol: String?
     var action: () -> Void
+    @Environment(\.pickle) private var pickle
 
     init(title: LocalizedStringKey, symbol: String? = nil, trailingSymbol: String? = nil, action: @escaping () -> Void) {
         self.title = title
@@ -119,49 +119,19 @@ struct PrimaryButton: View {
             HStack(spacing: Spacing.xs) {
                 if let symbol { Image(systemName: symbol) }
                 Text(title)
-                if let trailingSymbol { Image(systemName: trailingSymbol).font(.subheadline.weight(.bold)) }
+                if let trailingSymbol { Image(systemName: trailingSymbol) }
             }
-            .font(.headline.weight(.bold))
-            .foregroundStyle(Theme.onInk)
-            .frame(maxWidth: .infinity)
-            .frame(height: 56)
-            .background(Theme.ink, in: .capsule)
-            .contentShape(.capsule)
+            .font(.headline)
+            .foregroundStyle(pickle.paper)
+            .frame(maxWidth: .infinity, minHeight: 42)
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.roundedRectangle(radius: 24))
+        .tint(pickle.ink)
     }
 }
 
-/// 引导页的蜡笔按钮：直接用设计稿原图（字和箭头都是画在图上的），所有语言都一样
-struct SketchImageButton: View {
-    var image: String
-    var label: LocalizedStringKey
-    var height: CGFloat = 78
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(image)
-                .resizable()
-                .scaledToFit()
-                .frame(height: height)
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.pressable)
-        .accessibilityLabel(Text(label))
-    }
-}
-
-/// 「Continue →」（ContinueButton，1546 × 508）
-struct ContinueSketchButton: View {
-    var action: () -> Void
-
-    var body: some View {
-        SketchImageButton(image: "ContinueButton", label: "继续", action: action)
-    }
-}
-
-/// 次按钮：白色胶囊
+/// 次按钮：透明的系统玻璃
 struct SecondaryButton: View {
     var title: LocalizedStringKey
     var symbol: String?
@@ -173,15 +143,12 @@ struct SecondaryButton: View {
                 if let symbol { Image(systemName: symbol) }
                 Text(title)
             }
-            .font(.headline.weight(.semibold))
+            .font(.headline)
             .foregroundStyle(Theme.ink)
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .background(Theme.card, in: .capsule)
-            .overlay(Capsule().strokeBorder(Theme.hairline))
-            .contentShape(.capsule)
+            .frame(maxWidth: .infinity, minHeight: 42)
         }
-        .buttonStyle(.pressable)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.roundedRectangle(radius: 24))
     }
 }
 

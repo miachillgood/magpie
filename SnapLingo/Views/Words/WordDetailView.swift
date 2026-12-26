@@ -7,6 +7,7 @@ import SwiftUI
 import SwiftData
 
 struct WordDetailView: View {
+    @Environment(\.pickle) private var pickle
     @Bindable var word: VocabWord
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -28,7 +29,7 @@ struct WordDetailView: View {
                     try? context.save()
                     ExplanationQueue.shared.run(context: context)
                 }
-                if !scans.isEmpty {
+                if scans.count > 1 || scans.contains(where: \.isVoice) {
                     seenIn
                 }
                 if !word.records.isEmpty {
@@ -48,13 +49,7 @@ struct WordDetailView: View {
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, 40)
         }
-        .background(alignment: .top) {
-            scene.pastel
-                .frame(height: 360)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
-                .ignoresSafeArea()
-        }
-        .background(PaperBackground())
+        .background(pickle.paper.ignoresSafeArea())
         .navigationTitle(word.word)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $choosingCategory) {
@@ -83,18 +78,35 @@ struct WordDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.xs) {
                 Button { choosingCategory = true } label: {
-                    HStack(spacing: 3) {
-                        Pill(text: scene.displayName, emoji: scene.emoji, style: .tinted(Theme.card))
+                    HStack(spacing: 6) {
+                        IconImage(name: scene.iconName, size: 24)
+                        Text(scene.displayName)
                         Image(systemName: "chevron.down").font(.caption2.bold())
-                    }.frame(minHeight: 44)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(pickle.muted)
+                    .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("修改场景分类")
                 .accessibilityValue(scene.displayName)
-                Pill(text: word.state.displayName, emoji: word.state.emoji, style: .tinted(Theme.card))
                 Spacer()
+                Text(word.state.displayName)
+                    .font(.subheadline)
+                    .foregroundStyle(pickle.muted)
             }
             WordHeader(word: word)
+            // 当时在哪里见到它的：照片裁到那个位置，用笔圈出来
+            if let scan = scans.first(where: { !$0.isVoice }) {
+                NavigationLink(value: scan) {
+                    WordInPhotoView(word: word, scan: scan, aspectRatio: 1.5)
+                        .aspectRatio(1.5, contentMode: .fit)
+                        .clipShape(.rect(cornerRadius: 22, style: .continuous))
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(Text(scan.displayTitle))
+                .padding(.top, 2)
+            }
         }
         .padding(.top, Spacing.md)
         .padding(.bottom, Spacing.xs)
@@ -104,7 +116,7 @@ struct WordDetailView: View {
 
     private var seenIn: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader(title: scans.contains(where: \.isSamplePhoto) ? "单词来源" : "你在这些地方见过它", emoji: "📍")
+            SectionHeader(title: scans.contains(where: \.isSamplePhoto) ? "单词来源" : "你在这些地方见过它")
             ScrollView(.horizontal) {
                 HStack(spacing: Spacing.sm) {
                     ForEach(scans) { scan in
@@ -128,8 +140,8 @@ struct WordDetailView: View {
     private var progressCard: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack {
-                Text(verbatim: "\(word.state.emoji) \(word.state.displayName)")
-                    .font(.headline.weight(.heavy))
+                Text(word.state.displayName)
+                    .font(.headline)
                 Spacer()
                 Text(nextReviewText)
                     .font(.subheadline.weight(.semibold))
@@ -137,14 +149,17 @@ struct WordDetailView: View {
             }
             if !logs.isEmpty {
                 HStack(spacing: Spacing.sm) {
-                    stat("\(logs.count)", "复习次数", Pastel.sky)
-                    stat("\(logs.filter { $0.rating.isSuccess }.count * 100 / max(logs.count, 1))%", "记住率", Pastel.mint)
-                    stat(String(localized: "\(word.intervalDays) 天", comment: "Current review interval in days"), "当前间隔", Pastel.lavender)
+                    stat("\(logs.count)", "复习次数")
+                    stat("\(logs.filter { $0.rating.isSuccess }.count * 100 / max(logs.count, 1))%", "记住率")
+                    stat(String(localized: "\(word.intervalDays) 天", comment: "Current review interval in days"), "当前间隔")
                 }
                 HStack(spacing: 4) {
                     ForEach(logs.prefix(14).reversed()) { log in
-                        Text(log.rating.emoji)
-                            .font(.caption)
+                        // 实心 = 记得，空心 = 忘了
+                        Circle()
+                            .fill(log.rating.isSuccess ? pickle.line : .clear)
+                            .strokeBorder(pickle.line, lineWidth: 1.6)
+                            .frame(width: 11, height: 11)
                             .accessibilityLabel(log.rating.title)
                     }
                 }
@@ -153,14 +168,12 @@ struct WordDetailView: View {
         .card(padding: Spacing.lg)
     }
 
-    private func stat(_ value: String, _ label: LocalizedStringKey, _ color: Color) -> some View {
+    private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.headline.weight(.heavy).monospacedDigit())
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink.opacity(0.6))
+            Text(value).font(.word(27)).foregroundStyle(pickle.ink)
+            Text(label).font(.caption).foregroundStyle(pickle.muted)
         }
-        .padding(Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color, in: .rect(cornerRadius: Radius.small, style: .continuous))
     }
 
     private var nextReviewText: String {
@@ -232,6 +245,7 @@ struct SpeakButton: View {
     var text: String
     var size: CGFloat = 54
     private var speech = SpeechService.shared
+    @Environment(\.pickle) private var pickle
 
     init(text: String, size: CGFloat = 54) {
         self.text = text
@@ -242,12 +256,14 @@ struct SpeakButton: View {
         Button {
             speech.speak(text)
         } label: {
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: size * 0.36, weight: .bold))
+            Image(systemName: "speaker.wave.2")
+                .font(.system(size: size * 0.38, weight: .medium))
                 .symbolEffect(.variableColor.iterative, isActive: speech.isSpeaking(text))
-                .foregroundStyle(size > 40 ? Theme.onInk : Theme.ink)
+                .foregroundStyle(pickle.ink)
                 .frame(width: size, height: size)
-                .background(size > 40 ? Theme.ink : Theme.insetFill, in: .circle)
+                .background(size > 40 ? pickle.block : .clear, in: .circle)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .buttonStyle(.pressable)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: speech.speakingText)
@@ -283,17 +299,17 @@ struct ExplanationCard: View {
             } else {
                 switch word.explanationStatus {
                 case .ready:
-                    block(title: "释义", emoji: "📖") {
+                    block(title: "释义") {
                         Text(word.meaning.isEmpty ? String(localized: "暂无释义") : word.meaning)
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(Theme.ink)
                     }
                     if !word.exampleSentence.isEmpty {
-                        block(title: "例句", emoji: "💬") {
+                        block(title: "例句") {
                             HStack(alignment: .top) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HighlightedText(text: word.exampleSentence, highlight: word.word)
-                                        .font(.word(18, weight: .medium))
+                                        .font(.word(20))
                                     Text(word.exampleTranslation)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
@@ -301,17 +317,13 @@ struct ExplanationCard: View {
                                 Spacer(minLength: 0)
                                 SpeakButton(text: word.exampleSentence, size: 36)
                             }
-                            .padding(Spacing.md)
-                            .background(Theme.insetFill, in: .rect(cornerRadius: Radius.small, style: .continuous))
                         }
                     }
                     if !word.sceneNote.isEmpty {
-                        block(title: "生活小贴士", emoji: "💡") {
+                        block(title: "生活小贴士") {
                             Text(word.sceneNote)
-                                .font(.subheadline)
-                                .padding(Spacing.md)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Pastel.butter, in: .rect(cornerRadius: Radius.small, style: .continuous))
+                                .font(.callout)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 case .pending:
@@ -327,7 +339,7 @@ struct ExplanationCard: View {
                         Text(word.gloss).font(.title3.weight(.semibold))
                     }
                     HStack {
-                        Text("😕 解释生成失败")
+                        Text("解释生成失败")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -339,19 +351,19 @@ struct ExplanationCard: View {
             }
 
             if !word.contextSnippet.isEmpty {
-                block(title: "在照片里", emoji: "📷") {
+                block(title: "在照片里") {
                     HighlightedText(text: word.contextSnippet, highlight: word.word)
-                        .font(.word(16, weight: .regular))
+                        .font(.word(18))
                 }
             }
         }
         .card(padding: Spacing.lg, radius: Radius.hero)
     }
 
-    private func block<Content: View>(title: LocalizedStringKey, emoji: String, @ViewBuilder content: () -> Content) -> some View {
+    private func block<Content: View>(title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: 4) { Text(verbatim: emoji); Text(title) }
-                .font(.caption.weight(.heavy))
+            Text(title)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
             content()
         }
@@ -373,8 +385,8 @@ struct HighlightedText: View {
         guard !target.isEmpty else { return result }
         var searchStart = result.startIndex
         while let range = result[searchStart...].range(of: target, options: .caseInsensitive) {
-            result[range].foregroundColor = Theme.brand
-            result[range].inlinePresentationIntent = .stronglyEmphasized
+            result[range].foregroundColor = PicklePalette.following(.onAccent)
+            result[range].backgroundColor = PicklePalette.following(.accent)
             searchStart = range.upperBound
         }
         return result

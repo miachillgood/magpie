@@ -42,6 +42,29 @@ final class AppCoordinator {
     var studyRequest: StudyRequest?
     /// 从 Spotlight 点开的单词：复习页收到后推入单词详情
     var openWordID: UUID?
+    /// 从控制中心、操作按钮、Siri 或链接来的「怎么说」：首页收到后推入那一页
+    var sayItRequest: UUID?
+
+    /// 从小组件、控制中心、操作按钮点进来：先把挡在上面的页面收掉，再去那一页
+    func open(_ link: PickleLink) {
+        showingScan = false
+        sampleScene = nil
+        studyRequest = nil
+        switch link {
+        case .word(let id):
+            selectedTab = .review
+            openWordID = id
+        case .review:
+            selectedTab = .review
+        case .home:
+            selectedTab = .home
+        case .sayIt:
+            selectedTab = .home
+            sayItRequest = UUID()
+        case .camera:
+            startScan()
+        }
+    }
 
     func startScan() {
         showingScan = true

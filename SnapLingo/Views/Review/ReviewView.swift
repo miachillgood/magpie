@@ -11,6 +11,7 @@ import SwiftData
 
 struct ReviewView: View {
     @Environment(AppCoordinator.self) private var coordinator
+    @Environment(\.pickle) private var pickle
     @Query private var records: [LearningRecord]
     @Query(sort: \Scan.createdAt, order: .reverse) private var allScans: [Scan]
     private var scans: [Scan] { allScans.filter { !$0.isSamplePhoto } }
@@ -26,28 +27,35 @@ struct ReviewView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            GeometryReader { proxy in
-                let scale = min(max(proxy.size.width / 390, 0.86), 1.15)
-                let side: CGFloat = proxy.size.width < 380 ? 20 : 24
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        content(scale: scale, side: side)
-                    }
-                    .padding(.bottom, 30)
-                    .background(alignment: .top) { ThemeWash() }
-                }
-                .scrollIndicators(.hidden)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: 640)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 36)
             }
-            .background(Theme.mist.ignoresSafeArea())
-            // 系统大标题 + 右上角玻璃按钮，往上滚标题自动收进导航栏
-            .navigationTitle("复习")
-            .navigationBarTitleDisplayMode(.large)
+            .scrollIndicators(.hidden)
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .background(pickle.paper.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) { PickleWordmark() }
+                    .sharedBackgroundVisibility(.hidden)
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("搜索词库", systemImage: "magnifyingglass") {
                         path.append(ReviewRoute.library(.all, searching: true))
                     }
-                    .tint(Theme.homeInk)
+                    .tint(pickle.ink)
+                    // 不常用的几件事收进「更多」
+                    Menu {
+                        Button("批量导入", systemImage: "square.and.arrow.down") { path.append(ReviewRoute.importPack) }
+                        Button("我的词集", systemImage: "books.vertical") { path.append(ReviewRoute.packs) }
+                        Button("新建文件夹", systemImage: "folder.badge.plus") { creatingFolder = true }
+                        Divider()
+                        Button("每天学几个新词", systemImage: "slider.horizontal.3") { editingGoal = true }
+                    } label: {
+                        Label("更多", systemImage: "ellipsis")
+                    }
+                    .tint(pickle.ink)
                 }
             }
             .appTabBar()
@@ -62,6 +70,10 @@ struct ReviewView: View {
                     MistakesView()
                 case .collection(let source):
                     CollectionWordsView(source: source)
+                case .importPack:
+                    PackImportView()
+                case .packs:
+                    LearningToolsView()
                 }
             }
             .sheet(isPresented: $editingGoal) {
@@ -109,17 +121,10 @@ struct ReviewView: View {
         return StudyStore.plan(settings: settings, words: words, logs: logs)
     }
 
-    /// 今天要学的词来自哪些场景，词多的在前
-    private func sources(for plan: DailyPlan) -> [Scan] {
-        let planned = Set(plan.reviewIDs + plan.newIDs)
-        var counts: [UUID: (scan: Scan, count: Int)] = [:]
-        for word in words where planned.contains(word.id) {
-            guard let scan = word.latestScan else { continue }
-            counts[scan.id, default: (scan, 0)].count += 1
-        }
-        return counts.values
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.scan.createdAt > $1.scan.createdAt }
-            .map(\.scan)
+    /// 写在纸条上的几个词：先放要复习的，再放新词，太长的不放
+    private func slipWords(for plan: DailyPlan) -> [String] {
+        let byID = Dictionary(words.map { ($0.id, $0.word) }, uniquingKeysWith: { first, _ in first })
+        return Array((plan.reviewIDs + plan.newIDs).compactMap { byID[$0] }.filter { $0.count <= 11 }.prefix(3))
     }
 
     /// 明天以后最近的两个有复习的日子
@@ -163,82 +168,54 @@ struct ReviewView: View {
 
     // MARK: - 布局
 
-
     @ViewBuilder
-    private func content(scale: CGFloat, side: CGFloat) -> some View {
+    private var content: some View {
         let plan = plan
-        TodayReviewCard(
+        ReviewHero(
             plan: plan,
-            sources: sources(for: plan),
+            words: words.isEmpty ? ["?"] : slipWords(for: plan),
             upcoming: upcoming,
             backlog: backlog,
-            scale: scale,
-            dailyNewGoal: settingsRows.first?.newWordsPerDay ?? StudyPace.standard.rawValue,
+            isLibraryEmpty: words.isEmpty,
             onStart: { coordinator.startStudy() },
             onMore: { coordinator.startStudy(.today(extraNew: 5)) },
             onEditGoal: { editingGoal = true },
-            onOpenSource: { path.append($0) },
-            isLibraryEmpty: words.isEmpty,
             onScan: { coordinator.startScan() },
             onSample: { coordinator.sampleScene = .bakery }
         )
-        .padding(.horizontal, side)
-        .padding(.top, 16)
+        .padding(.top, 6)
 
-        RecentDaysStrip(
-            days: recentDays(plan: plan),
-            onPick: { pickedDay = PickedDay(date: $0) },
-            onMonth: { path.append(ReviewRoute.month(Date())) }
-        )
-        .padding(.horizontal, side)
-        .padding(.top, 30)
+        if !words.isEmpty {
+            ReviewWeekRow(
+                days: recentDays(plan: plan),
+                onPick: { pickedDay = PickedDay(date: $0) },
+                onMonth: { path.append(ReviewRoute.month(Date())) }
+            )
+            .padding(.horizontal, 24)
+            .padding(.top, 40)
 
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { packActions }
-            VStack(spacing: 10) { packActions }
-        }
-        .padding(.horizontal, side)
-        .padding(.top, 24)
-
-        // 自己建的文件夹和自动分类放在同一个格子里，点进去都一样
-        CollectionGrid(
-            folders: folders,
-            categories: categoryCounts,
-            sidePadding: side,
-            onOpen: { path.append(ReviewRoute.collection($0)) },
-            onNew: { creatingFolder = true }
-        )
-        .padding(.top, 32)
-
-        let mistakes = mistakeWords
-        if !mistakes.isEmpty {
-            MistakesCard(words: mistakes) {
-                coordinator.startStudy(.words(mistakes.map(\.id)))
+            let mistakes = mistakeWords
+            if !mistakes.isEmpty {
+                TrickyWords(words: mistakes) {
+                    coordinator.startStudy(.words(mistakes.map(\.id)))
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 40)
             }
-            .padding(.horizontal, side - 4)
-            .padding(.top, 26)
-        }
 
-        LibraryEntryCard(progress: learningProgress)
-            .padding(.horizontal, side - 4)
-            .padding(.top, 26)
-            .overlay(alignment: .topTrailing) {
-                JournalStickerView(kind: .tapePlain).offset(x: 6, y: 14)
-            }
-    }
+            // 自己建的文件夹和自动分类放在同一个格子里，点进去都一样
+            CollectionGrid(
+                folders: folders,
+                categories: categoryCounts,
+                sidePadding: 24,
+                onOpen: { path.append(ReviewRoute.collection($0)) },
+                onNew: { creatingFolder = true }
+            )
+            .padding(.top, 40)
 
-    @ViewBuilder private var packActions: some View {
-        NavigationLink { PackImportView() } label: {
-            Label("批量导入", systemImage: "square.and.arrow.down")
-                .font(.subheadline.bold()).fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.card, in: .rect(cornerRadius: 16))
-        }
-        NavigationLink { LearningToolsView() } label: {
-            Label("我的词集", systemImage: "books.vertical")
-                .font(.subheadline.bold()).fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.card, in: .rect(cornerRadius: 16))
+            AllWordsRow(progress: learningProgress)
+                .padding(.horizontal, 24)
+                .padding(.top, 34)
         }
     }
 

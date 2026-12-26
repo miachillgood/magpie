@@ -88,7 +88,7 @@ struct MeView: View {
             DataCard(words: words)
 
             Section {
-                Text("Magpie \(Bundle.main.shortVersion) · 把生活里遇见的英文变成每天几分钟的复习")
+                Text("Pickle \(Bundle.main.shortVersion) · 把生活里遇见的英文变成每天几分钟的复习")
                     .font(.footnote)
                     .foregroundStyle(Theme.homeMuted)
                     .multilineTextAlignment(.center)
